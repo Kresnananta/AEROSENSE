@@ -425,21 +425,67 @@ export function ChatPanel() {
   };
   const [handsFreeTitle, handsFreeHint] = handsFreeLabels[handsFree.phase];
   const showChatSide = false;
+  const headerSubtitle = busy
+    ? "Sedang menyiapkan jawaban…"
+    : [
+        robotId ? `Layar robot` : "Asisten lingkungan",
+        contextNode?.name,
+        robotId && cameraEnabled
+          ? presenceLink === "connected"
+            ? "Kamera aktif"
+            : "Kamera siaga"
+          : null,
+      ]
+        .filter(Boolean)
+        .join(" · ");
+  const resetChat = () => {
+    if (busy || !!pending) return;
+    setMessages((prev) => prev.slice(0, 1));
+    setInput("");
+  };
   return (
     <div className={showChatSide ? "chat-workspace" : "chat-workspace is-single"}>
       <section className="live-chat" aria-label="Percakapan AERO-BOT">
-        <header>
-          <img className="chat-header-icon" alt="" width={44} height={44}
-            src={busy ? "/assets/aerobot/falcon/watch.webp" : "/assets/aerobot/falcon/talk.webp"} />
-          <div>
-            <strong>Percakapan</strong>
-            <small>
-              {robotId ? "Layar robot · " + robotId : ""}
-              {cameraEnabled &&
-                " · kamera " + (presenceLink === "connected" ? "tersambung" : "belum tersambung")}
-            </small>
+        <header className="chat-pro-header">
+          <div className="chat-pro-identity">
+            <span className="chat-avatar-wrap">
+              <img
+                className="chat-header-icon"
+                alt=""
+                width={40}
+                height={40}
+                src={busy ? "/assets/aerobot/falcon/watch.webp" : "/assets/aerobot/falcon/talk.webp"}
+              />
+              <span
+                className={`chat-online-dot ${busy ? "is-busy" : ""}`}
+                aria-hidden="true"
+              />
+            </span>
+            <div className="chat-pro-meta">
+              <strong>AERO-BOT</strong>
+              <small>{headerSubtitle}</small>
+            </div>
           </div>
-          {busy && <span className="live-tag" role="status">Menyiapkan jawaban</span>}
+          <div className="chat-pro-actions">
+            {busy ? (
+              <span className="chat-status-pill" role="status">
+                <Loader2 size={13} className="animate-spin" aria-hidden="true" />
+                Mengetik…
+              </span>
+            ) : (
+              messages.length > 1 && (
+                <button
+                  type="button"
+                  className="chat-reset-btn"
+                  onClick={resetChat}
+                  title="Mulai obrolan baru"
+                >
+                  <RefreshCw size={14} aria-hidden="true" />
+                  <span>Obrolan baru</span>
+                </button>
+              )
+            )}
+          </div>
         </header>
         {!user && !isLoading && (
           <div className="chat-guest">

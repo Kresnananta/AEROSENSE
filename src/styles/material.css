@@ -834,8 +834,7 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
   }
 
   .app-shell .chat-workspace .live-chat > header {
-    background: var(--aero-wind-trails) right 44% / min(19rem, 60%) auto no-repeat,
-      linear-gradient(105deg, var(--card), var(--accent));
+    background: #ffffff;
   }
 }
 
@@ -883,8 +882,7 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
   }
 
   .app-shell .chat-workspace .live-chat > header {
-    background: var(--aero-wind-trails) right 44% / min(19rem, 60%) auto no-repeat,
-      var(--aero-blue-wash);
+    background: #ffffff;
   }
 
   .app-shell .sensor-overview .aero-assist:is(.assist-pending, .assist-calm) {
@@ -893,6 +891,109 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
     background-position: center, center;
     background-repeat: no-repeat;
   }
+}
+
+.app-shell .chat-workspace .live-chat > header.chat-pro-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--aero-glass-rim);
+  background: #ffffff;
+}
+.app-shell .chat-pro-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.app-shell .chat-avatar-wrap {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+.app-shell .chat-pro-header .chat-header-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #eaf3fe;
+  border: 1px solid rgba(13, 71, 161, 0.12);
+  padding: 2px;
+}
+.app-shell .chat-online-dot {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: #16a34a;
+  border: 2px solid #ffffff;
+}
+.app-shell .chat-online-dot.is-busy {
+  background: var(--primary);
+}
+.app-shell .chat-pro-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+.app-shell .chat-pro-meta strong {
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--aero-heading);
+}
+.app-shell .chat-pro-meta small {
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.app-shell .chat-pro-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.app-shell .chat-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #e6f2ff;
+  color: var(--aero-cobalt);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.app-shell .chat-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #f8fbff;
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 120ms ease;
+}
+.app-shell .chat-reset-btn:hover {
+  background: #e8f2ff;
+  border-color: rgba(8, 94, 212, 0.25);
+  color: var(--aero-cobalt);
+}
+.app-shell .chat-reset-btn:active {
+  transform: scale(0.97);
 }
 
 @media (prefers-reduced-motion: no-preference) {
