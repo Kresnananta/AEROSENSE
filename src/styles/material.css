@@ -1,47 +1,47 @@
 :root {
   color-scheme: only light;
-  --background: oklch(97.4% .006 245);
-  --foreground: oklch(26% .065 252);
+  --background: #eaf3fe;
+  --foreground: #0e2440;
   --card: #ffffff;
   --card-foreground: var(--foreground);
   --popover: #ffffff;
   --popover-foreground: var(--foreground);
-  --muted: oklch(96.4% .009 246);
-  --muted-foreground: oklch(44% .045 248);
+  --muted: #eef5fd;
+  --muted-foreground: #46607d;
   --secondary: var(--muted);
   --secondary-foreground: var(--foreground);
-  --primary: oklch(51% .19 255);
-  --ring: oklch(52% .194 255);
-  --accent: oklch(94.5% .028 249);
-  --accent-foreground: oklch(39% .14 254);
-  --border: rgba(15, 35, 65, 0.09);
-  --input: rgba(15, 35, 65, 0.14);
-  --sidebar: #ffffff;
+  --primary: #085ed4;
+  --ring: #0868dc;
+  --accent: #e1effe;
+  --accent-foreground: #0a4fb3;
+  --border: rgba(14, 52, 108, 0.11);
+  --input: rgba(14, 52, 108, 0.16);
+  --sidebar: #f7fbff;
   --sidebar-foreground: var(--muted-foreground);
   --sidebar-accent: var(--accent);
   --sidebar-accent-foreground: var(--accent-foreground);
-  --sidebar-border: rgba(15, 35, 65, 0.08);
-  --aero-link: oklch(44% .161 254);
-  --aero-heading: oklch(26% .075 253);
-  --aero-focus-lime: oklch(92% .19 122);
-  --aero-focus-lime-hover: oklch(86% .184 122);
-  --aero-lime-soft: oklch(96% .07 122);
-  --aero-lime-ink: oklch(34% .087 129);
-  --aero-focus-ink: oklch(24% .084 257);
-  --aero-cobalt: oklch(39% .162 264);
+  --sidebar-border: rgba(14, 52, 108, 0.1);
+  --aero-link: #085ed4;
+  --aero-heading: #0b2d5c;
+  --aero-focus-lime: #c8f53b;
+  --aero-focus-lime-hover: #b8e827;
+  --aero-lime-soft: #eefcd0;
+  --aero-lime-ink: #274a0a;
+  --aero-focus-ink: #0c2344;
+  --aero-cobalt: #0d47a1;
   --aero-landscape-scene: url("../assets/images/east-java-sky.webp");
   --aero-hero-text: oklch(99% .007 240);
   --aero-hero-muted: oklch(95% .027 240);
-  --aero-amber-ink: oklch(46% .112 64);
-  --aero-amber-soft: oklch(95% .065 86);
-  --aero-red-ink: oklch(44% .152 22);
-  --aero-red-soft: oklch(94% .042 19);
-  --aero-atmosphere: linear-gradient(180deg, #f3f7fc 0%, #f6f8fb 38%, #f4f6fa 100%);
+  --aero-amber-ink: #9a4a00;
+  --aero-amber-soft: #fff3d6;
+  --aero-red-ink: #b42318;
+  --aero-red-soft: #fee9e7;
+  --aero-atmosphere: linear-gradient(180deg, #dfeeff 0%, #ebf4ff 36%, #f3f8ff 100%);
   --aero-sheet: #ffffff;
-  --aero-material: rgba(255, 255, 255, 0.94);
+  --aero-material: rgba(255, 255, 255, 0.92);
   --aero-material-raised: #ffffff;
-  --aero-glass-rim: rgba(15, 35, 65, 0.08);
-  --aero-depth: 0 1px 2px rgba(15, 35, 65, 0.04), 0 10px 28px -12px rgba(15, 35, 65, 0.08);
+  --aero-glass-rim: rgba(14, 52, 108, 0.1);
+  --aero-depth: 0 1px 2px rgba(13, 47, 99, 0.05), 0 12px 30px -12px rgba(13, 71, 161, 0.12);
   --aero-frame: 18px;
   --aero-frame-hero: 24px;
   --aero-frame-control: 11px;
@@ -90,7 +90,7 @@ body {
 
 #root, .app-shell, .login-page, .landing-page { min-block-size: 100vh; min-block-size: 100dvh; }
 #mobile-navigation, .app-shell .app-sidebar { block-size: 100vh; block-size: 100dvh; }
-.app-shell .app-sidebar { background: var(--aero-sheet); border-color: var(--aero-glass-rim); }
+.app-shell .app-sidebar { background: var(--sidebar); border-color: var(--sidebar-border); }
 #mobile-navigation { overscroll-behavior: contain; }
 #mobile-navigation .app-sidebar { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
 .app-shell .app-content { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
@@ -203,23 +203,27 @@ dialog.role-dialog {
 .login-page :is(.login-back, .login-register a) { color: var(--aero-link); }
 .app-shell .nav-entry {
   color: var(--muted-foreground);
-  transition: background-color 150ms ease, color 150ms ease, transform 120ms ease;
+  transition: background-color 150ms ease, color 150ms ease, transform 120ms ease, box-shadow 150ms ease;
 }
 .app-shell .nav-entry:active { transform: scale(0.985); }
-.app-shell .nav-entry.active { color: white; background: var(--aero-cobalt); }
+.app-shell .nav-entry.active {
+  color: #ffffff;
+  background: linear-gradient(135deg, #0d47a1 0%, #0a58ca 100%);
+  box-shadow: 0 6px 16px -6px rgba(13, 71, 161, 0.45);
+}
+.app-shell .nav-entry.active svg { color: var(--aero-focus-lime); }
 @media (hover: hover) {
   .app-shell .nav-entry:not(.active):hover {
-    background: #eef4fb;
+    background: #e3f0ff;
     color: var(--aero-cobalt);
   }
   .app-shell .chat-workspace .chat-welcome .chat-suggestions button:hover:not(:disabled) {
-    background: #eef4fb;
-    border-color: rgba(8, 104, 220, 0.28);
-    color: var(--foreground);
+    background: #e6f2ff;
+    border-color: rgba(8, 94, 212, 0.32);
+    color: var(--aero-cobalt);
     transform: translateY(-1px);
   }
 }
-.app-shell .nav-entry.active svg { color: currentColor; }
 .app-shell .app-topbar :is(.topbar-breadcrumb, .topbar-icon) { color: var(--muted-foreground); }
 .app-shell .app-topbar .topbar-breadcrumb strong { color: var(--aero-heading); }
 .app-shell .app-topbar :is(.account-link, .topbar-icon:hover) { color: var(--aero-link); background: var(--muted); border-color: var(--border); }
