@@ -258,17 +258,40 @@ export function weatherFacts(outlook, hazards, area, now = Date.now()) {
   if (outlook && !outlook.stale) {
     const h = outlook.hourly;
     const temps = h.map((x) => x.temperature).filter(Number.isFinite);
-    const wet = h.filter((x) => (x.rain_chance ?? 0) >= 50 || (x.rain ?? 0) >= 0.5);
+    const isWet = (x) => (x.rain_chance ?? 0) >= 50 || (x.rain ?? 0) >= 0.2 || (x.code ?? 0) >= 51;
+    const todayDate = new Date(now + 7 * 3600000).toISOString().slice(0, 10);
+    const fmtClock = (t) => hourLabel(t) + (String(t).slice(0, 10) > todayDate ? " besok" : "");
+    const windows = [];
+    for (let i = 0; i < h.length; i++) {
+      if (!isWet(h[i])) continue;
+      let j = i;
+      while (j + 1 < h.length && isWet(h[j + 1])) j++;
+      const endSlot = h[j + 1]?.time || new Date(Date.parse(h[j].time + ":00+07:00") + 3600000 + 7 * 3600000).toISOString().slice(0, 16);
+      const slice = h.slice(i, j + 1);
+      windows.push({
+        start: h[i].time,
+        end: endSlot,
+        label: slice.reduce((best, x) => ((x.code ?? 0) > (best.code ?? 0) ? x : best), slice[0]).label.toLowerCase(),
+        maxChance: Math.max(0, ...slice.map((x) => x.rain_chance ?? 0)),
+      });
+      i = j;
+    }
     const maxChance = Math.max(0, ...h.map((x) => x.rain_chance ?? 0));
     const gust = Math.max(0, ...h.map((x) => x.gust ?? 0));
+    const curWet = (outlook.current?.rain ?? 0) >= 0.2 || (outlook.current?.code ?? 0) >= 51;
+    const rainText = windows.length
+      ? (curWet
+          ? `Saat ini sedang ${outlook.current.label.toLowerCase()}, diprakirakan reda sekitar ${fmtClock(windows[0].end)}. `
+          : `Hujan berpeluang turun mulai ${fmtClock(windows[0].start)} dan reda sekitar ${fmtClock(windows[0].end)} (${windows[0].label}, peluang hingga ${windows[0].maxChance}%). `) +
+        (windows[1]
+          ? `Hujan berikutnya sekitar ${fmtClock(windows[1].start)}–${fmtClock(windows[1].end)} (peluang hingga ${windows[1].maxChance}%). `
+          : "")
+      : `Peluang hujan kecil (maksimal ${maxChance}%). `;
     facts.push(
       fact(
         "24h",
         "Prakiraan 24 jam ke depan",
-
-        (wet.length
-            ? `Hujan berpeluang turun mulai ${hourLabel(wet[0].time)} (${wet[0].label.toLowerCase()}, peluang hingga ${maxChance}%). `
-            : `Peluang hujan kecil (maksimal ${maxChance}%). `) +
+        rainText +
           (temps.length ? `Suhu ${Math.min(...temps)}–${Math.max(...temps)} °C, ` : "") +
           `hembusan angin hingga ${gust} km/jam.`,
       ),

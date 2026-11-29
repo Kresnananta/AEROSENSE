@@ -38,6 +38,11 @@ export const NAV_ITEMS: readonly NavItemConfig[] = [
     icon: "LayoutGrid",
   },
   { label: "Cuaca & lingkungan", path: ROUTES.ENVIRONMENT, icon: "Leaf" },
+  {
+    label: "Tanya AERO-BOT",
+    path: ROUTES.AEROBOT,
+    icon: "MessageCircle",
+  },
   { label: "Kelola kawasan", path: ROUTES.MANAGEMENT, icon: "Settings2" },
   {
     label: "Peta sensor",
@@ -58,11 +63,6 @@ export const NAV_ITEMS: readonly NavItemConfig[] = [
     label: "Peringatan sensor",
     path: ROUTES.ALERTS,
     icon: "Bell",
-  },
-  {
-    label: "Tanya AERO-BOT",
-    path: ROUTES.AEROBOT,
-    icon: "MessageCircle",
   },
   {
     label: "Perangkat sensor",

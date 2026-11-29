@@ -563,6 +563,128 @@ function normalizeResponse(response, request, now = Date.now()) {
       try {
         if (request.provider === "openmeteo_weather") {
           if (!d.current || !d.hourly) throw Error("Data cuaca kosong");
+          const wmoLabel = (code) =>
+            code === 0
+              ? "cerah"
+              : code === 1
+                ? "cerah berawan"
+                : code === 2
+                  ? "berawan sebagian"
+                  : code === 3
+                    ? "berawan"
+                    : [45, 48].includes(code)
+                      ? "berkabut"
+                      : [51, 53, 55, 56, 57].includes(code)
+                        ? "gerimis"
+                        : [61, 66, 80].includes(code)
+                          ? "hujan ringan"
+                          : [63, 81].includes(code)
+                            ? "hujan sedang"
+                            : [65, 67, 82].includes(code)
+                              ? "hujan lebat"
+                              : [95, 96, 99].includes(code)
+                                ? "hujan petir"
+                                : "berawan";
+          const today = new Date(now + 7 * 3600000).toISOString().slice(0, 10);
+          const fmtClock = (t) =>
+            String(t).slice(11, 16).replace(":", ".") +
+            " WIB" +
+            (String(t).slice(0, 10) > today ? " besok" : "");
+          const startIdx = (d.hourly.time || []).findIndex(
+            (t) => Date.parse(iso(t)) >= now - 3600000,
+          );
+          if (startIdx >= 0) {
+            const slots = d.hourly.time.slice(startIdx, startIdx + 24).map((time, k) => {
+              const idx = startIdx + k;
+              return {
+                time,
+                rain: Number.isFinite(d.hourly.precipitation?.[idx])
+                  ? d.hourly.precipitation[idx]
+                  : 0,
+                prob: Number.isFinite(d.hourly.precipitation_probability?.[idx])
+                  ? d.hourly.precipitation_probability[idx]
+                  : null,
+                code: Number.isFinite(d.hourly.weather_code?.[idx])
+                  ? d.hourly.weather_code[idx]
+                  : null,
+              };
+            });
+            const isWet = (s) =>
+              s.rain >= 0.2 || (s.prob !== null && s.prob >= 50) || (s.code !== null && s.code >= 51);
+            const windows = [];
+            for (let i = 0; i < slots.length; i++) {
+              if (!isWet(slots[i])) continue;
+              let j = i;
+              while (j + 1 < slots.length && isWet(slots[j + 1])) j++;
+              const endTime =
+                slots[j + 1]?.time ||
+                new Date(Date.parse(iso(slots[j].time)) + 3600000 + 7 * 3600000)
+                  .toISOString()
+                  .slice(0, 16);
+              const slice = slots.slice(i, j + 1);
+              const worstCode = Math.max(0, ...slice.map((s) => s.code ?? 0));
+              const maxProb = Math.max(0, ...slice.map((s) => s.prob ?? 0));
+              windows.push({
+                startTime: slots[i].time,
+                endTime,
+                label: wmoLabel(worstCode >= 51 ? worstCode : 61),
+                maxProb,
+              });
+              i = j;
+            }
+            const curWet =
+              (Number.isFinite(d.current.precipitation) && d.current.precipitation >= 0.2) ||
+              (Number.isFinite(d.current.weather_code) && d.current.weather_code >= 51);
+            const curLabel = wmoLabel(d.current.weather_code);
+            const curRain = Number.isFinite(d.current.precipitation)
+              ? d.current.precipitation.toFixed(1).replace(".", ",")
+              : "0";
+            const maxProbAll = Math.max(0, ...slots.map((s) => s.prob ?? 0));
+            let scheduleText = "";
+            if (curWet) {
+              scheduleText = windows.length
+                ? `Saat ini sedang ${curLabel} (${curRain} mm), diperkirakan reda sekitar pukul ${fmtClock(windows[0].endTime)}.`
+                : `Saat ini sedang ${curLabel} (${curRain} mm).`;
+              if (windows[1])
+                scheduleText += ` Hujan berikutnya sekitar pukul ${fmtClock(windows[1].startTime)}–${fmtClock(windows[1].endTime)} (peluang hingga ${Math.round(windows[1].maxProb)}%).`;
+            } else if (windows.length) {
+              const parts = windows
+                .slice(0, 2)
+                .map(
+                  (w) =>
+                    `mulai pukul ${fmtClock(w.startTime)} dan reda sekitar pukul ${fmtClock(w.endTime)} (${w.label}${w.maxProb > 0 ? `, peluang hingga ${Math.round(w.maxProb)}%` : ""})`,
+                );
+              scheduleText = `Saat ini tidak hujan (${curLabel}, ${curRain} mm). Hujan diprakirakan ${parts.join("; lalu ")}.`;
+            } else {
+              scheduleText = `Saat ini tidak hujan (${curLabel}, ${curRain} mm) dan belum ada prakiraan hujan dalam 24 jam ke depan (peluang tertinggi ${Math.round(maxProbAll)}%).`;
+            }
+            add(
+              "rain_schedule",
+              "weather",
+              "Jadwal hujan per jam (24 jam ke depan)",
+              scheduleText,
+              "",
+              d.current.time,
+              "model",
+              10800,
+            );
+            const tempStr = Number.isFinite(d.current.temperature_2m)
+              ? d.current.temperature_2m.toFixed(1).replace(".", ",") + " °C"
+              : "";
+            const humStr = Number.isFinite(d.current.relative_humidity_2m)
+              ? Math.round(d.current.relative_humidity_2m) + "%"
+              : "";
+            add(
+              "weather_now",
+              "weather",
+              "Ringkasan cuaca saat ini",
+              `${curLabel[0].toUpperCase() + curLabel.slice(1)}${tempStr ? `, suhu ${tempStr}` : ""}${humStr ? `, kelembapan ${humStr}` : ""}, hujan ${curRain} mm`,
+              "",
+              d.current.time,
+              "model",
+              10800,
+            );
+          }
           const labels = {
             weather_code: ["Kode kondisi cuaca (WMO)", ""],
             temperature_2m: ["Suhu udara", "°C"],
@@ -614,7 +736,6 @@ function normalizeResponse(response, request, now = Date.now()) {
             precipitation_probability_max: ["Prakiraan peluang presipitasi maksimum", "%"],
             uv_index_max: ["Prakiraan indeks UV maksimum", ""],
           };
-          const today = new Date(now + 7 * 3600000).toISOString().slice(0, 10);
           for (let i = 0; i < (d.daily?.time || []).length; i++) {
             if (d.daily.time[i] < today) continue;
             for (const [k, [label, unit]] of Object.entries(daily))

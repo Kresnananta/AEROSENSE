@@ -400,3 +400,85 @@ test("keyword hints keep other fresh categories available to the model", async (
   assert(result.environment.some((f) => f.id === "quake"));
   assert(result.environment.length <= 24);
 });
+
+test("Hub weather normalizer builds hourly rain start and stop WIB schedule", async () => {
+  const code = await readFile(
+    new URL("../../n8n/environment-normalizer.js", import.meta.url),
+    "utf8",
+  );
+  const now = Date.parse("2026-11-29T18:30:00+07:00");
+  const res = new Function("$json", "$", "Date", code)(
+    {
+      statusCode: 200,
+      body: {
+        latitude: -7.28,
+        longitude: 112.79,
+        utc_offset_seconds: 25200,
+        current: {
+          time: "2026-11-29T18:30",
+          temperature_2m: 28.9,
+          relative_humidity_2m: 81,
+          precipitation: 0,
+          wind_speed_10m: 8,
+          weather_code: 3,
+        },
+        hourly: {
+          time: [
+            "2026-11-29T18:00",
+            "2026-11-29T19:00",
+            "2026-11-29T20:00",
+            "2026-11-29T21:00",
+            "2026-11-29T22:00",
+            "2026-11-29T23:00",
+          ],
+          precipitation: [0, 1.2, 3.5, 0.8, 0, 0],
+          precipitation_probability: [20, 75, 85, 60, 20, 15],
+          weather_code: [3, 61, 63, 61, 3, 2],
+          soil_temperature_0cm: [28, 28, 28, 28, 28, 28],
+          soil_moisture_0_to_1cm: [0.3, 0.3, 0.3, 0.3, 0.3, 0.3],
+        },
+        daily: {
+          time: ["2026-11-29"],
+          temperature_2m_max: [33],
+          temperature_2m_min: [25],
+          precipitation_sum: [9.8],
+          precipitation_probability_max: [86],
+          uv_index_max: [8],
+        },
+      },
+    },
+    () => ({
+      item: {
+        json: {
+          provider: "openmeteo_weather",
+          source: "Open-Meteo / model cuaca",
+          source_url: "https://open-meteo.com/en/docs",
+          ttl: 3600,
+          targets: [
+            {
+              id: "node_node-01",
+              name: "Node 1 ITS",
+              latitude: -7.28,
+              longitude: 112.79,
+              timezone: "Asia/Jakarta",
+            },
+          ],
+        },
+      },
+    }),
+    class FakeDate extends Date {
+      constructor(...a) {
+        super(...(a.length ? a : [now]));
+      }
+      static now() {
+        return now;
+      }
+    },
+  );
+  const facts = res.json.entries[0].payload.facts;
+  assert.equal(facts[0].label, "Jadwal hujan per jam (24 jam ke depan)");
+  assert.match(facts[0].value, /mulai pukul 19\.00 WIB dan reda sekitar pukul 22\.00 WIB/);
+  assert.equal(facts[0].valid_at, "2026-11-29T11:30:00.000Z");
+  assert.equal(facts[1].label, "Ringkasan cuaca saat ini");
+  assert.match(facts[1].value, /28,9 °C/);
+});
