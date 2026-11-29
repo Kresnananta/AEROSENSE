@@ -1180,13 +1180,14 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
 .app-shell .live-button {
   background: #1677ff;
   border: 1px solid #1677ff;
-  color: #ffffff;
+  color: #ffffff !important;
   box-shadow: 0 5px 14px -5px rgba(22, 119, 255, 0.5);
 }
 .app-shell .insight-text-link svg,
 .app-shell .chat-inline-action svg,
-.app-shell .live-button svg {
-  color: #ffffff;
+.app-shell .live-button svg,
+.app-shell .app-topbar .account-link svg {
+  color: var(--aero-focus-lime) !important;
 }
 @media (hover: hover) {
   .app-shell .insight-text-link:hover,
@@ -1196,7 +1197,7 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
   .app-shell .live-button:hover {
     background: #0d62e0;
     border-color: #0d62e0;
-    color: #ffffff;
+    color: #ffffff !important;
     box-shadow: 0 8px 18px -6px rgba(13, 98, 224, 0.56);
     transform: translateY(-1px);
   }
@@ -1208,13 +1209,13 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
 .app-shell button.insight-text-link[aria-expanded] {
   background: #ffffff;
   border: 1px solid rgba(22, 119, 255, 0.32);
-  color: #0f52d6;
+  color: #0f52d6 !important;
   box-shadow: 0 2px 8px -4px rgba(15, 76, 168, 0.16);
 }
 .app-shell .insight-secondary .insight-text-link svg,
 .app-shell .insight-disclosure > summary.insight-text-link svg,
 .app-shell button.insight-text-link[aria-expanded] svg {
-  color: #0f52d6;
+  color: #1677ff !important;
 }
 @media (hover: hover) {
   .app-shell .insight-secondary .insight-text-link:hover,
@@ -1222,7 +1223,7 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
   .app-shell button.insight-text-link[aria-expanded]:hover {
     background: #eef6ff;
     border-color: #1677ff;
-    color: #0b47b8;
+    color: #0b47b8 !important;
   }
 }
 
