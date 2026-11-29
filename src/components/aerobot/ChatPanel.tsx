@@ -470,7 +470,7 @@ export function ChatPanel() {
             </select>
             <Link
               to="/robot-screen"
-              className="font-semibold text-[#0059b9] underline underline-offset-2"
+              className="chat-inline-action"
             >
               Buka layar
             </Link>
@@ -492,7 +492,7 @@ export function ChatPanel() {
             {typeof navigator !== "undefined" && navigator.geolocation && (
               <button
                 type="button"
-                className="font-semibold text-[#0059b9] underline underline-offset-2"
+                className="chat-inline-action"
                 disabled={busy || !!pending || locationStatus === "locating"}
                 onClick={locate}
               >

@@ -44,9 +44,7 @@
 .app-shell .chat-workspace .live-messages { min-height: 0; scrollbar-width: none; }
 .app-shell .chat-workspace .live-messages::-webkit-scrollbar { display: none; }
 .app-shell .chat-workspace .live-messages:has(.chat-welcome) {
-  background:
-    radial-gradient(ellipse at 70% 0%, var(--aero-lime-soft), transparent 52%),
-    radial-gradient(ellipse at 9% 18%, oklch(92% .055 223), transparent 56%), var(--card);
+  background: #ffffff;
 }
 .chat-workspace .chat-welcome { padding-block: clamp(12px, 2.6vw, 32px); }
 .chat-welcome-heading { display: flex; align-items: center; justify-content: center; gap: clamp(8px, 2vw, 20px); }
@@ -55,12 +53,13 @@
 .chat-workspace .chat-welcome .chat-suggestions button {
   min-height: 48px;
   border-radius: var(--aero-control-radius);
-  background: var(--suggestion-fill, var(--muted));
+  background: #f8fafd;
   border-color: var(--border);
   color: var(--foreground);
+  transition: background-color 150ms ease, border-color 150ms ease, transform 140ms ease;
 }
-.chat-suggestions { --suggestion-fill: var(--muted); --suggestion-ink: var(--aero-link); }
-.chat-suggestions [data-topic="weather"] { --suggestion-fill: var(--aero-lime-soft); --suggestion-ink: var(--aero-lime-ink); }
+.chat-suggestions { --suggestion-fill: #f8fafd; --suggestion-ink: var(--aero-link); }
+.chat-suggestions [data-topic="weather"] { --suggestion-fill: #f8fafd; --suggestion-ink: var(--aero-link); }
 .chat-workspace .chat-welcome .chat-suggestions button svg { color: var(--suggestion-ink); }
 .chat-workspace .chat-welcome .chat-suggestions button:hover:not(:disabled) {
   background: color-mix(in oklch, var(--suggestion-fill), var(--suggestion-ink) 8%);
