@@ -424,8 +424,9 @@ export function ChatPanel() {
     void handsFreeControls.greet(ROBOT_GREETING);
   };
   const [handsFreeTitle, handsFreeHint] = handsFreeLabels[handsFree.phase];
+  const showChatSide = false;
   return (
-    <div className="chat-workspace">
+    <div className={showChatSide ? "chat-workspace" : "chat-workspace is-single"}>
       <section className="live-chat" aria-label="Percakapan AERO-BOT">
         <header>
           <img className="chat-header-icon" alt="" width={44} height={44}
@@ -755,12 +756,14 @@ export function ChatPanel() {
           </p>
         )}
       </section>
-      <ChatSide
-        node={contextNode}
-        loading={isLoading || nodes.loading || (!!robotId && robots.loading)}
-        refreshFailed={!!nodes.error || (!!robotId && !!robots.error)}
-        fixedLocation={!!robotId}
-      />
+      {showChatSide && (
+        <ChatSide
+          node={contextNode}
+          loading={isLoading || nodes.loading || (!!robotId && robots.loading)}
+          refreshFailed={!!nodes.error || (!!robotId && !!robots.error)}
+          fixedLocation={!!robotId}
+        />
+      )}
       {!onChat &&
         (handsFree.active || voice.speaking) &&
         createPortal(

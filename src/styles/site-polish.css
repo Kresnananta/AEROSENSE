@@ -13,6 +13,14 @@
   align-items: start;
 }
 
+.chat-workspace.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.app-shell .chat-workspace.is-single .live-chat {
+  min-height: max(560px, calc(100dvh - var(--topbar-height, 66px) - 110px));
+}
+
 .app-shell .chat-workspace .live-chat {
   min-width: 0;
   border: 1px solid var(--aero-rim);
