@@ -1013,128 +1013,6 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
   }
 }
 
-/* Vibrant Azure & Lime Accent System across Landing + App Shell */
-.landing-page .landing-features {
-  margin-block: clamp(20px, 3vw, 36px);
-  padding: clamp(24px, 3.5vw, 44px);
-  border-radius: 28px;
-  background: linear-gradient(135deg, #1b82ff 0%, #1162e8 100%);
-  box-shadow: 0 20px 44px -18px rgba(17, 98, 232, 0.42);
-}
-.landing-page .landing-features .landing-section-heading h2 {
-  color: #ffffff;
-}
-.landing-page .landing-feature-list .landing-feature-link {
-  background: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  border-radius: 20px;
-  box-shadow: 0 10px 24px -12px rgba(9, 44, 108, 0.25);
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
-}
-.landing-page .landing-feature-list .landing-feature-link:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 16px 32px -12px rgba(9, 44, 108, 0.34);
-}
-.landing-page .landing-feature-list li:nth-child(1) .landing-feature-icon { background: #dff0ff; color: #0f62e6; }
-.landing-page .landing-feature-list li:nth-child(2) .landing-feature-icon { background: #ebfcc4; color: #2a5607; }
-.landing-page .landing-feature-list li:nth-child(3) .landing-feature-icon { background: #fff0cc; color: #9c4a00; }
-.landing-page .landing-feature-list li:nth-child(4) .landing-feature-icon { background: #e3ecff; color: #1648c9; }
-.landing-page .landing-workflow-steps .landing-step-number {
-  background-color: var(--aero-focus-lime);
-  color: var(--aero-focus-ink);
-  font-weight: 800;
-}
-
-/* Vibrant app-wide accent pops: pills, buttons, active tabs, topic cards */
-.app-shell .nav-entry.active {
-  background: linear-gradient(135deg, #1b82ff 0%, #0f56d8 100%);
-  box-shadow: 0 8px 20px -8px rgba(22, 119, 255, 0.55);
-}
-.app-shell .insight-text-link {
-  background: #1677ff;
-  border-color: #1677ff;
-  color: #ffffff;
-  box-shadow: 0 4px 12px -4px rgba(22, 119, 255, 0.45);
-}
-@media (hover: hover) {
-  .app-shell .insight-text-link:hover {
-    background: #0d62e0;
-    border-color: #0d62e0;
-    color: #ffffff;
-    box-shadow: 0 6px 16px -4px rgba(13, 98, 224, 0.52);
-  }
-}
-.app-shell .environment-hub .insight-topics button[aria-pressed="true"],
-.app-shell .environment-hub .insight-topics button.is-active {
-  background: #1677ff;
-  color: #ffffff;
-  box-shadow: 0 4px 12px -4px rgba(22, 119, 255, 0.45);
-}
-.app-shell .sensor-workspace .map-controls {
-  border-top: 3px solid #1677ff;
-}
-.app-shell .wx-quake-toggle-action {
-  background: var(--aero-focus-lime);
-  color: var(--aero-focus-ink);
-}
-.app-shell .wx-quake-toggle:hover .wx-quake-toggle-action {
-  background: var(--aero-focus-lime-hover);
-  color: var(--aero-focus-ink);
-}
-.app-shell .wx-panel .wx-panel-heading h2,
-.app-shell .wx-panel .wx-panel-heading h3 {
-  color: var(--aero-heading);
-}
-
-/* Joyful, crisp AERO-BOT chat color accents */
-.app-shell .chat-workspace .live-chat {
-  border-top: 3px solid #1677ff;
-}
-.app-shell .chat-pro-header .chat-header-icon {
-  background: #1677ff;
-  border-color: #1677ff;
-}
-.app-shell .chat-online-dot {
-  background: #84cc16;
-}
-.app-shell .chat-workspace .live-message.user {
-  background: linear-gradient(135deg, #e8fcb8 0%, #dcf89c 100%);
-  color: #0d223d;
-  border: 1px solid rgba(90, 148, 8, 0.22);
-}
-.app-shell .chat-workspace .live-message:not(.user) {
-  background: #f1f7ff;
-  border: 1px solid rgba(22, 119, 255, 0.12);
-}
-.app-shell .chat-workspace .live-chat .chat-send {
-  background: #1677ff;
-  color: #ffffff;
-  box-shadow: 0 4px 12px -3px rgba(22, 119, 255, 0.45);
-}
-.app-shell .chat-workspace .live-chat .chat-send:hover:not(:disabled) {
-  background: #0d62e0;
-}
-.app-shell .chat-workspace .chat-welcome .chat-suggestions button:nth-child(1) {
-  background: #e7f3ff;
-  border-color: rgba(22, 119, 255, 0.22);
-}
-.app-shell .chat-workspace .chat-welcome .chat-suggestions button:nth-child(2) {
-  background: #eefcd0;
-  border-color: rgba(114, 179, 12, 0.26);
-}
-.app-shell .chat-workspace .chat-welcome .chat-suggestions button:nth-child(3) {
-  background: #fff3d4;
-  border-color: rgba(217, 119, 6, 0.22);
-}
-.app-shell .chat-workspace .chat-welcome .chat-suggestions button:nth-child(4) {
-  background: #ffeae8;
-  border-color: rgba(220, 38, 38, 0.2);
-}
-.app-shell .chat-workspace .chat-welcome .chat-suggestions button:nth-child(1) svg { color: #1166e8; }
-.app-shell .chat-workspace .chat-welcome .chat-suggestions button:nth-child(2) svg { color: #3d6e06; }
-.app-shell .chat-workspace .chat-welcome .chat-suggestions button:nth-child(3) svg { color: #b45309; }
-.app-shell .chat-workspace .chat-welcome .chat-suggestions button:nth-child(4) svg { color: #c81e1e; }
-
 .landing-workflow .landing-workflow-intro {
   display: grid;
   align-content: center;
@@ -1168,129 +1046,7 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
 }
 
 @media (prefers-contrast: no-preference) and (forced-colors: none) {
-  /* Vibrant Azure & Lime Accent System across Landing + App Shell */
-.landing-page .landing-features {
-  margin-block: clamp(20px, 3vw, 36px);
-  padding: clamp(24px, 3.5vw, 44px);
-  border-radius: 28px;
-  background: linear-gradient(135deg, #1b82ff 0%, #1162e8 100%);
-  box-shadow: 0 20px 44px -18px rgba(17, 98, 232, 0.42);
-}
-.landing-page .landing-features .landing-section-heading h2 {
-  color: #ffffff;
-}
-.landing-page .landing-feature-list .landing-feature-link {
-  background: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  border-radius: 20px;
-  box-shadow: 0 10px 24px -12px rgba(9, 44, 108, 0.25);
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
-}
-.landing-page .landing-feature-list .landing-feature-link:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 16px 32px -12px rgba(9, 44, 108, 0.34);
-}
-.landing-page .landing-feature-list li:nth-child(1) .landing-feature-icon { background: #dff0ff; color: #0f62e6; }
-.landing-page .landing-feature-list li:nth-child(2) .landing-feature-icon { background: #ebfcc4; color: #2a5607; }
-.landing-page .landing-feature-list li:nth-child(3) .landing-feature-icon { background: #fff0cc; color: #9c4a00; }
-.landing-page .landing-feature-list li:nth-child(4) .landing-feature-icon { background: #e3ecff; color: #1648c9; }
-.landing-page .landing-workflow-steps .landing-step-number {
-  background-color: var(--aero-focus-lime);
-  color: var(--aero-focus-ink);
-  font-weight: 800;
-}
-
-/* Vibrant app-wide accent pops: pills, buttons, active tabs, topic cards */
-.app-shell .nav-entry.active {
-  background: linear-gradient(135deg, #1b82ff 0%, #0f56d8 100%);
-  box-shadow: 0 8px 20px -8px rgba(22, 119, 255, 0.55);
-}
-.app-shell .insight-text-link {
-  background: #1677ff;
-  border-color: #1677ff;
-  color: #ffffff;
-  box-shadow: 0 4px 12px -4px rgba(22, 119, 255, 0.45);
-}
-@media (hover: hover) {
-  .app-shell .insight-text-link:hover {
-    background: #0d62e0;
-    border-color: #0d62e0;
-    color: #ffffff;
-    box-shadow: 0 6px 16px -4px rgba(13, 98, 224, 0.52);
-  }
-}
-.app-shell .environment-hub .insight-topics button[aria-pressed="true"],
-.app-shell .environment-hub .insight-topics button.is-active {
-  background: #1677ff;
-  color: #ffffff;
-  box-shadow: 0 4px 12px -4px rgba(22, 119, 255, 0.45);
-}
-.app-shell .sensor-workspace .map-controls {
-  border-top: 3px solid #1677ff;
-}
-.app-shell .wx-quake-toggle-action {
-  background: var(--aero-focus-lime);
-  color: var(--aero-focus-ink);
-}
-.app-shell .wx-quake-toggle:hover .wx-quake-toggle-action {
-  background: var(--aero-focus-lime-hover);
-  color: var(--aero-focus-ink);
-}
-.app-shell .wx-panel .wx-panel-heading h2,
-.app-shell .wx-panel .wx-panel-heading h3 {
-  color: var(--aero-heading);
-}
-
-/* Joyful, crisp AERO-BOT chat color accents */
-.app-shell .chat-workspace .live-chat {
-  border-top: 3px solid #1677ff;
-}
-.app-shell .chat-pro-header .chat-header-icon {
-  background: #1677ff;
-  border-color: #1677ff;
-}
-.app-shell .chat-online-dot {
-  background: #84cc16;
-}
-.app-shell .chat-workspace .live-message.user {
-  background: linear-gradient(135deg, #e8fcb8 0%, #dcf89c 100%);
-  color: #0d223d;
-  border: 1px solid rgba(90, 148, 8, 0.22);
-}
-.app-shell .chat-workspace .live-message:not(.user) {
-  background: #f1f7ff;
-  border: 1px solid rgba(22, 119, 255, 0.12);
-}
-.app-shell .chat-workspace .live-chat .chat-send {
-  background: #1677ff;
-  color: #ffffff;
-  box-shadow: 0 4px 12px -3px rgba(22, 119, 255, 0.45);
-}
-.app-shell .chat-workspace .live-chat .chat-send:hover:not(:disabled) {
-  background: #0d62e0;
-}
-.app-shell .chat-workspace .chat-welcome .chat-suggestions button:nth-child(1) {
-  background: #e7f3ff;
-  border-color: rgba(22, 119, 255, 0.22);
-}
-.app-shell .chat-workspace .chat-welcome .chat-suggestions button:nth-child(2) {
-  background: #eefcd0;
-  border-color: rgba(114, 179, 12, 0.26);
-}
-.app-shell .chat-workspace .chat-welcome .chat-suggestions button:nth-child(3) {
-  background: #fff3d4;
-  border-color: rgba(217, 119, 6, 0.22);
-}
-.app-shell .chat-workspace .chat-welcome .chat-suggestions button:nth-child(4) {
-  background: #ffeae8;
-  border-color: rgba(220, 38, 38, 0.2);
-}
-.app-shell .chat-workspace .chat-welcome .chat-suggestions button:nth-child(1) svg { color: #1166e8; }
-.app-shell .chat-workspace .chat-welcome .chat-suggestions button:nth-child(2) svg { color: #3d6e06; }
-.app-shell .chat-workspace .chat-welcome .chat-suggestions button:nth-child(3) svg { color: #b45309; }
-.app-shell .chat-workspace .chat-welcome .chat-suggestions button:nth-child(4) svg { color: #c81e1e; }
-
-.landing-workflow .landing-workflow-intro {
+  .landing-workflow .landing-workflow-intro {
     --workflow-shade: linear-gradient(90deg, oklch(24% .12 263 / .94), oklch(28% .13 258 / .72) 39%, transparent 78%);
     background-image: var(--workflow-shade), url("/assets/environment/surabaya-river.webp");
     background-position: center, center 71%;
@@ -1299,129 +1055,7 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
 }
 
 @media (max-width: 520px) and (prefers-contrast: no-preference) and (forced-colors: none) {
-  /* Vibrant Azure & Lime Accent System across Landing + App Shell */
-.landing-page .landing-features {
-  margin-block: clamp(20px, 3vw, 36px);
-  padding: clamp(24px, 3.5vw, 44px);
-  border-radius: 28px;
-  background: linear-gradient(135deg, #1b82ff 0%, #1162e8 100%);
-  box-shadow: 0 20px 44px -18px rgba(17, 98, 232, 0.42);
-}
-.landing-page .landing-features .landing-section-heading h2 {
-  color: #ffffff;
-}
-.landing-page .landing-feature-list .landing-feature-link {
-  background: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  border-radius: 20px;
-  box-shadow: 0 10px 24px -12px rgba(9, 44, 108, 0.25);
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
-}
-.landing-page .landing-feature-list .landing-feature-link:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 16px 32px -12px rgba(9, 44, 108, 0.34);
-}
-.landing-page .landing-feature-list li:nth-child(1) .landing-feature-icon { background: #dff0ff; color: #0f62e6; }
-.landing-page .landing-feature-list li:nth-child(2) .landing-feature-icon { background: #ebfcc4; color: #2a5607; }
-.landing-page .landing-feature-list li:nth-child(3) .landing-feature-icon { background: #fff0cc; color: #9c4a00; }
-.landing-page .landing-feature-list li:nth-child(4) .landing-feature-icon { background: #e3ecff; color: #1648c9; }
-.landing-page .landing-workflow-steps .landing-step-number {
-  background-color: var(--aero-focus-lime);
-  color: var(--aero-focus-ink);
-  font-weight: 800;
-}
-
-/* Vibrant app-wide accent pops: pills, buttons, active tabs, topic cards */
-.app-shell .nav-entry.active {
-  background: linear-gradient(135deg, #1b82ff 0%, #0f56d8 100%);
-  box-shadow: 0 8px 20px -8px rgba(22, 119, 255, 0.55);
-}
-.app-shell .insight-text-link {
-  background: #1677ff;
-  border-color: #1677ff;
-  color: #ffffff;
-  box-shadow: 0 4px 12px -4px rgba(22, 119, 255, 0.45);
-}
-@media (hover: hover) {
-  .app-shell .insight-text-link:hover {
-    background: #0d62e0;
-    border-color: #0d62e0;
-    color: #ffffff;
-    box-shadow: 0 6px 16px -4px rgba(13, 98, 224, 0.52);
-  }
-}
-.app-shell .environment-hub .insight-topics button[aria-pressed="true"],
-.app-shell .environment-hub .insight-topics button.is-active {
-  background: #1677ff;
-  color: #ffffff;
-  box-shadow: 0 4px 12px -4px rgba(22, 119, 255, 0.45);
-}
-.app-shell .sensor-workspace .map-controls {
-  border-top: 3px solid #1677ff;
-}
-.app-shell .wx-quake-toggle-action {
-  background: var(--aero-focus-lime);
-  color: var(--aero-focus-ink);
-}
-.app-shell .wx-quake-toggle:hover .wx-quake-toggle-action {
-  background: var(--aero-focus-lime-hover);
-  color: var(--aero-focus-ink);
-}
-.app-shell .wx-panel .wx-panel-heading h2,
-.app-shell .wx-panel .wx-panel-heading h3 {
-  color: var(--aero-heading);
-}
-
-/* Joyful, crisp AERO-BOT chat color accents */
-.app-shell .chat-workspace .live-chat {
-  border-top: 3px solid #1677ff;
-}
-.app-shell .chat-pro-header .chat-header-icon {
-  background: #1677ff;
-  border-color: #1677ff;
-}
-.app-shell .chat-online-dot {
-  background: #84cc16;
-}
-.app-shell .chat-workspace .live-message.user {
-  background: linear-gradient(135deg, #e8fcb8 0%, #dcf89c 100%);
-  color: #0d223d;
-  border: 1px solid rgba(90, 148, 8, 0.22);
-}
-.app-shell .chat-workspace .live-message:not(.user) {
-  background: #f1f7ff;
-  border: 1px solid rgba(22, 119, 255, 0.12);
-}
-.app-shell .chat-workspace .live-chat .chat-send {
-  background: #1677ff;
-  color: #ffffff;
-  box-shadow: 0 4px 12px -3px rgba(22, 119, 255, 0.45);
-}
-.app-shell .chat-workspace .live-chat .chat-send:hover:not(:disabled) {
-  background: #0d62e0;
-}
-.app-shell .chat-workspace .chat-welcome .chat-suggestions button:nth-child(1) {
-  background: #e7f3ff;
-  border-color: rgba(22, 119, 255, 0.22);
-}
-.app-shell .chat-workspace .chat-welcome .chat-suggestions button:nth-child(2) {
-  background: #eefcd0;
-  border-color: rgba(114, 179, 12, 0.26);
-}
-.app-shell .chat-workspace .chat-welcome .chat-suggestions button:nth-child(3) {
-  background: #fff3d4;
-  border-color: rgba(217, 119, 6, 0.22);
-}
-.app-shell .chat-workspace .chat-welcome .chat-suggestions button:nth-child(4) {
-  background: #ffeae8;
-  border-color: rgba(220, 38, 38, 0.2);
-}
-.app-shell .chat-workspace .chat-welcome .chat-suggestions button:nth-child(1) svg { color: #1166e8; }
-.app-shell .chat-workspace .chat-welcome .chat-suggestions button:nth-child(2) svg { color: #3d6e06; }
-.app-shell .chat-workspace .chat-welcome .chat-suggestions button:nth-child(3) svg { color: #b45309; }
-.app-shell .chat-workspace .chat-welcome .chat-suggestions button:nth-child(4) svg { color: #c81e1e; }
-
-.landing-workflow .landing-workflow-intro {
+  .landing-workflow .landing-workflow-intro {
     --workflow-shade: linear-gradient(90deg, oklch(24% .12 263 / .96), oklch(28% .13 258 / .68) 66%, oklch(28% .13 258 / .22));
     background-position: center, 63% 58%;
   }
@@ -1514,47 +1148,81 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
   transform: translateY(-3px);
   box-shadow: 0 16px 32px -12px rgba(9, 44, 108, 0.34);
 }
-.landing-page .landing-feature-list li:nth-child(1) .landing-feature-icon { background: #dff0ff; color: #0f62e6; }
-.landing-page .landing-feature-list li:nth-child(2) .landing-feature-icon { background: #ebfcc4; color: #2a5607; }
-.landing-page .landing-feature-list li:nth-child(3) .landing-feature-icon { background: #fff0cc; color: #9c4a00; }
-.landing-page .landing-feature-list li:nth-child(4) .landing-feature-icon { background: #e3ecff; color: #1648c9; }
+.landing-page .landing-feature-list .landing-feature-icon {
+  background: transparent;
+  border: none;
+  color: #1677ff;
+  box-shadow: none;
+}
 .landing-page .landing-workflow-steps .landing-step-number {
   background-color: var(--aero-focus-lime);
   color: var(--aero-focus-ink);
   font-weight: 800;
 }
 
-/* Solid Pill Buttons (Electric Azure & Electric Lime) */
+/* Solid Pill Buttons — High Contrast & Unified Shape */
 .app-shell .insight-text-link,
 .app-shell .chat-inline-action,
 .app-shell .app-topbar .account-link,
 .app-shell .wa-entry-button,
+.app-shell .live-button,
+.app-shell .sensor-overview .sensor-actions :is(a, button),
 .landing-page .landing-button {
   border-radius: 999px;
   font-weight: 700;
-  transition: background-color 150ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms ease;
+  transition: background-color 150ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms ease, border-color 150ms ease;
 }
 
 .app-shell .insight-text-link,
+.app-shell .insights-compact > .insights-heading .insight-text-link,
 .app-shell .chat-inline-action,
-.app-shell .app-topbar .account-link {
+.app-shell .app-topbar .account-link,
+.app-shell .live-button {
   background: #1677ff;
   border: 1px solid #1677ff;
   color: #ffffff;
-  box-shadow: 0 5px 14px -5px rgba(22, 119, 255, 0.55);
+  box-shadow: 0 5px 14px -5px rgba(22, 119, 255, 0.5);
 }
-.app-shell .insight-text-link svg {
-  color: var(--aero-focus-lime);
+.app-shell .insight-text-link svg,
+.app-shell .chat-inline-action svg,
+.app-shell .live-button svg {
+  color: #ffffff;
 }
 @media (hover: hover) {
   .app-shell .insight-text-link:hover,
+  .app-shell .insights-compact > .insights-heading .insight-text-link:hover,
   .app-shell .chat-inline-action:hover:not(:disabled),
-  .app-shell .app-topbar .account-link:hover {
+  .app-shell .app-topbar .account-link:hover,
+  .app-shell .live-button:hover {
     background: #0d62e0;
     border-color: #0d62e0;
     color: #ffffff;
-    box-shadow: 0 8px 18px -6px rgba(13, 98, 224, 0.6);
+    box-shadow: 0 8px 18px -6px rgba(13, 98, 224, 0.56);
     transform: translateY(-1px);
+  }
+}
+
+/* Secondary Pill Buttons (Clean White + Azure Outline for clear hierarchy beside solid primary) */
+.app-shell .insight-secondary .insight-text-link,
+.app-shell .insight-disclosure > summary.insight-text-link,
+.app-shell button.insight-text-link[aria-expanded] {
+  background: #ffffff;
+  border: 1px solid rgba(22, 119, 255, 0.32);
+  color: #0f52d6;
+  box-shadow: 0 2px 8px -4px rgba(15, 76, 168, 0.16);
+}
+.app-shell .insight-secondary .insight-text-link svg,
+.app-shell .insight-disclosure > summary.insight-text-link svg,
+.app-shell button.insight-text-link[aria-expanded] svg {
+  color: #0f52d6;
+}
+@media (hover: hover) {
+  .app-shell .insight-secondary .insight-text-link:hover,
+  .app-shell .insight-disclosure > summary.insight-text-link:hover,
+  .app-shell button.insight-text-link[aria-expanded]:hover {
+    background: #eef6ff;
+    border-color: #1677ff;
+    color: #0b47b8;
   }
 }
 
@@ -1596,13 +1264,15 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
   border-top: 3px solid #1677ff;
 }
 
-/* Vibrant AERO-BOT Chat Accents */
+/* Clean, Cohesive AERO-BOT Chat Styling (Zero Colored Box Behind Logo, Unified Suggestion Cards) */
 .app-shell .chat-pro-header .chat-header-icon {
-  background: #1677ff;
-  border-color: #1677ff;
+  background: transparent;
+  border: none;
+  padding: 0;
+  border-radius: 0;
 }
 .app-shell .chat-online-dot {
-  background: #84cc16;
+  background: #16a34a;
 }
 .app-shell .chat-workspace .live-message.user {
   background: linear-gradient(135deg, #e8fcb8 0%, #dcf89c 100%);
@@ -1621,23 +1291,20 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
 .app-shell .chat-workspace .live-chat .chat-send:hover:not(:disabled) {
   background: #0d62e0;
 }
-.app-shell .chat-workspace .chat-welcome .chat-suggestions button:nth-child(1) {
-  background: #e7f3ff;
-  border-color: rgba(22, 119, 255, 0.24);
+.app-shell .chat-workspace .chat-welcome .chat-suggestions button {
+  background: #ffffff;
+  border: 1px solid rgba(15, 76, 168, 0.14);
+  color: var(--foreground);
+  box-shadow: 0 2px 8px -4px rgba(13, 62, 138, 0.1);
 }
-.app-shell .chat-workspace .chat-welcome .chat-suggestions button:nth-child(2) {
-  background: #eefcd0;
-  border-color: rgba(114, 179, 12, 0.28);
+.app-shell .chat-workspace .chat-welcome .chat-suggestions button svg {
+  color: #1677ff;
 }
-.app-shell .chat-workspace .chat-welcome .chat-suggestions button:nth-child(3) {
-  background: #fff3d4;
-  border-color: rgba(217, 119, 6, 0.24);
+@media (hover: hover) {
+  .app-shell .chat-workspace .chat-welcome .chat-suggestions button:hover:not(:disabled) {
+    background: #eef6ff;
+    border-color: rgba(22, 119, 255, 0.36);
+    color: var(--aero-heading);
+    transform: translateY(-1px);
+  }
 }
-.app-shell .chat-workspace .chat-welcome .chat-suggestions button:nth-child(4) {
-  background: #ffeae8;
-  border-color: rgba(220, 38, 38, 0.22);
-}
-.app-shell .chat-workspace .chat-welcome .chat-suggestions button:nth-child(1) svg { color: #1166e8; }
-.app-shell .chat-workspace .chat-welcome .chat-suggestions button:nth-child(2) svg { color: #3d6e06; }
-.app-shell .chat-workspace .chat-welcome .chat-suggestions button:nth-child(3) svg { color: #b45309; }
-.app-shell .chat-workspace .chat-welcome .chat-suggestions button:nth-child(4) svg { color: #c81e1e; }
