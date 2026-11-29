@@ -276,6 +276,12 @@ svg.aero-icon, .map-pin-glyph {
 .app-shell .chat-inline-action:active:not(:disabled) {
   transform: scale(0.975);
 }
+.app-shell .chat-inline-action.is-icon {
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+}
 
 /* Crisp editorial typography & tabular figures across dashboard */
 .app-shell :is(h1, h2, h3) {

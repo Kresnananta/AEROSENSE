@@ -538,11 +538,17 @@ export function ChatPanel() {
             {typeof navigator !== "undefined" && navigator.geolocation && (
               <button
                 type="button"
-                className="chat-inline-action"
+                className="chat-inline-action is-icon"
                 disabled={busy || !!pending || locationStatus === "locating"}
                 onClick={locate}
+                aria-label={point ? "Perbarui lokasi" : "Gunakan lokasi saya"}
+                title={point ? "Perbarui lokasi" : "Gunakan lokasi saya"}
               >
-                {point ? "Perbarui lokasi" : "Gunakan lokasi saya"}
+                <RefreshCw
+                  size={15}
+                  className={locationStatus === "locating" ? "animate-spin" : undefined}
+                  aria-hidden="true"
+                />
               </button>
             )}
             {availableNodes.length > 1 && (
