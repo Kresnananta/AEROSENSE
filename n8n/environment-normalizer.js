@@ -648,13 +648,14 @@ function normalizeResponse(response, request, now = Date.now()) {
               if (windows[1])
                 scheduleText += ` Hujan berikutnya sekitar pukul ${fmtClock(windows[1].startTime)}–${fmtClock(windows[1].endTime)} (peluang hingga ${Math.round(windows[1].maxProb)}%).`;
             } else if (windows.length) {
-              const parts = windows
-                .slice(0, 2)
-                .map(
-                  (w) =>
-                    `mulai pukul ${fmtClock(w.startTime)} dan reda sekitar pukul ${fmtClock(w.endTime)} (${w.label}${w.maxProb > 0 ? `, peluang hingga ${Math.round(w.maxProb)}%` : ""})`,
-                );
-              scheduleText = `Saat ini tidak hujan (${curLabel}, ${curRain} mm). Hujan diprakirakan ${parts.join("; lalu ")}.`;
+              const firstStartMs = Date.parse(iso(windows[0].startTime));
+              const parts = windows.slice(0, 2).map((w, idx) => {
+                if (idx === 0 && Number.isFinite(firstStartMs) && firstStartMs <= now) {
+                  return `pada jam ini hingga sekitar pukul ${fmtClock(w.endTime)} (${w.label}${w.maxProb > 0 ? `, peluang hingga ${Math.round(w.maxProb)}%` : ""})`;
+                }
+                return `mulai pukul ${fmtClock(w.startTime)} dan reda sekitar pukul ${fmtClock(w.endTime)} (${w.label}${w.maxProb > 0 ? `, peluang hingga ${Math.round(w.maxProb)}%` : ""})`;
+              });
+              scheduleText = `Saat ini belum hujan (${curLabel}, ${curRain} mm). Hujan berpeluang turun ${parts.join("; lalu ")}.`;
             } else {
               scheduleText = `Saat ini tidak hujan (${curLabel}, ${curRain} mm) dan belum ada prakiraan hujan dalam 24 jam ke depan (peluang tertinggi ${Math.round(maxProbAll)}%).`;
             }

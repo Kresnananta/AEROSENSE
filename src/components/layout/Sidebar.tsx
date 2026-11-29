@@ -29,7 +29,7 @@ const ICONS: Record<string, React.ElementType> = {
   Settings2,
 };
 
-const monitoringPaths = [ROUTES.DASHBOARD, ROUTES.ENVIRONMENT, ROUTES.SENSOR_MAP, ROUTES.ALERTS, ROUTES.AEROBOT];
+const monitoringPaths = [ROUTES.DASHBOARD, ROUTES.ENVIRONMENT, ROUTES.AEROBOT, ROUTES.SENSOR_MAP, ROUTES.ALERTS];
 const toolPaths = [ROUTES.ANALYTICS, ROUTES.NODE_MONITORING, ROUTES.MANAGEMENT, ROUTES.ESG_REPORTS];
 
 export function Sidebar({ onClose }: { onClose?: () => void }) {

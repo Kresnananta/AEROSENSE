@@ -279,14 +279,17 @@ export function weatherFacts(outlook, hazards, area, now = Date.now()) {
     const maxChance = Math.max(0, ...h.map((x) => x.rain_chance ?? 0));
     const gust = Math.max(0, ...h.map((x) => x.gust ?? 0));
     const curWet = (outlook.current?.rain ?? 0) >= 0.2 || (outlook.current?.code ?? 0) >= 51;
+    const firstStartMs = windows.length ? Date.parse(windows[0].start + ":00+07:00") : Infinity;
     const rainText = windows.length
       ? (curWet
           ? `Saat ini sedang ${outlook.current.label.toLowerCase()}, diprakirakan reda sekitar ${fmtClock(windows[0].end)}. `
-          : `Hujan berpeluang turun mulai ${fmtClock(windows[0].start)} dan reda sekitar ${fmtClock(windows[0].end)} (${windows[0].label}, peluang hingga ${windows[0].maxChance}%). `) +
+          : firstStartMs <= now
+            ? `Saat ini belum hujan, namun rentang jam ini hingga ${fmtClock(windows[0].end)} masih berpeluang ${windows[0].label} (peluang hingga ${windows[0].maxChance}%). `
+            : `Hujan berpeluang turun mulai ${fmtClock(windows[0].start)} dan reda sekitar ${fmtClock(windows[0].end)} (${windows[0].label}, peluang hingga ${windows[0].maxChance}%). `) +
         (windows[1]
           ? `Hujan berikutnya sekitar ${fmtClock(windows[1].start)}–${fmtClock(windows[1].end)} (peluang hingga ${windows[1].maxChance}%). `
           : "")
-      : `Peluang hujan kecil (maksimal ${maxChance}%). `;
+      : `Saat ini belum hujan dan peluang hujan 24 jam ke depan kecil (maksimal ${maxChance}%). `;
     facts.push(
       fact(
         "24h",
