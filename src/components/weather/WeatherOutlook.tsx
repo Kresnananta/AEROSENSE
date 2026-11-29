@@ -450,6 +450,7 @@ function RainTimes({ hours }: { hours: WeatherHour[] }) {
 }
 
 function HazardList({ hazards }: { hazards: Hazards | null }) {
+  const [quakesOpen, setQuakesOpen] = useState(false);
   const quakes = hazards?.national_quakes ?? hazards?.quakes ?? [];
   const cyclones = hazards?.cyclones ?? null;
   const hasQuakeData = Array.isArray(hazards?.national_quakes ?? hazards?.quakes);
@@ -481,29 +482,51 @@ function HazardList({ hazards }: { hazards: Hazards | null }) {
   };
   return (
     <div className="wx-panel wx-hazard-panel">
-      <header className="wx-quake-heading">
-        <Activity size={22} />
-        <div>
-          <h3>Gempa M5,0+ · BMKG</h3>
-          {hasQuakeData && <p>{quakes.length} kejadian · {scope}</p>}
+      <button
+        type="button"
+        className="wx-quake-toggle"
+        aria-expanded={quakesOpen}
+        aria-controls="wx-quake-list-drawer"
+        onClick={() => setQuakesOpen((open) => !open)}
+      >
+        <header className="wx-quake-heading">
+          <Activity size={22} />
+          <div>
+            <h3>Gempa M5,0+ · BMKG</h3>
+            {hasQuakeData ? (
+              <p>{quakes.length} kejadian · {scope}</p>
+            ) : (
+              <p>Data gempa belum tersedia</p>
+            )}
+          </div>
+        </header>
+        <span className="wx-quake-toggle-action">
+          {quakesOpen ? "Tutup" : "Lihat daftar"}
+          <ChevronDown size={16} className="wx-quake-chevron" aria-hidden="true" />
+        </span>
+      </button>
+      <div
+        id="wx-quake-list-drawer"
+        className={`wx-quake-drawer ${quakesOpen ? "is-open" : ""}`}
+        aria-hidden={!quakesOpen}
+      >
+        <div className="wx-quake-drawer-inner">
+          <ul className="wx-hazards">
+            {!hasQuakeData && <li className="is-muted">Data gempa belum tersedia.</li>}
+            {hasQuakeData && quakes.length === 0 && <li className="is-muted">Belum ada gempa M5,0+ dalam daftar ini.</li>}
+            {quakes.map(renderQuake)}
+          </ul>
+          {allQuakesWithoutTsunami && (
+            <p className="wx-quake-summary">
+              Menurut BMKG, seluruh kejadian dalam daftar ini tidak berpotensi tsunami.
+            </p>
+          )}
+          <div className="wx-foot">
+            <a className="insight-text-link" href={BMKG_EARTHQUAKES_URL} target="_blank" rel="noreferrer">
+              Data BMKG <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+          </div>
         </div>
-      </header>
-      <ul className="wx-hazards">
-        {!hasQuakeData && <li className="is-muted">Data gempa belum tersedia.</li>}
-        {hasQuakeData && quakes.length === 0 && <li className="is-muted">Belum ada gempa M5,0+ dalam daftar ini.</li>}
-        {quakes.slice(0, 3).map(renderQuake)}
-      </ul>
-      {quakes.length > 3 && (
-        <details className="wx-quake-more">
-          <summary>Lihat {quakes.length - 3} gempa lainnya <ChevronDown size={16} /></summary>
-          <ul className="wx-hazards">{quakes.slice(3).map(renderQuake)}</ul>
-        </details>
-      )}
-      {allQuakesWithoutTsunami && <p className="wx-quake-summary">Menurut BMKG, seluruh kejadian dalam daftar ini tidak berpotensi tsunami.</p>}
-      <div className="wx-foot">
-        <a className="insight-text-link" href={BMKG_EARTHQUAKES_URL} target="_blank" rel="noreferrer">
-          Data BMKG <ArrowUpRight size={15} aria-hidden="true" />
-        </a>
       </div>
       <div className="wx-cyclone-section">
         <h4>Siklon tropis dari GDACS</h4>

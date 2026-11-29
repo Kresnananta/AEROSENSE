@@ -566,11 +566,29 @@
   margin-top: 18px;
   scroll-margin-top: 90px;
 }
+.wx-quake-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 4px 2px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.wx-quake-toggle:focus-visible {
+  outline: 2px solid var(--aero-link);
+  outline-offset: 4px;
+  border-radius: 10px;
+}
 .wx-quake-heading {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 0;
 }
 .wx-quake-heading > .aero-icon {
   flex: none;
@@ -586,6 +604,57 @@
   margin: 4px 0 0;
   color: var(--muted-foreground);
   font-size: .8125rem;
+}
+.wx-quake-toggle-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-size: .8125rem;
+  font-weight: 700;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+.wx-quake-toggle:hover .wx-quake-toggle-action {
+  background: var(--aero-lime-soft);
+  color: var(--aero-lime-ink);
+}
+.wx-quake-chevron {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.wx-quake-toggle[aria-expanded="true"] .wx-quake-chevron {
+  transform: rotate(180deg);
+}
+.wx-quake-drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+}
+.wx-quake-drawer.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.wx-quake-drawer-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+.wx-quake-drawer.is-open .wx-quake-drawer-inner {
+  padding-top: 12px;
+}
+.wx-quake-drawer .wx-hazards {
+  max-height: 440px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wx-quake-drawer,
+  .wx-quake-chevron {
+    transition: none;
+  }
 }
 .wx-quake-more > summary {
   display: flex;
