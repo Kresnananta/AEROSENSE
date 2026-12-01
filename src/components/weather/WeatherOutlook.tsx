@@ -80,7 +80,9 @@ function WeatherArt({
   }
   const resolvedPeriod = weatherPeriod(weather, period);
   const isDay = "is_day" in weather ? weather.is_day : null;
-  const scene = weatherSceneForPeriod({ icon, code, period: resolvedPeriod, isDay });
+  const effectiveCode =
+    icon === "drizzle" ? 51 : icon === "heavy-rain" ? 65 : icon === "rain" && code != null && [51, 53, 55, 56, 57].includes(code) ? 61 : code;
+  const scene = weatherSceneForPeriod({ icon, code: effectiveCode, period: resolvedPeriod, isDay });
   return (
     <img
       className="wx-art"
@@ -421,8 +423,9 @@ function HourCards({ hours, onSelect }: {
               <WeatherArt weather={h} size={208} card />
               <span className="wx-day-label">{h.label}</span>
               <span className="wx-day-temp"><strong>{unit(h.temperature, "°")}</strong></span>
-              <span className={`wx-chip ${(h.rain_chance ?? 0) >= 50 ? "is-wet" : ""}`}>
+              <span className={`wx-chip ${(h.rain_chance ?? 0) >= 50 || (h.rain ?? 0) > 0 ? "is-wet" : ""}`}>
                 <Droplets size={12} aria-hidden="true" /> {unit(h.rain_chance, "%")}
+                {h.rain != null && h.rain > 0 && ` · ${num(h.rain)} mm`}
               </span>
               <ChevronRight size={13} className="wx-card-arrow" aria-hidden="true" />
             </button>

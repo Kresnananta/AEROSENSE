@@ -8,14 +8,14 @@ const wibHourFormatter = new Intl.DateTimeFormat("id-ID", {
 
 export function wibHour(at: number | string = Date.now()): number {
   if (typeof at === "string") {
-    const localMatch = /^\d{4}-\d{2}-\d{2}T(\d{2}):\d{2}(?::\d{2})?$/.exec(at.trim());
-    if (localMatch) {
-      const parsed = Number(localMatch[1]);
-      if (Number.isFinite(parsed) && parsed >= 0 && parsed <= 23) return parsed;
+    const cocokWaktuLokal = /^\d{4}-\d{2}-\d{2}T(\d{2}):\d{2}(?::\d{2})?$/.exec(at.trim());
+    if (cocokWaktuLokal) {
+      const jamLokal = Number(cocokWaktuLokal[1]);
+      if (Number.isFinite(jamLokal) && jamLokal >= 0 && jamLokal <= 23) return jamLokal;
     }
-    const ts = Date.parse(at);
-    if (!Number.isFinite(ts)) return NaN;
-    return Number(wibHourFormatter.format(ts));
+    const waktuEpoch = Date.parse(at);
+    if (!Number.isFinite(waktuEpoch)) return NaN;
+    return Number(wibHourFormatter.format(waktuEpoch));
   }
   if (!Number.isFinite(at)) return NaN;
   return Number(wibHourFormatter.format(at));
@@ -61,35 +61,35 @@ export function weatherSceneForPeriod({
   warm?: boolean;
   hot?: boolean;
 }): string {
-  const night = isDay === false || (isDay !== true && period === "night");
-  const effectivePeriod: DayPeriod = night
+  const malam = isDay === false || (isDay !== true && period === "night");
+  const periodeEfektif: DayPeriod = malam
     ? "night"
     : period === "night"
       ? "day"
       : period;
 
   if (typeof code === "number") {
-    if ([95, 96, 97, 99].includes(code)) return night ? "storm-night" : "storm";
-    if ([51, 53, 55, 56, 57].includes(code)) return night ? "drizzle-night" : "drizzle";
-    if ([61, 66, 80].includes(code)) return night ? "light-rain-night" : "light-rain";
-    if ([63, 65, 67, 81, 82].includes(code)) return night ? "rain-night" : "steady-rain";
-    if (code === 45 || code === 48) return night ? "fog-night" : "fog";
-    if (code === 0) return night ? "sunny-night" : "sunny";
-    if (code === 3) return "cloudy";
+    if ([95, 96, 97, 99].includes(code)) return malam ? "storm-night" : "storm";
+    if ([51, 53, 55, 56, 57].includes(code)) return malam ? "drizzle-night" : "drizzle";
+    if ([61, 66, 80].includes(code)) return malam ? "light-rain-night" : "light-rain";
+    if ([63, 65, 67, 81, 82].includes(code)) return malam ? "rain-night" : "steady-rain";
+    if (code === 45 || code === 48) return malam ? "fog-night" : "fog";
+    if (code === 0) return malam ? "sunny-night" : "sunny";
+    if (code === 3) return malam ? "cloudy-night" : "cloudy";
     if (code === 1 || code === 2) icon = "partly";
   }
 
-  if (icon === "thunder") return night ? "storm-night" : "storm";
-  if (icon === "drizzle") return night ? "drizzle-night" : "drizzle";
-  if (icon === "rain" || icon === "heavy-rain") return night ? "rain-night" : "steady-rain";
-  if (icon === "fog") return night ? "fog-night" : "fog";
+  if (icon === "thunder") return malam ? "storm-night" : "storm";
+  if (icon === "drizzle") return malam ? "drizzle-night" : "drizzle";
+  if (icon === "rain" || icon === "heavy-rain") return malam ? "rain-night" : "steady-rain";
+  if (icon === "fog") return malam ? "fog-night" : "fog";
 
-  if (icon === "clear") return night ? "sunny-night" : "sunny";
+  if (icon === "clear") return malam ? "sunny-night" : "sunny";
   if (icon === "partly" || hot || warm) {
-    if (night) return warm ? "warm-night" : "cloudy-night";
-    if (effectivePeriod === "morning") return "sunny-morning";
-    if (effectivePeriod === "afternoon") return "sunny-dusk";
+    if (malam) return warm ? "warm-night" : "cloudy-night";
+    if (periodeEfektif === "morning") return "sunny-morning";
+    if (periodeEfektif === "afternoon") return "sunny-dusk";
     return hot && icon !== "partly" ? "sunny" : "partly-cloudy";
   }
-  return icon === "cloudy" ? "cloudy" : night ? "cloudy-night" : "cloudy";
+  return icon === "cloudy" ? "cloudy" : malam ? "cloudy-night" : "cloudy";
 }

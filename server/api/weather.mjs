@@ -14,9 +14,19 @@ const WMO = [
   [[95], "Hujan petir", "thunder"],
   [[96, 99], "Hujan petir disertai es", "thunder"],
 ];
+const RAIN_WMO_CODES = new Set([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82]);
 export function weatherLabel(code) {
   const hit = WMO.find(([codes]) => codes.includes(code));
   return hit ? { label: hit[1], icon: hit[2] } : { label: "Tidak diketahui", icon: "cloudy" };
+}
+export function weatherLabelFor(code, rainMm) {
+  if (RAIN_WMO_CODES.has(code) && Number.isFinite(rainMm) && rainMm > 0) {
+    if (rainMm < 0.5) return { label: "Gerimis", icon: "drizzle" };
+    if (rainMm < 5) return { label: "Hujan ringan", icon: "rain" };
+    if (rainMm < 10) return { label: "Hujan sedang", icon: "rain" };
+    return { label: "Hujan lebat", icon: "heavy-rain" };
+  }
+  return weatherLabel(code);
 }
 const round = (v, d = 0) => (Number.isFinite(v) ? Math.round(v * 10 ** d) / 10 ** d : null);
 const hourLabel = (t) => String(t).slice(11, 16).replace(":", ".") + " WIB";
@@ -103,7 +113,7 @@ export function parseForecast(data, now = Date.now()) {
       cape: round(h.cape?.[i]),
       gust: round(h.wind_gusts_10m?.[i]),
       is_day: h.is_day?.[i] === 1 ? true : h.is_day?.[i] === 0 ? false : null,
-      ...weatherLabel(h.weather_code?.[i]),
+      ...weatherLabelFor(h.weather_code?.[i], h.precipitation?.[i]),
     };
   });
   const hourly = dayHours.slice(0, 24);
@@ -134,7 +144,7 @@ export function parseForecast(data, now = Date.now()) {
       gust: round(c.wind_gusts_10m),
       is_day: c.is_day === 1,
       code: c.weather_code ?? null,
-      ...weatherLabel(c.weather_code),
+      ...weatherLabelFor(c.weather_code, c.precipitation),
     },
     hourly,
     day_hours: dayHours,
