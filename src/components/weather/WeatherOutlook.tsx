@@ -24,7 +24,7 @@ import { useLiveData } from "@/hooks/useLiveData";
 import { useScrollEdges } from "@/hooks/useScrollEdges";
 import { useDayPeriod } from "@/hooks/useDayPeriod";
 import { BMKG_EARTHQUAKES_URL } from "@/lib/constants";
-import { savedForecast } from "@/lib/prakiraan-tersimpan";
+import { savedForecast } from "@/lib/saved-forecast";
 import type { EnvironmentFact } from "@/types/live.types";
 import { conditionArtUrl } from "@/lib/condition-art";
 import { formatQuakeMagnitude, formatQuakeRegion, formatQuakeTime } from "@/lib/environment-presentation";
