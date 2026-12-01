@@ -2016,7 +2016,14 @@ dialog.role-dialog,
   gap: clamp(24px, 2.8vw, 32px);
 }
 .app-shell :is(.sensor-overview, .environment-hub, .sensor-workspace, .wx-body, .disaster-section) {
-  gap: clamp(16px, 2vw, 22px);
+  gap: clamp(14px, 1.8vw, 18px);
+}
+.app-shell .environment-hub > :is(.insight-secondary, .insight-disclosure, .credibility-section) {
+  margin-top: 0 !important;
+}
+.app-shell .environment-hub > .insight-secondary + .insight-disclosure,
+.app-shell .environment-hub > .insight-disclosure + .insight-disclosure {
+  margin-top: -6px !important;
 }
 .app-shell :is(
   .sensor-hero,
