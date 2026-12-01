@@ -1754,350 +1754,7 @@ dialog.role-dialog,
   padding: 8px 18px;
 }
 
-
-/* === Bold Solid Azure & Electric Lime Brand Presence Throughout App === */
-/* 1. Signature Solid Cobalt-Azure Sidebar with Electric Lime Active Pill */
-.app-shell .app-sidebar {
-  background: linear-gradient(180deg, #0d4bc2 0%, #1568ec 100%) !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
-  color: rgba(255, 255, 255, 0.92);
-}
-.app-shell .app-sidebar .app-brand,
-.app-shell .app-sidebar .app-brand strong {
-  color: #ffffff;
-}
-.app-shell .app-sidebar .app-brand img {
-  filter: brightness(0) invert(1);
-}
-.app-shell .app-sidebar .nav-entry {
-  color: rgba(255, 255, 255, 0.88);
-}
-.app-shell .app-sidebar .nav-entry svg {
-  color: rgba(255, 255, 255, 0.82);
-}
-.app-shell .app-sidebar .nav-entry.active {
-  background: var(--aero-focus-lime) !important;
-  color: var(--aero-focus-ink) !important;
-  font-weight: 750;
-  box-shadow: 0 8px 20px -8px rgba(7, 29, 77, 0.45);
-}
-.app-shell .app-sidebar .nav-entry.active svg {
-  color: var(--aero-focus-ink) !important;
-}
-@media (hover: hover) {
-  .app-shell .app-sidebar .nav-entry:not(.active):hover {
-    background: rgba(255, 255, 255, 0.14);
-    color: #ffffff;
-  }
-}
-.app-shell .app-sidebar .nav-tools {
-  border-top-color: rgba(255, 255, 255, 0.16);
-}
-.app-shell .app-sidebar .nav-tools > summary {
-  color: rgba(255, 255, 255, 0.84);
-}
-.app-shell .app-sidebar .nav-tools > summary svg {
-  color: var(--aero-focus-lime);
-}
-.app-shell .app-sidebar .sidebar-account {
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 16px;
-  padding: 10px 12px;
-}
-.app-shell .app-sidebar .sidebar-account strong {
-  color: #ffffff;
-}
-.app-shell .app-sidebar .sidebar-account small {
-  color: rgba(255, 255, 255, 0.78);
-}
-.app-shell .app-sidebar .account-avatar {
-  background: rgba(255, 255, 255, 0.18);
-  color: var(--aero-focus-lime);
-}
-.app-shell .app-sidebar .account-action {
-  background: var(--aero-focus-lime);
-  color: var(--aero-focus-ink);
-  border-radius: 999px;
-}
-
-/* 2. Solid Electric-Azure Environment Filter Bar + Lime Active Topic */
-.app-shell .environment-hub > .environment-nav {
-  background: linear-gradient(135deg, #1677ff 0%, #0e58d6 100%) !important;
-  border-color: transparent !important;
-  box-shadow: 0 12px 28px -12px rgba(14, 88, 214, 0.45);
-}
-.app-shell .environment-hub .environment-nav .insight-topics button {
-  color: rgba(255, 255, 255, 0.9);
-  background: transparent;
-}
-.app-shell .environment-hub .environment-nav .insight-topics button:hover {
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
-}
-.app-shell .environment-hub .environment-nav .insight-topics button[aria-pressed="true"],
-.app-shell .environment-hub .environment-nav .insight-topics button.is-active {
-  background: var(--aero-focus-lime) !important;
-  color: var(--aero-focus-ink) !important;
-  font-weight: 750;
-  box-shadow: 0 4px 12px -4px rgba(10, 35, 80, 0.35);
-}
-.app-shell .environment-hub .environment-nav .monitoring-select[data-slot="select-trigger"] {
-  background: #ffffff;
-  border-color: rgba(255, 255, 255, 0.9);
-  color: var(--aero-heading);
-}
-.app-shell .environment-hub .environment-nav .live-icon-button {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.24);
-  color: var(--aero-focus-lime);
-}
-.app-shell .environment-hub .environment-nav .live-icon-button:hover:not(:disabled) {
-  background: var(--aero-focus-lime);
-  color: var(--aero-focus-ink);
-}
-
-/* 3. Solid Electric-Azure Map Filter Bar */
-.app-shell .sensor-workspace .map-controls {
-  background: linear-gradient(135deg, #1677ff 0%, #0e58d6 100%) !important;
-  border-color: transparent !important;
-  color: #ffffff;
-  box-shadow: 0 14px 30px -14px rgba(14, 88, 214, 0.45);
-}
-.app-shell .map-controls label,
-.app-shell .map-controls-meta,
-.app-shell .map-controls-meta > span {
-  color: rgba(255, 255, 255, 0.92) !important;
-}
-.app-shell .map-controls-meta {
-  border-top-color: rgba(255, 255, 255, 0.22);
-}
-.app-shell .map-controls .map-info summary {
-  color: var(--aero-focus-lime) !important;
-  font-weight: 700;
-}
-
-/* 4. Solid Electric-Azure AERO-BOT Header & User Bubbles */
-.app-shell .chat-workspace .live-chat > header.chat-pro-header {
-  background: linear-gradient(135deg, #1677ff 0%, #0e58d6 100%) !important;
-  border-bottom-color: transparent !important;
-}
-.app-shell .chat-pro-meta strong {
-  color: #ffffff !important;
-}
-.app-shell .chat-pro-meta small {
-  color: rgba(255, 255, 255, 0.85) !important;
-}
-.app-shell .chat-online-dot {
-  background: var(--aero-focus-lime) !important;
-  border-color: #1368ea !important;
-}
-.app-shell .chat-status-pill {
-  background: var(--aero-focus-lime) !important;
-  color: var(--aero-focus-ink) !important;
-}
-.app-shell .chat-workspace .live-message.user {
-  background: #1677ff !important;
-  color: #ffffff !important;
-  border-color: #1677ff !important;
-}
-.app-shell .chat-workspace .live-chat .chat-send:not(:disabled) {
-  background: var(--aero-focus-lime) !important;
-  color: var(--aero-focus-ink) !important;
-  box-shadow: 0 4px 12px -4px rgba(132, 186, 12, 0.55);
-}
-.app-shell .chat-workspace .live-chat .chat-send:not(:disabled):hover {
-  background: var(--aero-focus-lime-hover) !important;
-}
-
-/* 5. Weather, Magnitude & Disclosure Accents (break up flat white) */
-.app-shell .wx-panel .wx-panel-heading span {
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--aero-lime-soft);
-  color: var(--aero-lime-ink);
-  font-weight: 700;
-  font-size: 0.76rem;
-}
-.app-shell .wx-magnitude {
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: #1677ff;
-  color: #ffffff;
-  font-weight: 750;
-}
-.app-shell .insight-disclosure {
-  background: #f3f8ff !important;
-  border: 1px solid rgba(22, 119, 255, 0.18) !important;
-}
-.app-shell .insight-disclosure > summary {
-  color: var(--aero-heading);
-}
-.app-shell .insight-disclosure > summary svg {
-  color: #1677ff;
-}
-
-/* === Unified Design Language: Harmonized Shapes, Surfaces, Colors & Morphing Chat Composer === */
-:root {
-  --aero-r-panel: 24px;
-  --aero-r-inner: 16px;
-  --aero-r-pill: 999px;
-  --aero-brand-grad: linear-gradient(135deg, #1677ff 0%, #0d54cc 100%);
-  --aero-brand-shadow: 0 12px 28px -12px rgba(13, 84, 204, 0.36);
-  --aero-panel-rim: 1px solid rgba(22, 119, 255, 0.12);
-  --aero-panel-shadow: 0 10px 26px -16px rgba(13, 62, 140, 0.16);
-  --aero-tint-bg: #f3f8ff;
-  --aero-tint-rim: 1px solid rgba(22, 119, 255, 0.14);
-}
-
-/* 1. Uniform App Canvas */
-.app-shell {
-  background: #edf5ff;
-}
-
-/* 2. Uniform Primary Panel Shape (24px) & Elevation Across Every Page */
-.app-shell :is(
-  .sensor-hero,
-  .insight-lead,
-  .wx-today,
-  .wx-panel,
-  .live-panel,
-  .live-table-wrap,
-  .insight-disclosure,
-  .disaster-card,
-  .nearby-location,
-  .nearby-map-panel,
-  .management-location,
-  .management-access,
-  .management-rules,
-  .sprinkler-section,
-  .management-side > section,
-  .wa-alert-entry,
-  .live-chat,
-  .map-controls,
-  .sensor-toolbar,
-  .aero-skeleton-panel,
-  .live-map,
-  .environment-hub > .environment-nav
-) {
-  --panel-r: var(--aero-r-panel);
-  border-radius: var(--aero-r-panel) !important;
-}
-
-.app-shell :is(
-  .wx-panel,
-  .live-panel,
-  .live-table-wrap,
-  .disaster-card,
-  .nearby-location,
-  .nearby-map-panel,
-  .management-location,
-  .management-access,
-  .management-rules,
-  .sprinkler-section,
-  .management-side > section,
-  .wa-alert-entry,
-  .live-chat,
-  .sensor-toolbar,
-  .aero-skeleton-panel
-) {
-  background: #ffffff;
-  border: var(--aero-panel-rim);
-  box-shadow: var(--aero-panel-shadow);
-}
-
-.app-shell .live-map {
-  border: var(--aero-panel-rim);
-  box-shadow: var(--aero-panel-shadow);
-}
-
-/* Uniform Dialogs & Select Menus */
-:is(.wx-detail, .wa-start-dialog, .role-dialog, .quake-group-dialog)[data-slot="dialog-content"],
-dialog.role-dialog {
-  border-radius: var(--aero-r-panel) !important;
-  border: var(--aero-panel-rim);
-  box-shadow: 0 24px 48px -20px rgba(13, 62, 140, 0.28);
-}
-.monitoring-options[data-slot="select-content"] {
-  border-radius: 18px !important;
-  padding: 6px;
-  border: var(--aero-panel-rim);
-  box-shadow: 0 18px 36px -16px rgba(13, 62, 140, 0.22);
-}
-.monitoring-options [data-slot="select-item"] {
-  border-radius: 12px !important;
-}
-
-/* 3. Uniform Inner Card & Tile Shape (16px concentric inside 24px panels) */
-.app-shell :is(
-  .sensor-hero .panel-metrics > div,
-  .insight-lead .panel-metrics > div,
-  .wx-today .wx-today-stats > div,
-  .wx-card,
-  .wx-hour-card,
-  .wx-day-card,
-  .wx-alerts li,
-  .sprinkler-add-panel,
-  .sprinkler-facts,
-  .sprinkler-command-status,
-  .sprinkler-advanced,
-  .chat-suggestions button,
-  .map-reference,
-  .aero-skeleton-card,
-  .sidebar-account,
-  .live-message
-) {
-  border-radius: var(--aero-r-inner) !important;
-}
-
-/* Soft tinted surfaces for inner cards & assistant bubbles */
-.app-shell :is(.wx-hour-card, .wx-day-card, .chat-suggestions button, .live-message:not(.user)) {
-  background: var(--aero-tint-bg);
-  border: var(--aero-tint-rim);
-}
-.app-shell .chat-suggestions button:hover {
-  background: #e3efff;
-  border-color: rgba(22, 119, 255, 0.28);
-}
-
-/* 4. Uniform Full-Pill Interactive Controls (999px) Across All Buttons, Tabs, Nav & Selects */
-.app-shell :is(
-  .live-button,
-  .panel-link,
-  .wx-today-link,
-  .account-action,
-  .nav-entry,
-  .insight-topics button,
-  .monitoring-select[data-slot="select-trigger"],
-  .live-icon-button,
-  .chat-status-pill,
-  .wx-magnitude,
-  .wx-panel-heading span
-) {
-  border-radius: var(--aero-r-pill) !important;
-}
-
-.app-shell .monitoring-select[data-slot="select-trigger"] {
-  min-height: 40px;
-  padding-inline: 16px 14px;
-}
-.app-shell .monitoring-select[data-slot="select-trigger"]:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(22, 119, 255, 0.24);
-}
-
-/* Uniform Brand Gradient Surfaces */
-.app-shell .environment-hub > .environment-nav,
-.app-shell .sensor-workspace .map-controls,
-.app-shell .chat-workspace .live-chat > header.chat-pro-header {
-  background: var(--aero-brand-grad) !important;
-  box-shadow: var(--aero-brand-shadow);
-}
-.app-shell .chat-workspace .live-chat > header.chat-pro-header {
-  box-shadow: none;
-}
-
-/* 5. Split-Pill Morphing Chat Composer (No Double Blue Outline, Mic -> Expanding Lime Arrow) */
+/* Split-Pill Morphing Chat Composer (No Double Blue Outline, Mic -> Expanding Arrow) */
 .app-shell .chat-workspace .live-chat > form.chat-composer-bar,
 .app-shell .chat-workspace .live-chat > form.chat-composer-bar:focus-within,
 .app-shell .chat-workspace .live-chat > form.chat-composer-bar:has(input:focus-visible) {
@@ -2120,7 +1777,7 @@ dialog.role-dialog {
   align-items: center;
   min-height: 50px;
   padding: 0 22px;
-  border-radius: var(--aero-r-pill);
+  border-radius: 999px;
   background: #f2f7ff;
   border: 1px solid rgba(22, 119, 255, 0.14);
   transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
@@ -2160,7 +1817,7 @@ dialog.role-dialog {
   min-height: 50px;
   padding: 0;
   border: 0;
-  border-radius: var(--aero-r-pill) !important;
+  border-radius: 999px !important;
   cursor: pointer;
   outline: none;
   transition:
@@ -2179,10 +1836,9 @@ dialog.role-dialog {
   transform: scale(0.95);
 }
 
-/* Default empty state: solid Electric Azure circle with crisp white Mic */
 .app-shell .chat-workspace .live-chat .chat-action-btn.is-mic {
   width: 50px;
-  background: var(--aero-brand-grad);
+  background: linear-gradient(135deg, #1677ff 0%, #0d54cc 100%);
   color: #ffffff;
   box-shadow: 0 8px 18px -8px rgba(13, 84, 204, 0.55);
 }
@@ -2196,7 +1852,6 @@ dialog.role-dialog {
   box-shadow: 0 0 0 4px rgba(229, 57, 53, 0.22);
 }
 
-/* Typing state: expands smoothly into Electric Lime capsule with Send Arrow */
 .app-shell .chat-workspace .live-chat .chat-action-btn.is-send {
   width: 68px;
   background: var(--aero-focus-lime);
@@ -2208,7 +1863,6 @@ dialog.role-dialog {
   transform: translateY(-1px);
 }
 
-/* Idle fallback when voice isn't available */
 .app-shell .chat-workspace .live-chat .chat-action-btn.is-idle,
 .app-shell .chat-workspace .live-chat .chat-action-btn:disabled {
   width: 50px;
@@ -2229,10 +1883,6 @@ dialog.role-dialog {
 }
 
 @media (max-width: 767px) {
-  :root {
-    --aero-r-panel: 20px;
-    --aero-r-inner: 14px;
-  }
   .app-shell .chat-workspace .live-chat > form.chat-composer-bar {
     margin: 10px 14px 14px;
     gap: 8px;
