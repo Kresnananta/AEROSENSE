@@ -1908,13 +1908,63 @@ dialog.role-dialog,
   }
 }
 
-/* === Vibrant Solid Azure & Electric Lime Main-Content Color Blocks (Sidebar Stays Light) === */
-/* 1. Clean, flat cool-mist main canvas (no muddy gradient blobs) */
+/* === Vibrant Azure Sky Whole-Page Background (Sidebar Light, Hero Illustrations Intact) === */
+/* 1. Luminous Sky-to-Royal-Azure page background across the whole main workspace */
 .app-shell .app-main {
-  background: #f3f6fb;
+  background: linear-gradient(160deg, #56c5ff 0%, #1e90ff 42%, #007fff 76%, #116af8 100%) !important;
+  background-attachment: fixed;
 }
 
-/* 2. Crisp white content panels floating cleanly on the cool-mist ground */
+/* Crisp frosted topbar floating cleanly over the sky-blue canvas */
+.app-shell .app-topbar {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+/* Razor-sharp legibility for section headings sitting directly on the blue background */
+.app-shell :is(.disaster-heading, .insights-heading, .live-heading) :is(h1, h2, h3) {
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(2, 13, 51, 0.14);
+}
+.app-shell :is(.disaster-heading, .insights-heading, .live-heading) p {
+  color: rgba(255, 255, 255, 0.9);
+}
+.app-shell :is(.disaster-heading, .insights-heading, .live-heading) .insight-text-link {
+  color: var(--aero-focus-lime);
+  font-weight: 700;
+}
+.app-shell :is(.disaster-heading, .insights-heading, .live-heading) .insight-text-link:hover {
+  color: #ffffff;
+}
+
+/* 2. Weightless floating panels & untouched hero illustration cards */
+.app-shell :is(
+  .sensor-hero,
+  .insight-lead,
+  .wx-today,
+  .wx-panel,
+  .live-panel,
+  .live-table-wrap,
+  .insight-disclosure,
+  .disaster-card,
+  .nearby-location,
+  .nearby-map-panel,
+  .management-location,
+  .management-access,
+  .management-rules,
+  .sprinkler-section,
+  .management-side > section,
+  .wa-alert-entry,
+  .live-chat,
+  .map-controls,
+  .sensor-toolbar,
+  .environment-hub > .environment-nav
+) {
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 18px 40px -18px rgba(2, 13, 51, 0.28), 0 2px 6px rgba(2, 13, 51, 0.06);
+}
+
 .app-shell :is(
   .wx-panel,
   .live-panel,
@@ -1930,116 +1980,13 @@ dialog.role-dialog,
   .wa-alert-entry,
   .live-chat,
   .map-controls,
-  .sensor-toolbar
+  .sensor-toolbar,
+  .environment-hub > .environment-nav
 ) {
   background: #ffffff;
-  border: 1px solid rgba(15, 45, 95, 0.08);
-  box-shadow: 0 12px 28px -18px rgba(15, 45, 95, 0.14);
 }
 
-/* 3. Bold Solid Electric-Azure Hero Banners with Floating White Metric Cards & Lime CTAs */
-.app-shell :is(.sensor-hero, .insight-lead, .wx-today):not([data-day-period="night"]) {
-  background: linear-gradient(135deg, #1f6ef7 0%, #3482ff 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  color: #ffffff;
-  box-shadow: 0 18px 36px -20px rgba(24, 98, 224, 0.42);
-}
-
-.app-shell :is(.sensor-hero, .insight-lead, .wx-today):not([data-day-period="night"]) :is(
-  h1, h2, h3, strong, .wx-today-range, .wx-today-range strong
-) {
-  color: #ffffff;
-}
-
-.app-shell :is(.sensor-hero, .insight-lead, .wx-today):not([data-day-period="night"]) :is(
-  p, .wx-dateline, .wx-today-tip, .wx-next-rain, .sensor-panel-footer, .sensor-hero-place
-) {
-  color: rgba(255, 255, 255, 0.9);
-}
-
-/* Floating crisp white metric tiles inside the solid blue hero */
-.app-shell :is(.sensor-hero, .insight-lead):not([data-day-period="night"]) .panel-metrics > div,
-.app-shell .wx-today:not([data-day-period="night"]) .wx-today-stats > div {
-  background: #ffffff !important;
-  border: 1px solid rgba(255, 255, 255, 0.95) !important;
-  box-shadow: 0 10px 22px -14px rgba(10, 42, 102, 0.24);
-}
-
-.app-shell :is(.sensor-hero, .insight-lead):not([data-day-period="night"]) .panel-metrics dt,
-.app-shell .wx-today:not([data-day-period="night"]) .wx-today-stats dt {
-  color: #4f6482 !important;
-}
-
-.app-shell :is(.sensor-hero, .insight-lead):not([data-day-period="night"]) .panel-metrics dd,
-.app-shell :is(.sensor-hero, .insight-lead):not([data-day-period="night"]) .panel-metrics dd strong,
-.app-shell .wx-today:not([data-day-period="night"]) .wx-today-stats dd {
-  color: #0b2342 !important;
-}
-
-.app-shell :is(.sensor-hero, .insight-lead):not([data-day-period="night"]) .panel-metrics dd small,
-.app-shell .wx-today:not([data-day-period="night"]) .wx-today-stats dd :is(small, .wx-unit) {
-  color: #566e8f !important;
-}
-
-/* Electric Lime highlight pills & CTAs on solid blue heroes */
-.app-shell :is(.sensor-hero, .insight-lead):not([data-day-period="night"]) .insight-status,
-.app-shell .wx-today:not([data-day-period="night"]) .wx-today-link,
-.app-shell .sensor-hero:not([data-day-period="night"]) .panel-link {
-  background: var(--aero-focus-lime) !important;
-  color: var(--aero-focus-ink) !important;
-  border-color: transparent !important;
-  font-weight: 700;
-}
-
-/* 4. Crisp White Floating Filter Bar + Solid Blue Active State */
-.app-shell .environment-hub > .environment-nav {
-  background: #ffffff;
-  border: 1px solid rgba(15, 45, 95, 0.08);
-  box-shadow: 0 10px 24px -18px rgba(15, 45, 95, 0.16);
-}
-.app-shell .environment-hub .environment-nav .insight-topics button[aria-pressed="true"],
-.app-shell .environment-hub .environment-nav .insight-topics button.is-active {
-  background: #1f6ef7 !important;
-  color: #ffffff !important;
-}
-
-/* 5. Solid Azure AERO-BOT Header, User Bubbles & Key Badges */
-.app-shell .chat-workspace .live-chat > header.chat-pro-header {
-  background: linear-gradient(135deg, #1f6ef7 0%, #3482ff 100%) !important;
-  border-bottom-color: transparent !important;
-}
-.app-shell .chat-pro-meta strong { color: #ffffff !important; }
-.app-shell .chat-pro-meta small { color: rgba(255, 255, 255, 0.88) !important; }
-.app-shell .chat-online-dot {
-  background: var(--aero-focus-lime) !important;
-  border-color: #2575fc !important;
-}
-.app-shell .chat-status-pill {
-  background: var(--aero-focus-lime) !important;
-  color: var(--aero-focus-ink) !important;
-}
-.app-shell .chat-workspace .live-message.user {
-  background: #1f6ef7 !important;
-  color: #ffffff !important;
-  border-color: #1f6ef7 !important;
-}
-.app-shell .wx-magnitude {
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: #1f6ef7;
-  color: #ffffff;
-  font-weight: 700;
-}
-.app-shell .wx-panel .wx-panel-heading span {
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--aero-focus-lime);
-  color: var(--aero-focus-ink);
-  font-weight: 700;
-  font-size: 0.76rem;
-}
-
-/* 6. Tactile Apple-style Pointer-Down Feedback & Quiet 2px Hover Lift */
+/* 3. Tactile Apple-style Pointer-Down Feedback & Quiet 2px Hover Lift */
 .app-shell :is(.live-button, .panel-link, .wx-today-link, .insight-topics button, .wx-card) {
   transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease, box-shadow 160ms ease;
 }
