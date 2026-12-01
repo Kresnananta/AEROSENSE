@@ -1908,40 +1908,238 @@ dialog.role-dialog,
   }
 }
 
-/* === Vibrant Azure Sky Whole-Page Background (Sidebar Light, Hero Illustrations Intact) === */
-/* 1. High-contrast Vibrant Azure Sky page background across the whole main workspace */
-.app-shell .app-main {
-  background: linear-gradient(160deg, #1b8bff 0%, #0073f0 48%, #0e56d4 100%) !important;
+/* === Holistic AEROSENSE Design System: Vibrant Azure Canvas, Contrast, Hierarchy, Rhythm & Clean Elevation === */
+:root {
+  --aero-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --aero-canvas-azure: linear-gradient(162deg, #0f76ee 0%, #0a63dc 50%, #0a4fc4 100%);
+  --aero-elev-panel:
+    0 1px 2px rgba(2, 20, 62, 0.08),
+    0 16px 36px -18px rgba(2, 20, 62, 0.32);
+  --aero-elev-panel-hover:
+    0 2px 6px rgba(2, 20, 62, 0.1),
+    0 22px 44px -18px rgba(2, 20, 62, 0.38);
+  --aero-elev-tile:
+    0 1px 2px rgba(10, 42, 102, 0.05),
+    0 6px 16px -10px rgba(10, 42, 102, 0.14);
+}
+
+/* 1. Vibrant Azure Sky Workspace Canvas (Actual DOM: right column of .app-shell; Sidebar stays crisp light) */
+.app-shell > div:last-child {
+  background: var(--aero-canvas-azure) !important;
   background-attachment: fixed;
 }
 .app-shell .app-content {
   background: transparent !important;
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: clamp(20px, 2.8vw, 34px) clamp(16px, 2.8vw, 36px) max(40px, env(safe-area-inset-bottom));
 }
 
-/* Crisp frosted topbar floating cleanly over the sky-blue canvas */
+/* Keep light sidebar crisp with clean architectural edge against the Azure canvas */
+.app-shell .app-sidebar {
+  background: #ffffff;
+  border-right: 1px solid rgba(10, 60, 140, 0.1);
+  box-shadow: 4px 0 24px -16px rgba(2, 20, 62, 0.24);
+}
+
+/* Frosted glass topbar floating cleanly over the Azure canvas */
 .app-shell .app-topbar {
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 4px 20px -12px rgba(2, 20, 62, 0.18);
 }
 
-/* Razor-sharp legibility for section headings sitting directly on the blue background */
-.app-shell :is(.disaster-heading, .insights-heading, .live-heading) :is(h1, h2, h3) {
-  color: #ffffff;
-  text-shadow: 0 1px 2px rgba(2, 13, 51, 0.14);
+/* 2. Visual Hierarchy & WCAG AA/AAA Readability for Direct-on-Canvas Headings & Controls */
+.app-shell :is(
+  .app-content > *,
+  .app-section-stack,
+  .sensor-overview,
+  .environment-hub,
+  .disaster-section,
+  .sensor-workspace,
+  .nearby-alerts,
+  .management-page,
+  .settings-page
+) > :is(.insights-heading, .disaster-heading, .live-heading, .page-heading) {
+  align-items: center;
+  gap: 10px 18px;
+  padding-inline: 2px;
 }
-.app-shell :is(.disaster-heading, .insights-heading, .live-heading) p {
-  color: rgba(255, 255, 255, 0.9);
+
+.app-shell :is(
+  .app-content > *,
+  .app-section-stack,
+  .sensor-overview,
+  .environment-hub,
+  .disaster-section,
+  .sensor-workspace,
+  .nearby-alerts,
+  .management-page,
+  .settings-page
+) > :is(.insights-heading, .disaster-heading, .live-heading, .page-heading) :is(h1, h2, h3) {
+  color: #ffffff !important;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  text-wrap: balance;
+  text-shadow: 0 1px 2px rgba(2, 20, 62, 0.16);
 }
-.app-shell :is(.disaster-heading, .insights-heading, .live-heading) .insight-text-link {
-  color: var(--aero-focus-lime);
+
+.app-shell :is(
+  .app-content > *,
+  .app-section-stack,
+  .sensor-overview,
+  .environment-hub,
+  .disaster-section,
+  .sensor-workspace,
+  .nearby-alerts,
+  .management-page,
+  .settings-page
+) > :is(.insights-heading, .disaster-heading, .live-heading, .page-heading) h1 {
+  font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+}
+
+.app-shell :is(
+  .app-content > *,
+  .app-section-stack,
+  .sensor-overview,
+  .environment-hub,
+  .disaster-section,
+  .sensor-workspace,
+  .nearby-alerts,
+  .management-page,
+  .settings-page
+) > :is(.insights-heading, .disaster-heading, .live-heading, .page-heading) h2 {
+  font-size: clamp(1.2rem, 1.65vw, 1.45rem);
+}
+
+.app-shell :is(
+  .app-content > *,
+  .app-section-stack,
+  .sensor-overview,
+  .environment-hub,
+  .disaster-section,
+  .sensor-workspace,
+  .nearby-alerts,
+  .management-page,
+  .settings-page
+) > .page-heading h1 span {
+  color: var(--aero-focus-lime) !important;
+}
+
+.app-shell :is(
+  .app-content > *,
+  .app-section-stack,
+  .sensor-overview,
+  .environment-hub,
+  .disaster-section,
+  .sensor-workspace,
+  .nearby-alerts,
+  .management-page,
+  .settings-page
+) > :is(.insights-heading, .disaster-heading, .live-heading, .page-heading) p {
+  color: rgba(255, 255, 255, 0.92) !important;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+/* Crisp elevated white pill action links & icon buttons sitting directly on the Azure canvas */
+.app-shell :is(
+  .app-content > *,
+  .app-section-stack,
+  .sensor-overview,
+  .environment-hub,
+  .disaster-section,
+  .sensor-workspace,
+  .nearby-alerts,
+  .management-page,
+  .settings-page
+) > :is(.insights-heading, .disaster-heading, .live-heading, .page-heading) .insight-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 15px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #0854c2 !important;
+  font-size: 0.85rem;
   font-weight: 700;
-}
-.app-shell :is(.disaster-heading, .insights-heading, .live-heading) .insight-text-link:hover {
-  color: #ffffff;
+  text-decoration: none;
+  box-shadow: 0 6px 16px -8px rgba(2, 20, 62, 0.28);
+  transition: transform 160ms var(--aero-ease-out), background-color 150ms ease, color 150ms ease;
 }
 
-/* 2. Weightless floating panels & untouched hero illustration cards */
+.app-shell :is(
+  .app-content > *,
+  .app-section-stack,
+  .sensor-overview,
+  .environment-hub,
+  .disaster-section,
+  .sensor-workspace,
+  .nearby-alerts,
+  .management-page,
+  .settings-page
+) > :is(.insights-heading, .disaster-heading, .live-heading, .page-heading) .insight-text-link:hover {
+  background: var(--aero-focus-lime);
+  color: var(--aero-focus-ink) !important;
+  transform: translateY(-1px);
+}
+
+.app-shell :is(.sensor-overview, .environment-hub, .disaster-section, .sensor-workspace)
+  > :is(.insights-heading, .disaster-heading, .live-heading) .live-icon-button {
+  background: rgba(255, 255, 255, 0.94);
+  color: #0854c2;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 999px;
+  box-shadow: 0 6px 16px -8px rgba(2, 20, 62, 0.28);
+}
+
+.app-shell :is(.sensor-overview, .environment-hub, .disaster-section, .sensor-workspace)
+  > :is(.insights-heading, .disaster-heading, .live-heading) .live-icon-button:hover:not(:disabled) {
+  background: var(--aero-focus-lime);
+  border-color: var(--aero-focus-lime);
+  color: var(--aero-focus-ink);
+}
+
+/* Status, notice, empty, and error states directly on the canvas stay crisp white cards */
+.app-shell :is(.wx-forecast-notice, .live-state, .aero-assist) {
+  background: rgba(255, 255, 255, 0.96);
+  color: #102a47;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 18px;
+  box-shadow: var(--aero-elev-panel);
+}
+.app-shell > div:last-child :is(.app-section-stack, .environment-hub, .sensor-overview) > .live-notice {
+  background: rgba(255, 255, 255, 0.96);
+  color: #102a47;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 16px;
+  padding: 12px 16px;
+  box-shadow: var(--aero-elev-tile);
+}
+.app-shell .environment-location-error {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #a12633 !important;
+  font-weight: 600;
+}
+
+/* 3. Generous Spatial Rhythm, Concentric Radii & Clean Multi-Layer Shadows */
+.app-shell .app-section-stack {
+  gap: clamp(24px, 3vw, 34px);
+}
+.app-shell :is(.sensor-overview, .environment-hub, .sensor-workspace, .wx-body, .disaster-section) {
+  gap: clamp(16px, 2vw, 24px);
+}
+
+/* Outer floating panels & untouched Hero Illustration cards share cohesive 24px radius & specular elevation */
 .app-shell :is(
   .sensor-hero,
   .insight-lead,
@@ -1949,7 +2147,6 @@ dialog.role-dialog,
   .wx-panel,
   .live-panel,
   .live-table-wrap,
-  .insight-disclosure,
   .disaster-card,
   .nearby-location,
   .nearby-map-panel,
@@ -1962,10 +2159,12 @@ dialog.role-dialog,
   .live-chat,
   .map-controls,
   .sensor-toolbar,
-  .environment-hub > .environment-nav
+  .aero-skeleton-panel,
+  .live-map
 ) {
-  border-color: rgba(255, 255, 255, 0.55);
-  box-shadow: 0 18px 40px -18px rgba(2, 13, 51, 0.28), 0 2px 6px rgba(2, 13, 51, 0.06);
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: var(--aero-elev-panel);
 }
 
 .app-shell :is(
@@ -1984,30 +2183,123 @@ dialog.role-dialog,
   .live-chat,
   .map-controls,
   .sensor-toolbar,
-  .environment-hub > .environment-nav
+  .aero-skeleton-panel
 ) {
   background: #ffffff;
 }
 
-/* 3. Tactile Apple-style Pointer-Down Feedback & Quiet 2px Hover Lift */
-.app-shell :is(.live-button, .panel-link, .wx-today-link, .insight-topics button, .wx-card) {
-  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease, box-shadow 160ms ease;
+.app-shell .environment-hub > .environment-nav {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-radius: 20px;
+  box-shadow: var(--aero-elev-panel);
 }
+
+.app-shell .insight-disclosure {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: var(--aero-elev-tile);
+}
+
+/* Concentric inner cards & subtle tile elevation */
+.app-shell :is(.wx-card, .wx-hour-card, .wx-day-card, .wx-alerts li) {
+  box-shadow: var(--aero-elev-tile);
+}
+
+/* 4. Optical Typography & Tabular Numerals for All Telemetry, Weather & Quake Readings */
+.app-shell :is(
+  .panel-metrics dd,
+  .wx-today-range,
+  .wx-today-stats dd,
+  .wx-day-temp,
+  .wx-chip,
+  .wx-magnitude,
+  .node-readings dd,
+  .live-table-wrap td,
+  time
+) {
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell :is(.wx-panel, .live-panel, .wa-alert-entry) > h2,
+.app-shell :is(.wx-panel, .live-panel) > h3,
+.app-shell .wx-panel-heading h3 {
+  letter-spacing: -0.02em;
+  color: #0b2342;
+}
+
+/* 5. Tactile Press Feedback, Quiet 2px Hover Lift & Single Clean Focus Rings */
+.app-shell :is(.live-button, .panel-link, .wx-today-link, .insight-topics button, .wx-card, .nav-entry) {
+  transition:
+    transform 160ms var(--aero-ease-out),
+    background-color 150ms ease,
+    color 150ms ease,
+    box-shadow 180ms var(--aero-ease-out);
+}
+
 @media (hover: hover) {
   .app-shell .wx-card:hover {
     transform: translateY(-2px);
+    box-shadow: 0 12px 24px -14px rgba(10, 42, 102, 0.24);
   }
 }
-.app-shell :is(.live-button, .panel-link, .wx-today-link, .insight-topics button, .wx-card):active:not(:disabled) {
+
+.app-shell :is(.live-button, .panel-link, .wx-today-link, .insight-topics button, .wx-card, .insight-text-link):active:not(:disabled) {
   transform: scale(0.975);
   transition-duration: 90ms;
 }
-@media (prefers-reduced-motion: reduce) {
-  .app-shell :is(.live-button, .panel-link, .wx-today-link, .insight-topics button, .wx-card) {
-    transition: none;
+
+.app-shell :is(button, a, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--aero-focus-lime);
+  outline-offset: 2px;
+}
+
+.app-shell :is(.wx-panel, .live-panel, .live-chat, .app-sidebar, .app-topbar, .environment-nav)
+  :is(button, a, summary, select):focus-visible {
+  outline: 2px solid #0a63dc;
+  outline-offset: 2px;
+}
+
+/* Keep chat input & morphing action button free of double outlines */
+.app-shell .chat-workspace .live-chat .chat-input-pill input:focus-visible {
+  outline: none !important;
+}
+
+@media (max-width: 767px) {
+  .app-shell .app-content {
+    padding: 16px 14px max(28px, env(safe-area-inset-bottom));
   }
-  .app-shell .wx-card:hover,
-  .app-shell :is(.live-button, .panel-link, .wx-today-link, .insight-topics button, .wx-card):active {
-    transform: none;
+  .app-shell :is(
+    .sensor-hero,
+    .insight-lead,
+    .wx-today,
+    .wx-panel,
+    .live-panel,
+    .live-table-wrap,
+    .disaster-card,
+    .nearby-location,
+    .nearby-map-panel,
+    .management-location,
+    .management-access,
+    .management-rules,
+    .sprinkler-section,
+    .management-side > section,
+    .wa-alert-entry,
+    .live-chat,
+    .map-controls,
+    .sensor-toolbar,
+    .live-map
+  ) {
+    border-radius: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell :is(.live-button, .panel-link, .wx-today-link, .insight-topics button, .wx-card, .nav-entry, .insight-text-link) {
+    transition: none !important;
+  }
+  .app-shell :is(.wx-card, .insight-text-link):hover,
+  .app-shell :is(.live-button, .panel-link, .wx-today-link, .insight-topics button, .wx-card, .insight-text-link):active {
+    transform: none !important;
   }
 }
