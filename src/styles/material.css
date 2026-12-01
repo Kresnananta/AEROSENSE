@@ -54,23 +54,18 @@
   --aero-scrollbar-hover: var(--aero-focus-lime-hover);
 }
 
-@media (any-pointer: fine) and (forced-colors: none) and (prefers-contrast: no-preference) {
-  :root { scrollbar-color: var(--aero-scrollbar-thumb) var(--aero-scrollbar-track); }
-
-  @supports selector(::-webkit-scrollbar) {
-    :root { scrollbar-color: auto; }
-    ::-webkit-scrollbar { width: var(--aero-scrollbar-size); height: var(--aero-scrollbar-size); }
-    ::-webkit-scrollbar-track { background: var(--aero-scrollbar-track); border-radius: var(--radius-pill); }
-    ::-webkit-scrollbar-thumb {
-      background: var(--aero-scrollbar-thumb);
-      border: 3px solid var(--aero-scrollbar-track);
-      border-radius: var(--radius-pill);
-    }
-    ::-webkit-scrollbar-thumb:hover,
-    ::-webkit-scrollbar-thumb:active { background: var(--aero-scrollbar-hover); }
-    ::-webkit-scrollbar-button { display: none; }
-    ::-webkit-scrollbar-corner { background: var(--aero-scrollbar-track); }
-  }
+html,
+body,
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 body {
@@ -1257,12 +1252,6 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
   background: #1677ff;
   color: #ffffff;
   box-shadow: 0 4px 12px -4px rgba(22, 119, 255, 0.45);
-}
-
-/* Brand Accent Bars on Key Utility Panels */
-.app-shell .sensor-workspace .map-controls,
-.app-shell .chat-workspace .live-chat {
-  border-top: 3px solid #1677ff;
 }
 
 /* Clean, Cohesive AERO-BOT Chat Styling (Zero Colored Box Behind Logo, Unified Suggestion Cards) */
