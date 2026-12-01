@@ -200,7 +200,7 @@ function SprinklerCard({ actuator: a, canManage, nodeId }: {
             </button>
             <button
               className="sprinkler-stop"
-              disabled={stopping}
+              disabled={stopping || !active}
               onClick={() => void send("stop")}
             >
               <Square size={16} aria-hidden="true" />

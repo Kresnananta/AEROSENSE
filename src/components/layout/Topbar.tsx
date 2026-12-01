@@ -37,7 +37,7 @@ export function Topbar({ onMenuClick, menuButton, menuOpen }: TopbarProps) {
           aria-label="Buka menu navigasi"
           aria-controls="mobile-navigation"
           aria-expanded={menuOpen}
-          className="topbar-icon md:hidden d-flex align-items-center justify-content-center w-8 h-8 rounded-3 bg-[#e8f1fc] text-[#0a58ca] hover:bg-[#d8e7fa] transition-colors cursor-pointer"
+          className="topbar-icon d-flex d-md-none align-items-center justify-content-center w-8 h-8 rounded-3 bg-[#e8f1fc] text-[#0a58ca] hover:bg-[#d8e7fa] transition-colors cursor-pointer"
         >
           <Menu size={18} />
         </button>
@@ -56,7 +56,7 @@ export function Topbar({ onMenuClick, menuButton, menuOpen }: TopbarProps) {
         <Link
           to={ROUTES.ALERTS}
           aria-label="Lihat peringatan sensor"
-          className="topbar-icon topbar-alert-link d-flex align-items-center justify-content-center size-11 rounded-pill md:hidden"
+          className="topbar-icon topbar-alert-link d-flex d-md-none align-items-center justify-content-center size-11 rounded-pill"
         >
           <Bell size={18} aria-hidden="true" />
         </Link>

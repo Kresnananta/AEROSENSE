@@ -69,8 +69,9 @@ export function CloudSun(props: IconProps) {
 }
 export function Download(props: IconProps) { return renderIcon(props, "M12 3.5v11m-4-3.7 4 4 4-4M4.5 15.5v3.4c0 .8.7 1.6 1.6 1.6h11.8c.9 0 1.6-.8 1.6-1.6v-3.4"); }
 export function Droplets(props: IconProps) {
-  return renderIcon(props,
-    environmentGlyphs.water + " M18.2 4.4c.9 1.3 2.2 2.4 2.2 3.6a2 2 0 0 1-1.4 2", "M12 9v11.2c-3.5 0-5.8-2.5-5.8-5.9 0-1.5.7-2.6 2-4.4Z",
+  return renderIcon(
+    props,
+    "M12 3.5C12 3.5 6.2 10.1 6.2 14.3a5.8 5.8 0 0 0 11.6 0C17.8 10.1 12 3.5 12 3.5Z M9.6 14.8a2.5 2.5 0 0 0 2.4 2.4",
   );
 }
 export function Ear(props: IconProps) {

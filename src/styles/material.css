@@ -2115,3 +2115,98 @@ dialog.role-dialog,
     transform: none !important;
   }
 }
+
+/* Uniform button system, select icon clearance, night select contrast, disclosure consistency & disabled stop state */
+.app-shell .sensor-select .monitoring-select[data-slot="select-trigger"] {
+  padding-inline-start: 38px !important;
+  padding-inline-end: 14px !important;
+  min-height: 40px;
+}
+
+.app-shell .sensor-hero[data-day-period="night"] .sensor-select .monitoring-select[data-slot="select-trigger"] {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.34) !important;
+  color: #ffffff !important;
+}
+.app-shell .sensor-hero[data-day-period="night"] .sensor-select > svg,
+.app-shell .sensor-hero[data-day-period="night"] .sensor-select .monitoring-select[data-slot="select-trigger"] svg {
+  color: #ffffff !important;
+}
+
+/* Uniform primary, secondary, and stop pill buttons */
+.app-shell :is(.live-button, .sprinkler-add-btn, .sprinkler-stop, .management-actions button, .node-actions button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 18px !important;
+  border-radius: 999px !important;
+  font-size: 0.875rem !important;
+  font-weight: 650 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.01em;
+}
+.app-shell :is(.live-button:not(.secondary):not(.danger):not(.sprinkler-stop), .sprinkler-add-btn) {
+  background: #0868dc !important;
+  color: #ffffff !important;
+  border: 1px solid transparent !important;
+}
+.app-shell :is(.live-button:not(.secondary):not(.danger):not(.sprinkler-stop), .sprinkler-add-btn):hover:not(:disabled) {
+  background: #0758be !important;
+}
+.app-shell .sprinkler-stop:disabled {
+  background: #f1f5f9 !important;
+  border: 1px solid #d7e3f0 !important;
+  color: #8da2bb !important;
+  opacity: 0.72 !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+}
+
+/* Uniform disclosure summary color, weight, and size (matches Rincian & Sumber & catatan) */
+.app-shell .insight-disclosure > summary,
+.app-shell .credibility-section > summary {
+  color: #0b2342 !important;
+  font-size: 0.9rem !important;
+  font-weight: 650 !important;
+  opacity: 1 !important;
+}
+.app-shell .insight-disclosure > summary svg,
+.app-shell .credibility-section > summary svg {
+  color: #335070 !important;
+  opacity: 1 !important;
+}
+
+/* Clean separated feature cards on Landing Page (replaces harsh solid blue slab) */
+.landing-page .landing-features {
+  background: #ffffff !important;
+  border: 1px solid rgba(11, 65, 148, 0.1) !important;
+  box-shadow: var(--aero-shadow-panel);
+  padding: clamp(24px, 3vw, 36px) !important;
+}
+.landing-page .landing-features .landing-section-heading h2 {
+  color: #0b2342 !important;
+  letter-spacing: -0.025em;
+}
+.landing-page .landing-feature-list {
+  display: grid;
+  gap: 14px !important;
+  background: transparent !important;
+  border: 0 !important;
+  overflow: visible !important;
+}
+.landing-page .landing-feature-list .landing-feature-link {
+  background: #f4f9ff !important;
+  border: 1px solid rgba(11, 65, 148, 0.09) !important;
+  border-radius: 16px !important;
+  transition: transform 160ms var(--aero-ease-out), background-color 150ms ease, border-color 150ms ease, box-shadow 160ms ease;
+}
+@media (hover: hover) {
+  .landing-page .landing-feature-list .landing-feature-link:hover {
+    background: #ffffff !important;
+    border-color: #0868dc !important;
+    transform: translateY(-2px);
+    box-shadow: var(--aero-shadow-tile);
+  }
+}
