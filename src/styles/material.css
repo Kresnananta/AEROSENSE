@@ -1909,12 +1909,12 @@ dialog.role-dialog,
 }
 
 /* === Vibrant Solid Azure & Electric Lime Main-Content Color Blocks (Sidebar Stays Light) === */
-/* 1. Clean, flat Alice-Mist main canvas (#F0F8FF from Vibrant Azure Sky) */
+/* 1. Clean, flat cool-mist main canvas (no muddy gradient blobs) */
 .app-shell .app-main {
-  background: #f0f8ff;
+  background: #f3f6fb;
 }
 
-/* 2. Crisp white content panels floating cleanly on the Alice-Mist ground */
+/* 2. Crisp white content panels floating cleanly on the cool-mist ground */
 .app-shell :is(
   .wx-panel,
   .live-panel,
@@ -1933,16 +1933,16 @@ dialog.role-dialog,
   .sensor-toolbar
 ) {
   background: #ffffff;
-  border: 1px solid rgba(17, 106, 248, 0.1);
-  box-shadow: 0 12px 28px -18px rgba(2, 13, 51, 0.14);
+  border: 1px solid rgba(15, 45, 95, 0.08);
+  box-shadow: 0 12px 28px -18px rgba(15, 45, 95, 0.14);
 }
 
-/* 3. Bold Solid Vibrant Azure Sky Hero Banners (#20BCED -> #1E90FF -> #007FFF -> #116AF8) */
+/* 3. Bold Solid Electric-Azure Hero Banners with Floating White Metric Cards & Lime CTAs */
 .app-shell :is(.sensor-hero, .insight-lead, .wx-today):not([data-day-period="night"]) {
-  background: linear-gradient(148deg, #20bced 0%, #1e90ff 42%, #007fff 74%, #116af8 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  background: linear-gradient(135deg, #1f6ef7 0%, #3482ff 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
   color: #ffffff;
-  box-shadow: 0 20px 42px -20px rgba(0, 127, 255, 0.48);
+  box-shadow: 0 18px 36px -20px rgba(24, 98, 224, 0.42);
 }
 
 .app-shell :is(.sensor-hero, .insight-lead, .wx-today):not([data-day-period="night"]) :is(
