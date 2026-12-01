@@ -1936,3 +1936,324 @@ dialog.role-dialog,
 .app-shell .insight-disclosure > summary svg {
   color: #1677ff;
 }
+
+/* === Unified Design Language: Harmonized Shapes, Surfaces, Colors & Morphing Chat Composer === */
+:root {
+  --aero-r-panel: 24px;
+  --aero-r-inner: 16px;
+  --aero-r-pill: 999px;
+  --aero-brand-grad: linear-gradient(135deg, #1677ff 0%, #0d54cc 100%);
+  --aero-brand-shadow: 0 12px 28px -12px rgba(13, 84, 204, 0.36);
+  --aero-panel-rim: 1px solid rgba(22, 119, 255, 0.12);
+  --aero-panel-shadow: 0 10px 26px -16px rgba(13, 62, 140, 0.16);
+  --aero-tint-bg: #f3f8ff;
+  --aero-tint-rim: 1px solid rgba(22, 119, 255, 0.14);
+}
+
+/* 1. Uniform App Canvas */
+.app-shell {
+  background: #edf5ff;
+}
+
+/* 2. Uniform Primary Panel Shape (24px) & Elevation Across Every Page */
+.app-shell :is(
+  .sensor-hero,
+  .insight-lead,
+  .wx-today,
+  .wx-panel,
+  .live-panel,
+  .live-table-wrap,
+  .insight-disclosure,
+  .disaster-card,
+  .nearby-location,
+  .nearby-map-panel,
+  .management-location,
+  .management-access,
+  .management-rules,
+  .sprinkler-section,
+  .management-side > section,
+  .wa-alert-entry,
+  .live-chat,
+  .map-controls,
+  .sensor-toolbar,
+  .aero-skeleton-panel,
+  .live-map,
+  .environment-hub > .environment-nav
+) {
+  --panel-r: var(--aero-r-panel);
+  border-radius: var(--aero-r-panel) !important;
+}
+
+.app-shell :is(
+  .wx-panel,
+  .live-panel,
+  .live-table-wrap,
+  .disaster-card,
+  .nearby-location,
+  .nearby-map-panel,
+  .management-location,
+  .management-access,
+  .management-rules,
+  .sprinkler-section,
+  .management-side > section,
+  .wa-alert-entry,
+  .live-chat,
+  .sensor-toolbar,
+  .aero-skeleton-panel
+) {
+  background: #ffffff;
+  border: var(--aero-panel-rim);
+  box-shadow: var(--aero-panel-shadow);
+}
+
+.app-shell .live-map {
+  border: var(--aero-panel-rim);
+  box-shadow: var(--aero-panel-shadow);
+}
+
+/* Uniform Dialogs & Select Menus */
+:is(.wx-detail, .wa-start-dialog, .role-dialog, .quake-group-dialog)[data-slot="dialog-content"],
+dialog.role-dialog {
+  border-radius: var(--aero-r-panel) !important;
+  border: var(--aero-panel-rim);
+  box-shadow: 0 24px 48px -20px rgba(13, 62, 140, 0.28);
+}
+.monitoring-options[data-slot="select-content"] {
+  border-radius: 18px !important;
+  padding: 6px;
+  border: var(--aero-panel-rim);
+  box-shadow: 0 18px 36px -16px rgba(13, 62, 140, 0.22);
+}
+.monitoring-options [data-slot="select-item"] {
+  border-radius: 12px !important;
+}
+
+/* 3. Uniform Inner Card & Tile Shape (16px concentric inside 24px panels) */
+.app-shell :is(
+  .sensor-hero .panel-metrics > div,
+  .insight-lead .panel-metrics > div,
+  .wx-today .wx-today-stats > div,
+  .wx-card,
+  .wx-hour-card,
+  .wx-day-card,
+  .wx-alerts li,
+  .sprinkler-add-panel,
+  .sprinkler-facts,
+  .sprinkler-command-status,
+  .sprinkler-advanced,
+  .chat-suggestions button,
+  .map-reference,
+  .aero-skeleton-card,
+  .sidebar-account,
+  .live-message
+) {
+  border-radius: var(--aero-r-inner) !important;
+}
+
+/* Soft tinted surfaces for inner cards & assistant bubbles */
+.app-shell :is(.wx-hour-card, .wx-day-card, .chat-suggestions button, .live-message:not(.user)) {
+  background: var(--aero-tint-bg);
+  border: var(--aero-tint-rim);
+}
+.app-shell .chat-suggestions button:hover {
+  background: #e3efff;
+  border-color: rgba(22, 119, 255, 0.28);
+}
+
+/* 4. Uniform Full-Pill Interactive Controls (999px) Across All Buttons, Tabs, Nav & Selects */
+.app-shell :is(
+  .live-button,
+  .panel-link,
+  .wx-today-link,
+  .account-action,
+  .nav-entry,
+  .insight-topics button,
+  .monitoring-select[data-slot="select-trigger"],
+  .live-icon-button,
+  .chat-status-pill,
+  .wx-magnitude,
+  .wx-panel-heading span
+) {
+  border-radius: var(--aero-r-pill) !important;
+}
+
+.app-shell .monitoring-select[data-slot="select-trigger"] {
+  min-height: 40px;
+  padding-inline: 16px 14px;
+}
+.app-shell .monitoring-select[data-slot="select-trigger"]:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(22, 119, 255, 0.24);
+}
+
+/* Uniform Brand Gradient Surfaces */
+.app-shell .environment-hub > .environment-nav,
+.app-shell .sensor-workspace .map-controls,
+.app-shell .chat-workspace .live-chat > header.chat-pro-header {
+  background: var(--aero-brand-grad) !important;
+  box-shadow: var(--aero-brand-shadow);
+}
+.app-shell .chat-workspace .live-chat > header.chat-pro-header {
+  box-shadow: none;
+}
+
+/* 5. Split-Pill Morphing Chat Composer (No Double Blue Outline, Mic -> Expanding Lime Arrow) */
+.app-shell .chat-workspace .live-chat > form.chat-composer-bar,
+.app-shell .chat-workspace .live-chat > form.chat-composer-bar:focus-within,
+.app-shell .chat-workspace .live-chat > form.chat-composer-bar:has(input:focus-visible) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 20px 18px;
+  padding: 0;
+  background: transparent !important;
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+.app-shell .chat-workspace .live-chat .chat-input-pill {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  min-height: 50px;
+  padding: 0 22px;
+  border-radius: var(--aero-r-pill);
+  background: #f2f7ff;
+  border: 1px solid rgba(22, 119, 255, 0.14);
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.app-shell .chat-workspace .live-chat .chat-input-pill:focus-within {
+  background: #ffffff;
+  border-color: rgba(22, 119, 255, 0.36);
+  box-shadow: 0 8px 22px -12px rgba(22, 119, 255, 0.34);
+}
+
+.app-shell .chat-workspace .live-chat .chat-input-pill input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--aero-heading);
+  font-size: 0.96rem;
+  line-height: 1.4;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.app-shell .chat-workspace .live-chat .chat-input-pill input::placeholder {
+  color: #6b84a6;
+}
+
+.app-shell .chat-workspace .live-chat .chat-action-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  min-width: 50px;
+  min-height: 50px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--aero-r-pill) !important;
+  cursor: pointer;
+  outline: none;
+  transition:
+    width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    color 180ms ease,
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease;
+}
+
+.app-shell .chat-workspace .live-chat .chat-action-btn:focus-visible {
+  box-shadow: 0 0 0 3px rgba(22, 119, 255, 0.3);
+}
+
+.app-shell .chat-workspace .live-chat .chat-action-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+/* Default empty state: solid Electric Azure circle with crisp white Mic */
+.app-shell .chat-workspace .live-chat .chat-action-btn.is-mic {
+  width: 50px;
+  background: var(--aero-brand-grad);
+  color: #ffffff;
+  box-shadow: 0 8px 18px -8px rgba(13, 84, 204, 0.55);
+}
+.app-shell .chat-workspace .live-chat .chat-action-btn.is-mic:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px -8px rgba(13, 84, 204, 0.65);
+}
+.app-shell .chat-workspace .live-chat .chat-action-btn.is-mic.is-recording {
+  background: #e53935;
+  color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(229, 57, 53, 0.22);
+}
+
+/* Typing state: expands smoothly into Electric Lime capsule with Send Arrow */
+.app-shell .chat-workspace .live-chat .chat-action-btn.is-send {
+  width: 68px;
+  background: var(--aero-focus-lime);
+  color: var(--aero-focus-ink);
+  box-shadow: 0 8px 20px -8px rgba(110, 160, 8, 0.6);
+}
+.app-shell .chat-workspace .live-chat .chat-action-btn.is-send:hover:not(:disabled) {
+  background: var(--aero-focus-lime-hover);
+  transform: translateY(-1px);
+}
+
+/* Idle fallback when voice isn't available */
+.app-shell .chat-workspace .live-chat .chat-action-btn.is-idle,
+.app-shell .chat-workspace .live-chat .chat-action-btn:disabled {
+  width: 50px;
+  background: #e3eefc;
+  color: #7ea1cf;
+  box-shadow: none;
+  cursor: default;
+}
+
+.app-shell .chat-workspace .live-chat .chat-action-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.app-shell .chat-workspace .live-chat .chat-action-btn.is-send .chat-action-icon {
+  transform: translateY(-0.5px) scale(1.06);
+}
+
+@media (max-width: 767px) {
+  :root {
+    --aero-r-panel: 20px;
+    --aero-r-inner: 14px;
+  }
+  .app-shell .chat-workspace .live-chat > form.chat-composer-bar {
+    margin: 10px 14px 14px;
+    gap: 8px;
+  }
+  .app-shell .chat-workspace .live-chat .chat-input-pill {
+    min-height: 46px;
+    padding: 0 18px;
+  }
+  .app-shell .chat-workspace .live-chat .chat-input-pill input {
+    min-height: 44px;
+  }
+  .app-shell .chat-workspace .live-chat .chat-action-btn,
+  .app-shell .chat-workspace .live-chat .chat-action-btn.is-mic,
+  .app-shell .chat-workspace .live-chat .chat-action-btn.is-idle {
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    min-height: 46px;
+  }
+  .app-shell .chat-workspace .live-chat .chat-action-btn.is-send {
+    width: 62px;
+    height: 46px;
+  }
+}

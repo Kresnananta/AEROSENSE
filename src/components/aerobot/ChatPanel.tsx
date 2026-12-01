@@ -33,7 +33,7 @@ import { detectWakePhrase } from "@/lib/handsfree";
 import { useRobotPresence } from "@/hooks/useRobotPresence";
 import { presenceUrl, ROBOT_GREETING, type PresenceCommand } from "@/lib/robot-presence";
 import { startProcessingSound } from "@/lib/processing-sound";
-import { distanceKm, distanceLabel, validPoint, type GeoPoint } from "@/lib/nearby-nodes";
+import { distanceKm, distanceLabel, validPoint, type GeoPoint } from "@/lib/node-terdekat";
 
 import { ChatSide } from "@/components/aerobot/ChatSide";
 
@@ -652,72 +652,101 @@ export function ChatPanel() {
             )}
           </div>
         )}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void send();
-          }}
-        >
-          <label className="sr-only" htmlFor="chatInput">
-            Pertanyaan lingkungan
-          </label>
-          <input
-            id="chatInput"
-            ref={composer}
-            aria-describedby={
-              voice.recording || voice.transcribing ? "chat-recording-status" : undefined
-            }
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            maxLength={2000}
-            disabled={isLoading || busy || !!pending || voice.recording || voice.transcribing}
-            placeholder="Tulis pertanyaan Anda…"
-            autoComplete="off"
-          />
-          {voice.configured && (
-            <button
-              className={`chat-composer-mic ${voice.recording ? "is-recording" : ""}`}
-              type="button"
-              onClick={() => void voice.toggleRecording()}
-              disabled={
-                !user ||
-                !voice.configured ||
-                !voice.supported ||
-                voice.transcribing ||
-                busy ||
-                !!pending ||
-                handsFree.active
-              }
-              aria-label={voice.recording ? "Selesai rekam dan kirim" : "Rekam pertanyaan"}
-              title={voice.recording ? "Selesai rekam dan kirim" : "Rekam pertanyaan"}
-              aria-pressed={voice.recording}
-            >
-              {voice.recording ? (
-                <Square size={18} />
-              ) : voice.transcribing ? (
-                <Loader2 size={18} className="animate-spin" />
-              ) : (
-                <Mic size={18} />
-              )}
-            </button>
-          )}
-          <button
-            type="submit"
-            className="chat-send"
-            aria-label="Kirim pesan"
-            title="Kirim pesan"
-            disabled={
-              isLoading ||
-              !input.trim() ||
-              busy ||
-              !!pending ||
+        {(() => {
+          const hasText = input.trim().length > 0;
+          const isVoiceMode =
+            !hasText &&
+            (Boolean(voice.configured && voice.supported && user) ||
               voice.recording ||
-              voice.transcribing
-            }
-          >
-            <ArrowUp size={18} aria-hidden="true" />
-          </button>
-        </form>
+              voice.transcribing);
+          const sendDisabled =
+            isLoading ||
+            !hasText ||
+            busy ||
+            !!pending ||
+            voice.recording ||
+            voice.transcribing;
+          const micDisabled =
+            !user ||
+            !voice.configured ||
+            !voice.supported ||
+            voice.transcribing ||
+            busy ||
+            !!pending ||
+            handsFree.active;
+
+          return (
+            <form
+              className="chat-composer-bar"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (hasText && !sendDisabled) {
+                  void send();
+                }
+              }}
+            >
+              <div className="chat-input-pill">
+                <label className="sr-only" htmlFor="chatInput">
+                  Pertanyaan lingkungan
+                </label>
+                <input
+                  id="chatInput"
+                  ref={composer}
+                  aria-describedby={
+                    voice.recording || voice.transcribing ? "chat-recording-status" : undefined
+                  }
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  maxLength={2000}
+                  disabled={isLoading || busy || !!pending || voice.recording || voice.transcribing}
+                  placeholder="Tulis pertanyaan Anda…"
+                  autoComplete="off"
+                />
+              </div>
+              <button
+                type={isVoiceMode ? "button" : "submit"}
+                className={`chat-action-btn ${
+                  isVoiceMode
+                    ? `is-mic${voice.recording ? " is-recording" : ""}`
+                    : hasText
+                      ? "is-send"
+                      : "is-idle"
+                }`}
+                onClick={isVoiceMode ? () => void voice.toggleRecording() : undefined}
+                disabled={isVoiceMode ? micDisabled : sendDisabled}
+                aria-label={
+                  isVoiceMode
+                    ? voice.recording
+                      ? "Selesai rekam dan kirim"
+                      : "Rekam pertanyaan"
+                    : "Kirim pesan"
+                }
+                title={
+                  isVoiceMode
+                    ? voice.recording
+                      ? "Selesai rekam dan kirim"
+                      : "Rekam pertanyaan"
+                    : "Kirim pesan"
+                }
+                aria-pressed={isVoiceMode ? voice.recording : undefined}
+              >
+                <span className="chat-action-icon" aria-hidden="true">
+                  {isVoiceMode ? (
+                    voice.recording ? (
+                      <Square size={16} />
+                    ) : voice.transcribing ? (
+                      <Loader2 size={19} className="animate-spin" />
+                    ) : (
+                      <Mic size={19} />
+                    )
+                  ) : (
+                    <ArrowUp size={20} strokeWidth={2.4} />
+                  )}
+                </span>
+              </button>
+            </form>
+          );
+        })()}
         {(voice.recording || voice.transcribing) && (
           <p id="chat-recording-status" className="chat-note" role="status">
             {voice.recording
