@@ -1701,3 +1701,8 @@ dialog.role-dialog,
     margin: 10px 14px 14px;
   }
 }
+
+/* Hide floating animation pause button on hero cards */
+.app-shell :is(.motion-toggle, .scene-motion-toggle, .insight-pause) {
+  display: none !important;
+}
