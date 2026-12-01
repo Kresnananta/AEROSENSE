@@ -429,47 +429,58 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
                 <ChevronDown size={18} />
               </summary>
               <div className="insight-detail-body">
-                {!selectedFacts.length ? (
-                  <p>Belum ada rincian untuk kategori ini.</p>
-                ) : (
-                  <dl className="insight-fact-list">
-                    {selectedFacts.map((f) => (
-                      <div key={f.id}>
-                        <dt>
-                          {f.label}
-                          <small>
-                            {f.stale
-                              ? "Data lama"
-                              : f.kind === "forecast"
-                                ? "Prakiraan"
-                                : ["historical", "static_model", "event"].includes(f.kind)
-                                  ? "Catatan sumber"
-                                  : "Estimasi terbaru"}
-                          </small>
-                        </dt>
-                        <dd>
-                          <strong>
-                            {typeof f.value === "number"
-                              ? f.value.toLocaleString("id-ID", {
-                                  maximumFractionDigits: 2,
-                                })
-                              : f.value}{" "}
-                            <small>{f.unit}</small>
-                          </strong>
-                          <span>{dateLabel(f.valid_at)}</span>
+                {(() => {
+                  const visibleFacts = selectedFacts.filter(
+                    (f) => !/Kode kondisi cuaca \(WMO\)/i.test(f.label),
+                  );
+                  if (!visibleFacts.length) {
+                    return <p>Belum ada rincian untuk kategori ini.</p>;
+                  }
+                  const uniqueSources = Array.from(
+                    new Map(
+                      visibleFacts.map((f) => [f.source, { name: f.source, url: f.source_url }]),
+                    ).values(),
+                  );
+                  const latestTime = visibleFacts.find((f) => f.valid_at)?.valid_at;
+                  return (
+                    <>
+                      <dl className="insight-fact-list">
+                        {visibleFacts.map((f) => (
+                          <div key={f.id}>
+                            <dt>
+                              {f.label}
+                              {f.stale && <small>Data lama</small>}
+                            </dt>
+                            <dd>
+                              <strong>
+                                {typeof f.value === "number"
+                                  ? f.value.toLocaleString("id-ID", {
+                                      maximumFractionDigits: 2,
+                                    })
+                                  : f.value}
+                                {f.unit ? <small> {f.unit}</small> : null}
+                              </strong>
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                      <div className="insight-fact-footer">
+                        {latestTime && <span>Diperbarui {dateLabel(latestTime)}</span>}
+                        {uniqueSources.map((src) => (
                           <a
-                            href={/^https:\/\//.test(f.source_url) ? f.source_url : undefined}
+                            key={src.name}
+                            href={/^https:\/\//.test(src.url) ? src.url : undefined}
                             target="_blank"
                             rel="noreferrer"
                           >
-                            {f.source}
+                            {src.name}
                             <ArrowUpRight size={12} />
                           </a>
-                        </dd>
+                        ))}
                       </div>
-                    ))}
-                  </dl>
-                )}
+                    </>
+                  );
+                })()}
               </div>
             </details>
           )}

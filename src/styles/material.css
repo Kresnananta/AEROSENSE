@@ -2220,3 +2220,89 @@ dialog.role-dialog,
     box-shadow: var(--aero-shadow-tile);
   }
 }
+
+/* Compact, scannable key-value fact list inside disclosures */
+.app-shell .insight-fact-list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+.app-shell .insight-fact-list > div {
+  display: grid;
+  grid-template-columns: minmax(160px, 240px) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 6px 20px;
+  padding: 10px 0;
+  border-top: 1px solid rgba(11, 65, 148, 0.08);
+}
+.app-shell .insight-fact-list > div:first-child {
+  border-top: 0;
+  padding-top: 4px;
+}
+.app-shell .insight-fact-list dt {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #4a6584;
+}
+.app-shell .insight-fact-list dt small {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #fff2dc;
+  color: #8c5308;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.app-shell .insight-fact-list dd {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #0b2342;
+}
+.app-shell .insight-fact-list dd strong {
+  font-weight: 650;
+  color: #0b2342;
+  font-variant-numeric: tabular-nums;
+}
+.app-shell .insight-fact-list dd small {
+  font-weight: 500;
+  color: #4a6584;
+}
+.app-shell .insight-fact-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(11, 65, 148, 0.08);
+  font-size: 0.78rem;
+  color: #5a7593;
+}
+.app-shell .insight-fact-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: #0868dc;
+  font-weight: 600;
+  text-decoration: none;
+}
+.app-shell .insight-fact-footer a:hover {
+  text-decoration: underline;
+}
+
+/* Fix stretched empty box on WaterSense Opsi lanjutan disclosure */
+.app-shell .sprinkler-advanced {
+  align-self: start;
+  height: fit-content;
+  grid-column: 1 / -1;
+  padding: 12px 16px;
+}
+.app-shell .sprinkler-advanced > summary {
+  font-size: 0.875rem;
+  font-weight: 650;
+  color: #0b2342;
+  cursor: pointer;
+}
