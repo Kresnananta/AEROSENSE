@@ -1620,13 +1620,17 @@ dialog.role-dialog,
 }
 .app-shell .chat-workspace .chat-scope,
 .app-shell .chat-workspace .chat-guest {
-  margin: 12px 20px 0;
-  padding: 10px 14px;
-  border-radius: 12px;
+  margin: 0;
+  padding: 10px 22px;
+  border-radius: 0;
+  background: #ffffff;
+  border-color: var(--aero-glass-rim);
 }
-.app-shell .chat-workspace .live-messages {
+.app-shell .chat-workspace .live-messages,
+.app-shell .chat-workspace .live-messages:has(.chat-welcome) {
   padding: 20px 22px;
   gap: 14px;
+  background: #ffffff !important;
 }
 .app-shell .chat-workspace .live-message {
   border-radius: 16px;
