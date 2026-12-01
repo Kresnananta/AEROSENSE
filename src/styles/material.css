@@ -1909,10 +1909,13 @@ dialog.role-dialog,
 }
 
 /* === Vibrant Azure Sky Whole-Page Background (Sidebar Light, Hero Illustrations Intact) === */
-/* 1. Luminous Sky-to-Royal-Azure page background across the whole main workspace */
+/* 1. High-contrast Vibrant Azure Sky page background across the whole main workspace */
 .app-shell .app-main {
-  background: linear-gradient(160deg, #56c5ff 0%, #1e90ff 42%, #007fff 76%, #116af8 100%) !important;
+  background: linear-gradient(160deg, #1b8bff 0%, #0073f0 48%, #0e56d4 100%) !important;
   background-attachment: fixed;
+}
+.app-shell .app-content {
+  background: transparent !important;
 }
 
 /* Crisp frosted topbar floating cleanly over the sky-blue canvas */
