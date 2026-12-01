@@ -32,15 +32,15 @@ interface DisasterResponse {
   status?: string;
   items: DisasterItem[];
 }
-const filters = [
+const pilihanFilter = [
   { value: "Semua", label: "Semua" },
   { value: "Karhutla", label: "Kebakaran hutan & lahan" },
   { value: "Banjir", label: "Banjir" },
   { value: "gempa-longsor", label: "Gempa & longsor" },
 ];
 
-function isGempaLongsor(item: DisasterItem) {
-  return item.type === "Gempa" || item.type === "Longsor";
+function termasukGempaAtauLongsor(kabar: DisasterItem) {
+  return kabar.type === "Gempa" || kabar.type === "Longsor";
 }
 
 export function DisasterNews({ compact = false }: { compact?: boolean }) {
@@ -49,15 +49,17 @@ export function DisasterNews({ compact = false }: { compact?: boolean }) {
     300000,
     false,
   );
-  const [filter, setFilter] = useState("Semua");
-  const [expanded, setExpanded] = useState(false);
-  const entries = (data?.items ?? []).filter((item) =>
-    !isGempaLongsor(item) || (item.kind === "news" && item.source === "ANTARA"),
+  const [jenisFilter, setJenisFilter] = useState("Semua");
+  const [tampilkanSemua, setTampilkanSemua] = useState(false);
+  const kabarTerkait = (data?.items ?? []).filter((kabar) =>
+    !termasukGempaAtauLongsor(kabar) || (kabar.kind === "news" && kabar.source === "ANTARA"),
   );
-  const items = entries.filter((item) =>
-    filter === "Semua" || item.type === filter || (filter === "gempa-longsor" && isGempaLongsor(item)),
+  const kabarTersaring = kabarTerkait.filter((kabar) =>
+    jenisFilter === "Semua" ||
+    kabar.type === jenisFilter ||
+    (jenisFilter === "gempa-longsor" && termasukGempaAtauLongsor(kabar)),
   );
-  const shown = items.slice(0, expanded ? 24 : compact ? 2 : 3);
+  const kabarDitampilkan = kabarTersaring.slice(0, tampilkanSemua ? 24 : compact ? 2 : 3);
   return (
     <section className="disaster-section" id="kabar-bencana" aria-labelledby="disaster-heading">
       <header className="disaster-heading">
@@ -76,14 +78,14 @@ export function DisasterNews({ compact = false }: { compact?: boolean }) {
       </header>
       <div className="disaster-toolbar">
         <div className="disaster-filters" role="group" aria-label="Filter kabar bencana">
-          {filters.map(({ value, label }) => (
+          {pilihanFilter.map(({ value, label }) => (
             <button
               type="button"
               key={value}
-              aria-pressed={filter === value}
+              aria-pressed={jenisFilter === value}
               onClick={() => {
-                setFilter(value);
-                setExpanded(false);
+                setJenisFilter(value);
+                setTampilkanSemua(false);
               }}
             >
               {label}
@@ -92,7 +94,7 @@ export function DisasterNews({ compact = false }: { compact?: boolean }) {
         </div>
         <div className="disaster-toolbar-meta">
           {data && data.status !== "unavailable" && (
-            <span className="disaster-result-count" role="status">{items.length} kabar</span>
+            <span className="disaster-result-count" role="status">{kabarTersaring.length} kabar</span>
           )}
           <a className="insight-text-link" href={BMKG_EARTHQUAKES_URL} target="_blank" rel="noreferrer">
             Data gempa BMKG <ArrowUpRight size={15} aria-hidden="true" />
@@ -100,13 +102,19 @@ export function DisasterNews({ compact = false }: { compact?: boolean }) {
         </div>
       </div>
       {loading && !data ? (
-        <p className="disaster-empty" role="status">
-          Memuat kabar terbaru…
-        </p>
+        <div className="aero-skeleton-panel" role="status" aria-label="Memuat kabar bencana terbaru">
+          <div className="aero-skeleton aero-skeleton-title" />
+          <div className="aero-skeleton-grid">
+            <div className="aero-skeleton aero-skeleton-card" />
+            <div className="aero-skeleton aero-skeleton-card" />
+          </div>
+        </div>
       ) : !data ? (
         <div className="disaster-empty">
-          <p>Kabar bencana belum tersedia.</p>
-          <button onClick={refresh}>Coba lagi</button>
+          <p>Ringkasan kabar bencana resmi dari BMKG, BNPB, dan ANTARA akan tampil di sini.</p>
+          <button type="button" className="live-button" onClick={refresh}>
+            Muat ulang kabar
+          </button>
         </div>
       ) : (
         <>
@@ -115,41 +123,47 @@ export function DisasterNews({ compact = false }: { compact?: boolean }) {
               Pembaruan tertunda. Periksa waktu sumber.
             </p>
           )}
-          {shown.length ? (
+          {kabarDitampilkan.length ? (
             <div className={`disaster-grid ${compact ? "disaster-compact" : ""}`}>
-              {shown.map((item) => {
+              {kabarDitampilkan.map((kabar) => {
                 const Icon =
-                  item.type === "Karhutla" ? Flame : item.type === "Banjir" ? Waves : item.type === "Longsor" ? Mountain : Activity;
-                const metric = item.metrics[0];
+                  kabar.type === "Karhutla"
+                    ? Flame
+                    : kabar.type === "Banjir"
+                      ? Waves
+                      : kabar.type === "Longsor"
+                        ? Mountain
+                        : Activity;
+                const metrik = kabar.metrics[0];
                 return (
                   <article
-                    key={item.id}
-                    className={`disaster-card ${item.type === "Karhutla" ? "disaster-fire" : ""}`}
+                    key={kabar.id}
+                    className={`disaster-card ${kabar.type === "Karhutla" ? "disaster-fire" : ""}`}
                   >
                     <div className="disaster-card-top">
                       <span>
                         <Icon size={16} aria-hidden="true" />
-                        {filters.find(({ value }) => value === item.type)?.label ?? item.type}
+                        {pilihanFilter.find(({ value }) => value === kabar.type)?.label ?? kabar.type}
                       </span>
-                      <small>{item.location}</small>
+                      <small>{kabar.location}</small>
                     </div>
                     <h3>
                       <a
-                        href={item.url}
+                        href={kabar.url}
                         target="_blank"
                         rel="noreferrer"
-                        title={item.original_title}
+                        title={kabar.original_title}
                       >
-                        {item.title}
+                        {kabar.title}
                         <ArrowUpRight size={17} />
                       </a>
                     </h3>
-                    {item.map_url && item.kind === "monitoring" && (
-                      <figure className="disaster-map" key={item.map_url}>
-                        <a href={item.map_url} target="_blank" rel="noreferrer">
+                    {kabar.map_url && kabar.kind === "monitoring" && (
+                      <figure className="disaster-map" key={kabar.map_url}>
+                        <a href={kabar.map_url} target="_blank" rel="noreferrer">
                           <img
-                            src={item.map_url}
-                            alt={"Buka peta pantauan " + item.type.toLowerCase() + " GDACS"}
+                            src={kabar.map_url}
+                            alt={"Buka peta pantauan " + kabar.type.toLowerCase() + " GDACS"}
                             loading="lazy"
                             decoding="async"
                             referrerPolicy="no-referrer"
@@ -162,10 +176,10 @@ export function DisasterNews({ compact = false }: { compact?: boolean }) {
                         </figcaption>
                       </figure>
                     )}
-                    {item.event_started_at && (
+                    {kabar.event_started_at && (
                       <small className="disaster-note disaster-event-date">
                         Mulai dipantau{" "}
-                        {new Date(item.event_started_at).toLocaleDateString("id-ID", {
+                        {new Date(kabar.event_started_at).toLocaleDateString("id-ID", {
                           timeZone: "Asia/Jakarta",
                           day: "numeric",
                           month: "short",
@@ -173,26 +187,26 @@ export function DisasterNews({ compact = false }: { compact?: boolean }) {
                         })}
                       </small>
                     )}
-                    {metric && (
+                    {metrik && (
                       <div className="disaster-metric">
                         <strong>
-                          {metric.value.toLocaleString("id-ID", { maximumFractionDigits: 1 })}
-                          <small>{metric.unit}</small>
+                          {metrik.value.toLocaleString("id-ID", { maximumFractionDigits: 1 })}
+                          <small>{metrik.unit}</small>
                         </strong>
-                        <span>{metric.label}</span>
+                        <span>{metrik.label}</span>
                       </div>
                     )}
                     <footer>
-                      <a href={item.url} target="_blank" rel="noreferrer">
-                        {item.source === "ANTARA" ? "Lihat di ANTARA" : item.source}
+                      <a href={kabar.url} target="_blank" rel="noreferrer">
+                        {kabar.source === "ANTARA" ? "Lihat di ANTARA" : kabar.source}
                         <ArrowUpRight size={12} />
                       </a>
-                      <time dateTime={item.published_at}>{dateLabel(item.published_at)}</time>
+                      <time dateTime={kabar.published_at}>{dateLabel(kabar.published_at)}</time>
                     </footer>
-                    {(item.kind === "monitoring" || item.stale) && (
+                    {(kabar.kind === "monitoring" || kabar.stale) && (
                       <small className="disaster-note">
-                        {item.stale ? "Pembaruan sumber tertunda. " : ""}
-                        {item.kind === "monitoring"
+                        {kabar.stale ? "Pembaruan sumber tertunda. " : ""}
+                        {kabar.kind === "monitoring"
                           ? "Pantauan model, belum konfirmasi lapangan."
                           : ""}
                       </small>
@@ -205,15 +219,15 @@ export function DisasterNews({ compact = false }: { compact?: boolean }) {
             <p className="disaster-empty">
               {data.status === "unavailable"
                 ? "Sumber berita belum berhasil diperbarui. Coba lagi nanti."
-                : filter === "Semua"
+                : jenisFilter === "Semua"
                   ? "Belum ada kabar dari sumber yang dipantau."
-                  : filter === "gempa-longsor"
+                  : jenisFilter === "gempa-longsor"
                     ? "Belum ada kabar gempa atau longsor dalam 7 hari terakhir."
-                    : `Belum ada kabar ${filters.find(({ value }) => value === filter)?.label.toLowerCase()} dalam 7 hari terakhir.`}
+                    : `Belum ada kabar ${pilihanFilter.find(({ value }) => value === jenisFilter)?.label.toLowerCase()} dalam 7 hari terakhir.`}
             </p>
           )}
-          {items.length > shown.length && (
-            <button className="disaster-more" onClick={() => setExpanded(true)}>
+          {kabarTersaring.length > kabarDitampilkan.length && (
+            <button className="disaster-more" onClick={() => setTampilkanSemua(true)}>
               Lihat kabar lainnya <ChevronDown size={16} />
             </button>
           )}

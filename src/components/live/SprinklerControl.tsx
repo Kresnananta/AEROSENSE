@@ -245,13 +245,26 @@ function SprinklerCard({ actuator: a, canManage, nodeId }: {
   );
 }
 
-function SprinklerSettings({ nodeId, actuators, pm25 }: {
-  nodeId: string; actuators: Actuator[]; pm25: boolean;
+function SprinklerSettings({
+  nodeId,
+  actuators,
+  pm25,
+  mode,
+  onCloseAdd,
+  onSaved,
+}: {
+  nodeId: string;
+  actuators: Actuator[];
+  pm25: boolean;
+  mode: "add" | "edit";
+  onCloseAdd?: () => void;
+  onSaved?: () => void;
 }) {
   const [selected, setSelected] = useState(actuators[0]?.id ?? "");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const actuator = actuators.find((item) => item.id === selected);
+  const isAdd = mode === "add";
+  const actuator = isAdd ? undefined : actuators.find((item) => item.id === selected) ?? actuators[0];
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const element = event.currentTarget;
@@ -261,16 +274,25 @@ function SprinklerSettings({ nodeId, actuators, pm25 }: {
       return /^-?\d+(\.\d+)?$/.test(value) ? Number(value) : null;
     };
     const values = {
-      id: actuator?.id || form.get("id"), node_id: nodeId, name: form.get("name"),
-      latitude: coordinate("latitude"), longitude: coordinate("longitude"),
-      enabled: form.has("enabled"), auto_metric: form.get("auto_metric") || null,
+      id: actuator?.id || form.get("id"),
+      node_id: nodeId,
+      name: form.get("name"),
+      latitude: coordinate("latitude"),
+      longitude: coordinate("longitude"),
+      enabled: isAdd ? true : form.has("enabled"),
+      auto_metric: form.get("auto_metric") || null,
       espnow_auto: form.has("espnow_auto"),
       espnow_duration_ms: Number(form.get("espnow_duration_ms")) || 1800000,
     };
-    if (values.enabled && values.auto_metric &&
-        (!actuator?.enabled || values.auto_metric !== actuator.auto_metric ||
-          values.espnow_auto !== Boolean(actuator.espnow_auto)) &&
-        !window.confirm("Aktifkan semprotan otomatis saat ambang lokasi terpenuhi?")) return;
+    if (
+      values.enabled &&
+      values.auto_metric &&
+      (!actuator?.enabled ||
+        values.auto_metric !== actuator.auto_metric ||
+        values.espnow_auto !== Boolean(actuator.espnow_auto)) &&
+      !window.confirm("Aktifkan semprotan otomatis saat ambang lokasi terpenuhi?")
+    )
+      return;
     setBusy(true);
     setMessage("");
     try {
@@ -278,88 +300,171 @@ function SprinklerSettings({ nodeId, actuators, pm25 }: {
       else {
         await api.post("/v1/actuators", values);
         element.reset();
+        onSaved?.();
       }
-      setMessage(actuator ? "Pengaturan tersimpan." : "Perangkat berhasil ditambahkan.");
+      setMessage(actuator ? "Pengaturan tersimpan." : "Perangkat WATERSENSE berhasil ditambahkan.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Pengaturan belum tersimpan.");
     } finally {
       setBusy(false);
     }
   }
+
+  if (isAdd) {
+    return (
+      <div className="sprinkler-add-panel">
+        <div className="sprinkler-add-head">
+          <div>
+            <h3>Tambah perangkat WATERSENSE</h3>
+            <p>Masukkan identitas dan koordinat pemasangan perangkat baru pada titik ini.</p>
+          </div>
+          {onCloseAdd && (
+            <button type="button" className="sprinkler-cancel-btn" onClick={onCloseAdd}>
+              Tutup
+            </button>
+          )}
+        </div>
+        <form key="add-watersense" onSubmit={(event) => void save(event)}>
+          <div className="sprinkler-field-group">
+            <label>
+              ID perangkat
+              <input name="id" required maxLength={40} pattern="[a-z0-9\-]+" placeholder="mist-02" />
+            </label>
+            <label>
+              Nama perangkat
+              <input name="name" required maxLength={80} placeholder="WATERSENSE Taman Utara" />
+            </label>
+          </div>
+          <div className="sprinkler-field-group">
+            <label>
+              Latitude
+              <input name="latitude" inputMode="decimal" required placeholder="-7.2815" />
+            </label>
+            <label>
+              Longitude
+              <input name="longitude" inputMode="decimal" required placeholder="112.7944" />
+            </label>
+          </div>
+          <div className="sprinkler-actions">
+            <button className="live-button" disabled={busy}>
+              {busy ? "Menambahkan…" : "Tambah WATERSENSE"}
+            </button>
+            {message && <span role="status">{message}</span>}
+          </div>
+        </form>
+      </div>
+    );
+  }
+
+  if (!actuator) return null;
+
   return (
     <details className="sprinkler-settings">
-      <summary>Pengaturan WATERSENSE</summary>
-      <label className="sprinkler-settings-picker">
-        Perangkat
-        <select
-          aria-label="Perangkat"
-          value={actuator?.id ?? ""}
-          disabled={busy}
-          onChange={(event) => {
-            setSelected(event.target.value);
-            setMessage("");
-          }}
-        >
-          {actuators.map((item) => (
-            <option key={item.id} value={item.id}>{item.name} · {item.id}</option>
-          ))}
-          <option value="">Tambah perangkat baru</option>
-        </select>
-      </label>
-      <form key={actuator?.id ?? ""} onSubmit={(event) => void save(event)}>
-        {!actuator && <label>ID perangkat<input name="id" required maxLength={40} pattern="[a-z0-9\-]+" placeholder="mist-02" /></label>}
-        <label>Nama perangkat<input name="name" required maxLength={80} defaultValue={actuator?.name} /></label>
-        <label>Latitude<input name="latitude" inputMode="decimal" required defaultValue={actuator?.latitude ?? ""} /></label>
-        <label>Longitude<input name="longitude" inputMode="decimal" required defaultValue={actuator?.longitude ?? ""} /></label>
-        {actuator && (
-          <>
-            <label>Aktivasi otomatis
-              <select name="auto_metric" defaultValue={actuator.auto_metric ?? ""}>
-                <option value="">Nonaktif</option>
-                <option value="dust_ug_m3">Ambang debu optik</option>
-                {pm25 && <option value="pm25_ug_m3">Ambang PM2.5 estimasi</option>}
-              </select>
+      <summary>Pengaturan perangkat WATERSENSE</summary>
+      {actuators.length > 1 && (
+        <label className="sprinkler-settings-picker">
+          Pilih perangkat
+          <select
+            aria-label="Perangkat"
+            value={actuator.id}
+            disabled={busy}
+            onChange={(event) => {
+              setSelected(event.target.value);
+              setMessage("");
+            }}
+          >
+            {actuators.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name} · {item.id}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <form key={actuator.id} onSubmit={(event) => void save(event)}>
+        <div className="sprinkler-field-group">
+          <label>
+            Nama perangkat
+            <input name="name" required maxLength={80} defaultValue={actuator.name} />
+          </label>
+          <label>
+            Aktivasi otomatis
+            <select name="auto_metric" defaultValue={actuator.auto_metric ?? ""}>
+              <option value="">Nonaktif</option>
+              <option value="dust_ug_m3">Ambang debu optik</option>
+              {pm25 && <option value="pm25_ug_m3">Ambang PM2.5 estimasi</option>}
+            </select>
+          </label>
+        </div>
+        <label className="sprinkler-settings-switch">
+          <input name="enabled" type="checkbox" defaultChecked={actuator.enabled} /> Izinkan kendali perangkat
+        </label>
+        <details className="sprinkler-advanced">
+          <summary>Opsi lanjutan (koordinat &amp; ESP-NOW)</summary>
+          <div className="sprinkler-advanced-body">
+            <div className="sprinkler-field-group">
+              <label>
+                Latitude
+                <input name="latitude" inputMode="decimal" required defaultValue={actuator.latitude ?? ""} />
+              </label>
+              <label>
+                Longitude
+                <input name="longitude" inputMode="decimal" required defaultValue={actuator.longitude ?? ""} />
+              </label>
+            </div>
+            <label className="sprinkler-settings-switch">
+              <input name="espnow_auto" type="checkbox" defaultChecked={actuator.espnow_auto} /> Otomatis lewat ESP-NOW
             </label>
-            <label className="sprinkler-settings-switch"><input name="enabled" type="checkbox" defaultChecked={actuator.enabled} /> Izinkan kendali perangkat</label>
-            <label className="sprinkler-settings-switch"><input name="espnow_auto" type="checkbox" defaultChecked={actuator.espnow_auto} /> Otomatis lewat ESP-NOW</label>
-            <label>Durasi otomatis ESP-NOW
+            <label>
+              Durasi otomatis ESP-NOW
               <select name="espnow_duration_ms" defaultValue={actuator.espnow_duration_ms ?? 1800000}>
                 <option value={1800000}>30 menit</option>
                 <option value={2700000}>45 menit</option>
                 <option value={3600000}>1 jam</option>
               </select>
             </label>
-          </>
-        )}
+            {actuator.espnow_policy && (
+              <div className="sprinkler-settings-picker">
+                <button
+                  type="button"
+                  className="live-button secondary"
+                  onClick={async () => {
+                    try {
+                      const result = await api.get<{ actuators: Actuator[] }>(
+                        `/v1/actuators?node_id=${encodeURIComponent(nodeId)}`,
+                      );
+                      const policy = result.actuators.find((item) => item.id === actuator.id)?.espnow_policy;
+                      if (!policy) throw new Error("Profil tidak tersedia.");
+                      await navigator.clipboard.writeText(`POLICY ${JSON.stringify(policy)}`);
+                      setMessage("Profil disalin. Tempel di Serial Monitor WATERSENSE dengan newline.");
+                    } catch {
+                      setMessage("Profil belum bisa disalin. Coba lagi.");
+                    }
+                  }}
+                >
+                  Salin profil ESP-NOW untuk USB
+                </button>
+                <p className="sprinkler-readonly">
+                  {actuator.online && actuator.status.espnow_policy_rev === actuator.espnow_policy.revision
+                    ? "Profil terbaru tersimpan di perangkat."
+                    : "Sinkronkan lewat MQTT atau masukkan profil terbaru lewat USB."}
+                </p>
+              </div>
+            )}
+          </div>
+        </details>
         <div className="sprinkler-actions">
-          <button className="live-button" disabled={busy}>{busy ? "Menyimpan…" : "Simpan WATERSENSE"}</button>
+          <button className="live-button" disabled={busy}>
+            {busy ? "Menyimpan…" : "Simpan pengaturan"}
+          </button>
           {message && <span role="status">{message}</span>}
         </div>
       </form>
-      {actuator?.espnow_policy && (
-        <div className="sprinkler-settings-picker">
-          <button type="button" className="live-button secondary" onClick={async () => {
-            try {
-              const result = await api.get<{ actuators: Actuator[] }>(`/v1/actuators?node_id=${encodeURIComponent(nodeId)}`);
-              const policy = result.actuators.find((item) => item.id === actuator.id)?.espnow_policy;
-              if (!policy) throw new Error("Profil tidak tersedia.");
-              await navigator.clipboard.writeText(`POLICY ${JSON.stringify(policy)}`);
-              setMessage("Profil disalin. Tempel di Serial Monitor WATERSENSE dengan newline.");
-            } catch {
-              setMessage("Profil belum bisa disalin. Coba lagi.");
-            }
-          }}>Salin profil ESP-NOW untuk USB</button>
-          <p className="sprinkler-readonly">
-            {actuator.online && actuator.status.espnow_policy_rev === actuator.espnow_policy.revision
-              ? "Profil terbaru tersimpan di perangkat."
-              : "Sinkronkan lewat MQTT atau masukkan profil terbaru lewat USB."}
-          </p>
-        </div>
-      )}
     </details>
   );
 }
 export function SprinklerControl({ nodeId }: { nodeId: string }) {
+  const [adding, setAdding] = useState(false);
   const data = useLiveData<{ actuators: Actuator[]; can_manage: boolean; can_register: boolean; pm25_validated: boolean }>(
     `/v1/actuators?node_id=${encodeURIComponent(nodeId)}`,
     2000,
@@ -371,26 +476,68 @@ export function SprinklerControl({ nodeId }: { nodeId: string }) {
           <h2 id="sprinkler-heading">Kendali sprinkler</h2>
           <p>Aktifkan WATERSENSE pada area yang menjadi tanggung jawab Anda.</p>
         </div>
-        <Droplets size={26} aria-hidden="true" />
+        <div className="sprinkler-header-actions">
+          {data.data?.can_register && (
+            <button
+              type="button"
+              className="live-button"
+              onClick={() => setAdding((v) => !v)}
+            >
+              {adding ? "Tutup form" : "+ Tambah WATERSENSE"}
+            </button>
+          )}
+        </div>
       </header>
+      {adding && data.data?.can_register && (
+        <SprinklerSettings
+          key={`${nodeId}-add`}
+          nodeId={nodeId}
+          actuators={data.data.actuators}
+          pm25={data.data.pm25_validated}
+          mode="add"
+          onCloseAdd={() => setAdding(false)}
+          onSaved={() => {
+            data.refresh();
+          }}
+        />
+      )}
       {data.loading && !data.data ? (
-        <p role="status">Memeriksa perangkat…</p>
+        <div className="aero-skeleton-panel" role="status" aria-label="Memeriksa perangkat WATERSENSE">
+          <div className="aero-skeleton aero-skeleton-title" />
+          <div className="aero-skeleton-grid">
+            <div className="aero-skeleton aero-skeleton-card" />
+            <div className="aero-skeleton aero-skeleton-card" />
+          </div>
+        </div>
       ) : data.error ? (
-        <div role="alert">
-          <p>{data.error}</p>
-          <button className="live-button secondary" onClick={data.refresh}>
-            Coba kembali
-          </button>
+        <div role="alert" className="sprinkler-empty">
+          <Droplets size={24} aria-hidden="true" />
+          <div>
+            <h3>Status WATERSENSE belum bisa dimuat</h3>
+            <p>{data.error}</p>
+            <button type="button" className="live-button" onClick={data.refresh}>
+              Coba kembali
+            </button>
+          </div>
         </div>
       ) : !data.data?.actuators.length ? (
         <div className="sprinkler-empty">
           <Droplets size={24} aria-hidden="true" />
           <div>
-            <h3>Belum ada sprinkler di titik ini</h3>
+            <h3>Belum ada perangkat WATERSENSE di titik ini</h3>
             <p>
-              Admin dapat mendaftarkan WATERSENSE pada lokasi yang dilayani. Tidak semua titik
-              sensor memerlukan sprinkler.
+              Status koneksi, riwayat penyiraman, dan tombol kendali sprinkler akan tampil di sini
+              setelah perangkat WATERSENSE didaftarkan.
             </p>
+            {data.data?.can_register && !adding && (
+              <button
+                type="button"
+                className="live-button"
+                onClick={() => setAdding(true)}
+              >
+                + Tambah WATERSENSE
+              </button>
+            )}
           </div>
         </div>
       ) : (
@@ -400,8 +547,14 @@ export function SprinklerControl({ nodeId }: { nodeId: string }) {
           ))}
         </div>
       )}
-      {data.data?.can_register && (
-        <SprinklerSettings key={nodeId} nodeId={nodeId} actuators={data.data.actuators} pm25={data.data.pm25_validated} />
+      {data.data?.can_register && data.data.actuators.length > 0 && (
+        <SprinklerSettings
+          key={nodeId}
+          nodeId={nodeId}
+          actuators={data.data.actuators}
+          pm25={data.data.pm25_validated}
+          mode="edit"
+        />
       )}
     </section>
   );

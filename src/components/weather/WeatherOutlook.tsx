@@ -24,7 +24,7 @@ import { useLiveData } from "@/hooks/useLiveData";
 import { useScrollEdges } from "@/hooks/useScrollEdges";
 import { useDayPeriod } from "@/hooks/useDayPeriod";
 import { BMKG_EARTHQUAKES_URL } from "@/lib/constants";
-import { savedForecast } from "@/lib/saved-forecast";
+import { savedForecast } from "@/lib/prakiraan-tersimpan";
 import type { EnvironmentFact } from "@/types/live.types";
 import { conditionArtUrl } from "@/lib/condition-art";
 import { formatQuakeMagnitude, formatQuakeRegion, formatQuakeTime } from "@/lib/environment-presentation";
@@ -229,7 +229,18 @@ export function WeatherOutlook({
           </div>
         </section>
       )}
-      {!o && !wx.error && <div className="wx-skeleton" role="status" aria-label="Memuat prakiraan cuaca" />}
+      {!o && !wx.error && (
+        <div className="aero-skeleton-panel" role="status" aria-label="Memuat prakiraan cuaca">
+          <div className="aero-skeleton aero-skeleton-title" />
+          <div className="aero-skeleton aero-skeleton-sub" />
+          <div className="aero-skeleton-grid">
+            <div className="aero-skeleton aero-skeleton-card" />
+            <div className="aero-skeleton aero-skeleton-card" />
+            <div className="aero-skeleton aero-skeleton-card" />
+            <div className="aero-skeleton aero-skeleton-card" />
+          </div>
+        </div>
+      )}
       {o && !today && <p className="live-notice">Prakiraan harian belum tersedia.</p>}
       {o && today && displayWeather && (
         <div className="wx-body">
@@ -267,13 +278,19 @@ export function WeatherOutlook({
                 <dt>
                   <Umbrella size={15} aria-hidden="true" /> Peluang hujan tertinggi
                 </dt>
-                <dd>{unit(today.rain_chance, "%")}</dd>
+                <dd>
+                  {num(today.rain_chance)}
+                  {today.rain_chance != null && <span className="wx-unit">%</span>}
+                </dd>
               </div>
               <div>
                 <dt>
                   <Droplets size={15} aria-hidden="true" /> Curah hujan
                 </dt>
-                <dd>{unit(today.rain, " mm")}</dd>
+                <dd>
+                  {num(today.rain)}
+                  {today.rain != null && <span className="wx-unit">mm</span>}
+                </dd>
               </div>
               <div>
                 <dt>
@@ -288,7 +305,10 @@ export function WeatherOutlook({
                   <dt>
                     <Wind size={15} aria-hidden="true" /> Hembusan angin tertinggi
                   </dt>
-                  <dd>{num(today.gust)} km/jam</dd>
+                  <dd>
+                    {num(today.gust)}
+                    {today.gust != null && <span className="wx-unit">km/jam</span>}
+                  </dd>
                 </div>
               )}
             </dl>
