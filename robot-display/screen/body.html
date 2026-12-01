@@ -5,23 +5,124 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Layar Dada AERO-BOT</title>
     <style>
-      html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
-      iframe { display: block; width: 100%; height: 100%; border: 0; visibility: hidden; }
-      body[data-awake="true"] iframe { visibility: visible; }
+      html, body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #0d1f36;
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      iframe {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        visibility: hidden;
+        transition: opacity 280ms ease;
+      }
+      body[data-awake="true"] iframe {
+        visibility: visible;
+      }
+      body[data-awake="false"] {
+        background: #000;
+      }
+      .idle-overlay {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        padding: 32px;
+        background: linear-gradient(155deg, #0d223e 0%, #12325c 55%, #0c4499 100%);
+        color: #ffffff;
+        text-align: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 360ms ease;
+      }
+      body[data-awake="true"][data-idle="true"] .idle-overlay {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .idle-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+      }
+      .idle-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: #c8f53b;
+        animation: breathe 2.8s ease-in-out infinite;
+      }
+      .idle-clock {
+        font-size: clamp(3rem, 8vw, 5.2rem);
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+      .idle-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin: 4px 0 0;
+      }
+      .idle-sub {
+        font-size: 0.95rem;
+        color: rgba(226, 240, 255, 0.84);
+        max-width: 420px;
+        margin: 0;
+      }
+      @keyframes breathe {
+        0%, 100% { opacity: 0.35; transform: scale(0.9); }
+        50% { opacity: 1; transform: scale(1.15); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .idle-dot { animation: none; }
+        .idle-overlay, iframe { transition: none; }
+      }
     </style>
   </head>
-  <body>
+  <body data-awake="true" data-idle="true">
     <iframe title="Dasbor AEROSENSE"></iframe>
+    <div class="idle-overlay" role="status" aria-live="polite">
+      <span class="idle-badge"><span class="idle-dot" aria-hidden="true"></span>AERO-BOT · Mode Siaga</span>
+      <div class="idle-clock" id="idle-clock">--:--</div>
+      <p class="idle-title">Mikrofon nonaktif sementara</p>
+      <p class="idle-sub">Mendekat ke depan AERO-BOT untuk membangunkan layar dan mengaktifkan mode suara.</p>
+    </div>
     <script type="module">
       const dashboard = document.querySelector("iframe");
+      const clockEl = document.getElementById("idle-clock");
+      const updateClock = () => {
+        clockEl.textContent = new Intl.DateTimeFormat("id-ID", {
+          hour: "2-digit",
+          minute: "2-digit",
+          hourCycle: "h23",
+          timeZone: "Asia/Jakarta",
+        }).format(new Date()).replace(":", ".");
+      };
+      updateClock();
+      setInterval(updateClock, 15000);
       const events = new EventSource("/events?display=body");
       events.addEventListener("display", (event) => {
-        const { awake, dashboard: url } = JSON.parse(event.data);
+        const { awake, idle, dashboard: url } = JSON.parse(event.data);
         if (dashboard.dataset.url !== url) {
           dashboard.src = url;
           dashboard.dataset.url = url;
         }
-        document.body.dataset.awake = awake;
+        document.body.dataset.awake = String(awake);
+        document.body.dataset.idle = String(Boolean(idle));
       });
     </script>
   </body>

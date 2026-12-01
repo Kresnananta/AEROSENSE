@@ -85,7 +85,9 @@ function screenState() {
 const darkWhenAsleep = process.env.AEROBOT_DARK_WHEN_ASLEEP === "1";
 function sendDisplay(client) {
   const display = screenState();
+  const isIdle = !display.awake;
   if (!darkWhenAsleep) display.awake = true;
+  display.idle = isIdle;
   client.write(`event: display\ndata: ${JSON.stringify(display)}\n\n`);
 }
 function updatePresence(detected, source) {

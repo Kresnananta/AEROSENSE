@@ -196,17 +196,21 @@ export function ChatPanel() {
   const greetWhenReady = useRef(false);
   const greetedThisWake = useRef(false);
   const requestGreeting = useRef<() => void>(() => {});
+  const [robotSleeping, setRobotSleeping] = useState(false);
   const presenceLink = useRobotPresence({
     enabled: cameraEnabled,
     url: presenceUrl(params.get("camera_url")),
     onCommand: (command: PresenceCommand) => {
       if (command.kind === "sleep") {
+        setRobotSleeping(true);
         greetWhenReady.current = false;
         greetedThisWake.current = false;
         handsFreeControls.disable();
+        voiceStop.current();
         publishRobotFace(userId, { action: "sleep" });
         return;
       }
+      setRobotSleeping(false);
       publishRobotFace(userId, { action: "wake" });
       const phase = handsFreePhase.current;
       if (phase === "off") handsFreeControls.enable();
@@ -444,7 +448,33 @@ export function ChatPanel() {
     setInput("");
   };
   return (
-    <div className={showChatSide ? "chat-workspace" : "chat-workspace is-single"}>
+    <div className={`${showChatSide ? "chat-workspace" : "chat-workspace is-single"}${robotSleeping ? " is-robot-idle" : ""}`}>
+      {cameraEnabled && robotSleeping && (
+        <div
+          className="robot-idle-screen"
+          role="status"
+          aria-live="polite"
+          onClick={() => {
+            setRobotSleeping(false);
+            publishRobotFace(userId, { action: "wake" });
+            if (handsFreePhase.current === "off") handsFreeControls.enable();
+          }}
+        >
+          <span className="robot-idle-pill">
+            <span className="robot-idle-dot" aria-hidden="true" />
+            Mode Siaga · Mikrofon nonaktif
+          </span>
+          <img
+            src="/assets/aerobot/falcon/watch.webp"
+            alt=""
+            width={88}
+            height={88}
+            className="robot-idle-avatar"
+          />
+          <h2>AERO-BOT sedang beristirahat</h2>
+          <p>Mendekat ke kamera atau sentuh layar untuk membangunkan dan mengaktifkan mode suara.</p>
+        </div>
+      )}
       <section className="live-chat" aria-label="Percakapan AERO-BOT">
         <header className="chat-pro-header">
           <div className="chat-pro-identity">

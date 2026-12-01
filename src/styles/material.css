@@ -2332,3 +2332,214 @@ dialog.role-dialog,
 .app-shell .live-button.secondary svg {
   color: currentColor;
 }
+
+/* AERO-BOT web chest screen idle/standby overlay */
+.app-shell .chat-workspace {
+  position: relative;
+}
+.app-shell .robot-idle-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 32px;
+  border-radius: 22px;
+  background: linear-gradient(155deg, #0d223e 0%, #12325c 58%, #0c4499 100%);
+  color: #ffffff;
+  text-align: center;
+  cursor: pointer;
+}
+.app-shell .robot-idle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.app-shell .robot-idle-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--aero-focus-lime);
+}
+.app-shell .robot-idle-avatar {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  padding: 6px;
+}
+.app-shell .robot-idle-screen h2 {
+  margin: 4px 0 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+.app-shell .robot-idle-screen p {
+  margin: 0;
+  max-width: 380px;
+  font-size: 0.92rem;
+  color: rgba(226, 240, 255, 0.85);
+}
+
+/* Compact, scannable key-value fact list inside disclosures */
+.app-shell .insight-fact-list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+.app-shell .insight-fact-list > div {
+  display: grid;
+  grid-template-columns: minmax(160px, 240px) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 6px 20px;
+  padding: 10px 0;
+  border-top: 1px solid rgba(11, 65, 148, 0.08);
+}
+.app-shell .insight-fact-list > div:first-child {
+  border-top: 0;
+  padding-top: 4px;
+}
+.app-shell .insight-fact-list dt {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #4a6584;
+}
+.app-shell .insight-fact-list dt small {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #fff2dc;
+  color: #8c5308;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.app-shell .insight-fact-list dd {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #0b2342;
+}
+.app-shell .insight-fact-list dd strong {
+  font-weight: 650;
+  color: #0b2342;
+  font-variant-numeric: tabular-nums;
+}
+.app-shell .insight-fact-list dd small {
+  font-weight: 500;
+  color: #4a6584;
+}
+.app-shell .insight-fact-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(11, 65, 148, 0.08);
+  font-size: 0.78rem;
+  color: #5a7593;
+}
+.app-shell .insight-fact-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: #0868dc;
+  font-weight: 600;
+  text-decoration: none;
+}
+.app-shell .insight-fact-footer a:hover {
+  text-decoration: underline;
+}
+
+/* Fix stretched empty box on WaterSense Opsi lanjutan disclosure */
+.app-shell .sprinkler-advanced {
+  align-self: start;
+  height: fit-content;
+  grid-column: 1 / -1;
+  padding: 12px 16px;
+}
+.app-shell .sprinkler-advanced > summary {
+  font-size: 0.875rem;
+  font-weight: 650;
+  color: #0b2342;
+  cursor: pointer;
+}
+
+/* Native select right-edge chevron breathing room & matching icon blue */
+.app-shell select {
+  padding-inline: 14px 36px !important;
+  background-position: right 14px center !important;
+}
+.app-shell .sensor-select > svg {
+  color: #0868dc !important;
+}
+.app-shell .sensor-hero[data-day-period="night"] .sensor-select > svg {
+  color: #ffffff !important;
+}
+.app-shell .live-button.secondary svg {
+  color: currentColor;
+}
+
+/* AERO-BOT web chest screen idle/standby overlay */
+.app-shell .chat-workspace {
+  position: relative;
+}
+.app-shell .robot-idle-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 32px;
+  border-radius: 22px;
+  background: linear-gradient(155deg, #0d223e 0%, #12325c 58%, #0c4499 100%);
+  color: #ffffff;
+  text-align: center;
+  cursor: pointer;
+}
+.app-shell .robot-idle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.app-shell .robot-idle-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--aero-focus-lime);
+}
+.app-shell .robot-idle-avatar {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  padding: 6px;
+}
+.app-shell .robot-idle-screen h2 {
+  margin: 4px 0 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+.app-shell .robot-idle-screen p {
+  margin: 0;
+  max-width: 380px;
+  font-size: 0.92rem;
+  color: rgba(226, 240, 255, 0.85);
+}
