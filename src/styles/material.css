@@ -1907,3 +1907,118 @@ dialog.role-dialog,
     height: 46px;
   }
 }
+
+/* === Vibrant Solid Azure & Electric Lime Main-Content Color Blocks (Sidebar Stays Light) === */
+/* 1. Soft cool-tinted main background with subtle blue & lime geometric accents */
+.app-shell .app-main {
+  background:
+    radial-gradient(520px 320px at 96% 8%, rgba(35, 116, 251, 0.12), transparent 68%),
+    radial-gradient(460px 300px at 4% 88%, rgba(200, 245, 59, 0.2), transparent 68%),
+    #f1f5fb;
+}
+
+/* 2. Bold Solid Electric-Azure Hero Banners with Floating Crisp White Metric Cards & Lime Accents */
+.app-shell :is(.sensor-hero, .insight-lead, .wx-today):not([data-day-period="night"]) {
+  background:
+    radial-gradient(420px 260px at 88% 100%, rgba(200, 245, 59, 0.32), transparent 66%),
+    linear-gradient(135deg, #1f6ef7 0%, #3b88ff 58%, #5ca2ff 100%) !important;
+  border-color: transparent !important;
+  color: #ffffff;
+  box-shadow: 0 18px 38px -18px rgba(24, 98, 224, 0.45);
+}
+
+.app-shell :is(.sensor-hero, .insight-lead, .wx-today):not([data-day-period="night"]) :is(
+  h1, h2, h3, strong, .wx-today-range, .wx-today-range strong
+) {
+  color: #ffffff;
+}
+
+.app-shell :is(.sensor-hero, .insight-lead, .wx-today):not([data-day-period="night"]) :is(
+  p, .wx-dateline, .wx-today-tip, .wx-next-rain, .sensor-panel-footer, .sensor-hero-place
+) {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* Floating crisp white metric tiles inside the solid blue hero (matching reference card contrast) */
+.app-shell :is(.sensor-hero, .insight-lead):not([data-day-period="night"]) .panel-metrics > div,
+.app-shell .wx-today:not([data-day-period="night"]) .wx-today-stats > div {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  box-shadow: 0 10px 24px -14px rgba(10, 42, 102, 0.28);
+}
+
+.app-shell :is(.sensor-hero, .insight-lead):not([data-day-period="night"]) .panel-metrics dt,
+.app-shell .wx-today:not([data-day-period="night"]) .wx-today-stats dt {
+  color: #4f6482 !important;
+}
+
+.app-shell :is(.sensor-hero, .insight-lead):not([data-day-period="night"]) .panel-metrics dd,
+.app-shell :is(.sensor-hero, .insight-lead):not([data-day-period="night"]) .panel-metrics dd strong,
+.app-shell .wx-today:not([data-day-period="night"]) .wx-today-stats dd {
+  color: #0b2342 !important;
+}
+
+.app-shell :is(.sensor-hero, .insight-lead):not([data-day-period="night"]) .panel-metrics dd small,
+.app-shell .wx-today:not([data-day-period="night"]) .wx-today-stats dd :is(small, .wx-unit) {
+  color: #566e8f !important;
+}
+
+/* Electric Lime highlight pills & CTAs on solid blue heroes */
+.app-shell :is(.sensor-hero, .insight-lead):not([data-day-period="night"]) .insight-status,
+.app-shell .wx-today:not([data-day-period="night"]) .wx-today-link,
+.app-shell .sensor-hero:not([data-day-period="night"]) .panel-link {
+  background: var(--aero-focus-lime) !important;
+  color: var(--aero-focus-ink) !important;
+  border-color: transparent !important;
+  font-weight: 700;
+}
+
+/* 3. Crisp White Floating Filter Bar + Solid Blue & Lime Accents on Content Cards */
+.app-shell .environment-hub > .environment-nav {
+  background: #ffffff;
+  border: 1px solid rgba(31, 110, 247, 0.14);
+  box-shadow: 0 10px 24px -16px rgba(13, 62, 140, 0.18);
+}
+.app-shell .environment-hub .environment-nav .insight-topics button[aria-pressed="true"],
+.app-shell .environment-hub .environment-nav .insight-topics button.is-active {
+  background: #1f6ef7 !important;
+  color: #ffffff !important;
+}
+
+/* Solid Azure AERO-BOT Header & User Bubbles */
+.app-shell .chat-workspace .live-chat > header.chat-pro-header {
+  background: linear-gradient(135deg, #1f6ef7 0%, #3b88ff 100%) !important;
+  border-bottom-color: transparent !important;
+}
+.app-shell .chat-pro-meta strong { color: #ffffff !important; }
+.app-shell .chat-pro-meta small { color: rgba(255, 255, 255, 0.88) !important; }
+.app-shell .chat-online-dot {
+  background: var(--aero-focus-lime) !important;
+  border-color: #2575fc !important;
+}
+.app-shell .chat-status-pill {
+  background: var(--aero-focus-lime) !important;
+  color: var(--aero-focus-ink) !important;
+}
+.app-shell .chat-workspace .live-message.user {
+  background: #1f6ef7 !important;
+  color: #ffffff !important;
+  border-color: #1f6ef7 !important;
+}
+
+/* Solid Azure Map Control Strip & Magnitude Badges */
+.app-shell .wx-magnitude {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #1f6ef7;
+  color: #ffffff;
+  font-weight: 700;
+}
+.app-shell .wx-panel .wx-panel-heading span {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--aero-focus-lime);
+  color: var(--aero-focus-ink);
+  font-weight: 700;
+  font-size: 0.76rem;
+}
