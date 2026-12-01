@@ -1911,7 +1911,7 @@ dialog.role-dialog,
 /* === Unified Sky-Azure Canvas, AAA Readability, Uniform Typography & Clean Shadows === */
 :root {
   --aero-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --aero-canvas-sky: #dceeff;
+  --aero-canvas-sky: #eaf5ff;
   --aero-ink-strong: #0b2342;
   --aero-ink-body: #335070;
   --aero-shadow-panel:
