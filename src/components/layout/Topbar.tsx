@@ -28,8 +28,8 @@ export function Topbar({ onMenuClick, menuButton, menuOpen }: TopbarProps) {
             : "Pemantauan");
 
   return (
-    <header className="app-topbar h-[72px] flex items-center justify-between px-6 sm:px-9 sticky top-0 z-20">
-      <div className="flex items-center gap-3 min-w-0">
+    <header className="app-topbar d-flex align-items-center justify-content-between h-[72px] px-6 sm:px-9 sticky top-0 z-20">
+      <div className="d-flex align-items-center gap-3 min-w-0">
         <button
           type="button"
           ref={menuButton}
@@ -37,31 +37,31 @@ export function Topbar({ onMenuClick, menuButton, menuOpen }: TopbarProps) {
           aria-label="Buka menu navigasi"
           aria-controls="mobile-navigation"
           aria-expanded={menuOpen}
-          className="topbar-icon md:hidden w-8 h-8 rounded-lg bg-[#e8f1fc] text-[#0a58ca] grid place-items-center hover:bg-[#d8e7fa] transition-colors cursor-pointer"
+          className="topbar-icon md:hidden d-flex align-items-center justify-content-center w-8 h-8 rounded-3 bg-[#e8f1fc] text-[#0a58ca] hover:bg-[#d8e7fa] transition-colors cursor-pointer"
         >
           <Menu size={18} />
         </button>
 
         <nav
           aria-label="Lokasi halaman"
-          className="topbar-breadcrumb flex items-center gap-2 text-xs font-semibold"
+          className="topbar-breadcrumb d-flex align-items-center gap-2 text-xs font-semibold"
         >
           <span className="hidden sm:inline">AEROSENSE</span>
           <ChevronRight size={14} className="hidden sm:block text-[#3f566a]" />
-          <strong className="text-[#102436] font-bold">{currentLabel}</strong>
+          <strong className="text-[#0b2342] font-bold">{currentLabel}</strong>
         </nav>
       </div>
 
-      <div className="topbar-actions flex items-center gap-3 sm:gap-4">
+      <div className="topbar-actions d-flex align-items-center gap-3 sm:gap-4">
         <Link
           to={ROUTES.ALERTS}
           aria-label="Lihat peringatan sensor"
-          className="topbar-icon topbar-alert-link grid size-11 place-items-center rounded-lg md:hidden"
+          className="topbar-icon topbar-alert-link d-flex align-items-center justify-content-center size-11 rounded-pill md:hidden"
         >
           <Bell size={18} aria-hidden="true" />
         </Link>
 
-        <Link className="account-link" to={user ? ROUTES.SYSTEM : ROUTES.LOGIN}>
+        <Link className="account-link rounded-pill" to={user ? ROUTES.SYSTEM : ROUTES.LOGIN}>
           {user ? "Akun saya" : "Masuk"}
           <ChevronRight size={15} />
         </Link>

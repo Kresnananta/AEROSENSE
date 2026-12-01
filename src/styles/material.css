@@ -1119,7 +1119,7 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
 }
 
 
-/* === Vibrant Azure + Electric Lime Accent & Solid Pill Button System === */
+/* Accent and pill buttons */
 .landing-page .landing-features {
   margin-block: clamp(20px, 3vw, 36px);
   padding: clamp(24px, 3.5vw, 44px);
@@ -1298,7 +1298,7 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
 }
 
 
-/* === Card Hierarchy, Smaller Units, Optical Icon Alignment, Proximity, Tabular Numbers & Skeletons === */
+/* Card layout, metric units, and skeletons */
 .app-shell :is(dd, td, time, .wx-today-stats dd, .wx-hour-temp, .wx-day-temp, .wx-magnitude, .panel-metrics dd, .sprinkler-facts dd) {
   font-variant-numeric: tabular-nums;
 }
@@ -1495,7 +1495,7 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
 }
 
 
-/* === Concentric Border-Radius & Generous Spatial Rhythm Across All Panels === */
+/* Panel border radius and spacing */
 .app-shell .app-content {
   padding: clamp(18px, 2.6vw, 32px);
   padding-bottom: max(32px, env(safe-area-inset-bottom));
@@ -1709,7 +1709,7 @@ dialog.role-dialog,
   display: none !important;
 }
 
-/* === Inline Baseline Number + Unit, Compact Industry-Standard Disclosures & Pill Consistency === */
+/* Inline metric units and compact disclosures */
 .app-shell .node-readings dd,
 .app-shell .panel-metrics dd {
   display: inline-flex;
@@ -1908,7 +1908,7 @@ dialog.role-dialog,
   }
 }
 
-/* === Unified Sky-Azure Canvas, AAA Readability, Uniform Typography & Clean Shadows === */
+/* Canvas, typography scale, and shadows */
 :root {
   --aero-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --aero-canvas-sky: #eaf5ff;

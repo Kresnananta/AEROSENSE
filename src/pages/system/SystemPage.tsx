@@ -24,14 +24,14 @@ export function SystemPage() {
         />
       ) : (
         <>
-          <section className="live-panel settings-list" aria-label="Akun">
-            <div className="settings-row">
+          <section className="live-panel settings-list shadow-sm" aria-label="Akun">
+            <div className="settings-row d-flex flex-wrap align-items-center justify-content-between gap-3">
               <div>
-                <h2>Akun</h2>
-                <p>{auth.user.email}</p>
+                <h2 className="mb-1">Akun</h2>
+                <p className="mb-0">{auth.user.email}</p>
               </div>
               <button
-                className="live-button secondary"
+                className="live-button secondary rounded-pill"
                 onClick={async () => {
                   try {
                     await auth.logout();

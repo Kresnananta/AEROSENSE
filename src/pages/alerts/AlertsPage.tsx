@@ -8,11 +8,11 @@ export function AlertsPage() {
   return (
     <div className="app-section-stack">
       <NearbyAlerts />
-      <section className="wa-alert-entry" aria-labelledby="alert-whatsapp-title">
-        <div className="wa-alert-header">
+      <section className="wa-alert-entry shadow-sm" aria-labelledby="alert-whatsapp-title">
+        <div className="wa-alert-header d-flex flex-wrap align-items-center justify-content-between gap-3">
           <div>
-            <h2 id="alert-whatsapp-title">Peringatan lewat WhatsApp</h2>
-            <p>Terima peringatan sensor atau tanya AERO-BOT.</p>
+            <h2 id="alert-whatsapp-title" className="mb-1">Peringatan lewat WhatsApp</h2>
+            <p className="mb-0">Terima peringatan sensor atau tanya AERO-BOT.</p>
           </div>
           <WhatsAppEntry />
         </div>

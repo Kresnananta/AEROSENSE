@@ -18,21 +18,21 @@ export function PageHeading({
   actions,
 }: PageHeadingProps) {
   return (
-    <header className="page-heading">
+    <header className="page-heading d-flex flex-wrap align-items-center justify-content-between gap-3">
       <div className="min-w-0">
         {eyebrow && (
-          <p className="text-[10px] font-extrabold uppercase tracking-[1.6px] text-[#6fa0ca] mb-2 flex items-center gap-1.5">
+          <p className="d-flex align-items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[1.6px] text-[#3f5f79] mb-2">
             {eyebrow}
           </p>
         )}
-        <h1 className="text-2xl sm:text-[28px] font-semibold tracking-[-0.6px] leading-[1.18] text-[#11223D]">
-          {title} {titleAccent && <span className="text-[#086CFB]">{titleAccent}</span>}
+        <h1 className="text-2xl font-bold tracking-tight leading-tight text-[#0b2342] m-0">
+          {title} {titleAccent && <span className="text-[#0868dc]">{titleAccent}</span>}
         </h1>
-        {description && <p className="page-heading-description">{description}</p>}
+        {description && <p className="page-heading-description mt-1 mb-0">{description}</p>}
       </div>
 
       {(badge || actions) && (
-        <div className="flex max-w-full flex-wrap items-center gap-2.5">
+        <div className="d-flex flex-wrap align-items-center gap-2 max-w-full">
           {badge}
           {actions}
         </div>
