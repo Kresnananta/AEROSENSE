@@ -33,7 +33,7 @@ import { detectWakePhrase } from "@/lib/handsfree";
 import { useRobotPresence } from "@/hooks/useRobotPresence";
 import { presenceUrl, ROBOT_GREETING, type PresenceCommand } from "@/lib/robot-presence";
 import { startProcessingSound } from "@/lib/processing-sound";
-import { distanceKm, distanceLabel, validPoint, type GeoPoint } from "@/lib/node-terdekat";
+import { distanceKm, distanceLabel, validPoint, type GeoPoint } from "@/lib/nearby-nodes";
 
 import { ChatSide } from "@/components/aerobot/ChatSide";
 
