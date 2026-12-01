@@ -1495,3 +1495,199 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
 @media (prefers-reduced-motion: reduce) {
   .aero-skeleton { animation: none; }
 }
+
+
+/* === Concentric Border-Radius & Generous Spatial Rhythm Across All Panels === */
+.app-shell .app-content {
+  padding: clamp(18px, 2.6vw, 32px);
+  padding-bottom: max(32px, env(safe-area-inset-bottom));
+}
+
+/* Inter-panel vertical & grid spacing (clear separation between distinct panels) */
+.app-shell :is(.sensor-overview, .environment-hub, .sensor-workspace, .wx-body, .disaster-section) {
+  display: grid;
+  gap: clamp(18px, 2.2vw, 26px);
+}
+.app-shell .wx-hazard-panel {
+  margin-top: 0;
+}
+.app-shell :is(.disaster-heading, .insights-heading, .live-heading) {
+  gap: 12px 18px;
+  padding-inline: 2px;
+}
+
+/* 1. Hero Panels: R_outer = 26px, P = 22–28px -> R_inner = 16px */
+.app-shell :is(.sensor-hero, .insight-lead, .wx-today) {
+  --panel-r: 26px;
+  --panel-p: clamp(20px, 2.6vw, 28px);
+  border-radius: var(--panel-r);
+  padding: var(--panel-p);
+}
+.app-shell :is(.sensor-hero, .insight-lead) .panel-metrics > div,
+.app-shell .wx-today .wx-today-stats > div {
+  border-radius: calc(var(--panel-r) - 10px);
+  padding: clamp(14px, 1.8vw, 20px);
+}
+
+/* 2. Standard Content Panels: R_outer = 22px, P = 18–26px -> R_inner = 12px */
+.app-shell :is(.wx-panel, .live-panel, .live-table-wrap, .insight-disclosure, .disaster-card,
+  .nearby-location, .nearby-map-panel, .management-location, .management-access,
+  .management-rules, .sprinkler-section, .management-side > section, .wa-alert-entry,
+  .live-chat, .map-controls, .sensor-toolbar, .aero-skeleton-panel) {
+  --panel-r: 22px;
+  --panel-p: clamp(18px, 2.2vw, 26px);
+  border-radius: var(--panel-r);
+}
+.app-shell :is(.wx-panel, .live-panel, .insight-disclosure, .disaster-card,
+  .nearby-location, .nearby-map-panel, .management-location, .management-access,
+  .management-rules, .sprinkler-section, .management-side > section, .wa-alert-entry,
+  .map-controls, .sensor-toolbar, .aero-skeleton-panel) {
+  padding: var(--panel-p);
+}
+
+/* Concentric inner elements inside 22px panels -> 12px radius */
+.app-shell :is(.wx-panel, .live-panel, .management-rules, .sprinkler-section, .live-chat, .map-controls)
+  :is(.wx-card, .wx-hour-card, .wx-day-card, .sprinkler-add-panel, .sprinkler-facts,
+      .sprinkler-command-status, .sprinkler-advanced, .chat-suggestions button,
+      .map-reference, .monitoring-select[data-slot="select-trigger"], .aero-skeleton-card) {
+  border-radius: max(8px, calc(var(--panel-r, 22px) - 10px));
+}
+
+/* 3. Compact Filter Bar: R_outer = 20px, P = 8px -> R_inner = 12px exact */
+.app-shell .environment-hub > .environment-nav {
+  --panel-r: 20px;
+  --panel-p: 8px;
+  padding: var(--panel-p);
+  border-radius: var(--panel-r);
+  gap: 8px;
+}
+.app-shell .environment-hub .environment-nav :is(.insight-topics button, .monitoring-select[data-slot="select-trigger"], .live-icon-button) {
+  border-radius: calc(var(--panel-r) - var(--panel-p));
+}
+
+/* 4. Dialogs & Popovers: R_outer = 22px -> R_inner = 12px */
+:is(.wx-detail, .wa-start-dialog, .role-dialog, .quake-group-dialog)[data-slot="dialog-content"],
+dialog.role-dialog,
+.monitoring-options[data-slot="select-content"] {
+  --panel-r: 22px;
+  border-radius: var(--panel-r);
+}
+.monitoring-options[data-slot="select-content"] {
+  padding: 6px;
+}
+.monitoring-options [data-slot="select-item"] {
+  border-radius: calc(var(--panel-r) - 10px);
+}
+
+/* 5. Prevent text from crowding borders in tables, chat, disclosures, and lists */
+.app-shell .live-table-wrap {
+  padding: 0;
+  overflow: hidden;
+}
+.app-shell .live-table-wrap :is(th, td) {
+  padding: 13px 16px;
+}
+.app-shell .live-table-wrap :is(th:first-child, td:first-child) {
+  padding-inline-start: 22px;
+}
+.app-shell .live-table-wrap :is(th:last-child, td:last-child) {
+  padding-inline-end: 22px;
+}
+.app-shell .wx-panel .wx-panel-heading {
+  margin-bottom: 14px;
+}
+.app-shell .wx-alerts {
+  display: grid;
+  gap: 12px;
+}
+.app-shell .wx-alerts li {
+  border-radius: 16px;
+  padding: 14px 18px;
+}
+.app-shell .wx-cyclone-section {
+  margin-top: 20px;
+  padding-top: 18px;
+}
+.app-shell .wx-foot {
+  margin-top: 14px;
+}
+.app-shell .chat-workspace .live-chat {
+  padding: 0;
+  overflow: hidden;
+}
+.app-shell .chat-workspace .live-chat > header.chat-pro-header {
+  padding: 16px 22px;
+}
+.app-shell .chat-workspace .chat-scope,
+.app-shell .chat-workspace .chat-guest {
+  margin: 12px 20px 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+}
+.app-shell .chat-workspace .live-messages {
+  padding: 20px 22px;
+  gap: 14px;
+}
+.app-shell .chat-workspace .live-message {
+  border-radius: 16px;
+  padding: 13px 16px;
+}
+.app-shell .chat-workspace .live-chat > form {
+  margin: 12px 20px 18px;
+  border-radius: 14px;
+}
+.app-shell .map-controls-main {
+  gap: 14px 18px;
+}
+.app-shell .map-controls-meta {
+  margin-top: 14px;
+  padding-top: 12px;
+}
+.app-shell .live-map {
+  border-radius: 22px;
+  overflow: hidden;
+}
+
+/* 6. Landing Page Concentric Cards (28px outer band, 28–40px pad -> 18px inner cards) */
+.landing-page .landing-features {
+  --panel-r: 28px;
+  border-radius: var(--panel-r);
+}
+.landing-page .landing-feature-list .landing-feature-link {
+  border-radius: calc(var(--panel-r) - 10px);
+  padding: clamp(18px, 2.2vw, 24px);
+}
+.landing-page .landing-management {
+  border-radius: 28px;
+  padding: clamp(26px, 4vw, 48px);
+}
+
+@media (max-width: 767px) {
+  .app-shell .app-content {
+    padding: 14px 14px max(24px, env(safe-area-inset-bottom));
+  }
+  .app-shell :is(.sensor-hero, .insight-lead, .wx-today) {
+    --panel-r: 22px;
+    --panel-p: 18px;
+  }
+  .app-shell :is(.wx-panel, .live-panel, .insight-disclosure, .disaster-card,
+    .nearby-location, .nearby-map-panel, .management-location, .management-access,
+    .management-rules, .sprinkler-section, .management-side > section, .wa-alert-entry,
+    .map-controls, .sensor-toolbar, .aero-skeleton-panel) {
+    --panel-r: 18px;
+    --panel-p: 16px;
+  }
+  .app-shell .chat-workspace .live-chat > header.chat-pro-header {
+    padding: 14px 16px;
+  }
+  .app-shell .chat-workspace .chat-scope,
+  .app-shell .chat-workspace .chat-guest {
+    margin: 10px 14px 0;
+  }
+  .app-shell .chat-workspace .live-messages {
+    padding: 16px;
+  }
+  .app-shell .chat-workspace .live-chat > form {
+    margin: 10px 14px 14px;
+  }
+}
