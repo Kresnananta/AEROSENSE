@@ -2132,6 +2132,16 @@ dialog.role-dialog,
 .app-shell .sensor-hero[data-day-period="night"] .sensor-select .monitoring-select[data-slot="select-trigger"] svg {
   color: #ffffff !important;
 }
+.app-shell :is(.wx-today, .sensor-hero, .insight-lead)[data-day-period="night"] :is(
+  .wx-unit,
+  dd small,
+  .panel-metrics dd small,
+  .wx-today-stats dd .wx-unit,
+  .wx-today-stats dt,
+  .panel-metrics dt
+) {
+  color: rgba(226, 240, 255, 0.88) !important;
+}
 
 /* Uniform primary, secondary, and stop pill buttons */
 .app-shell :is(.live-button, .sprinkler-add-btn, .sprinkler-stop, .management-actions button, .node-actions button) {
