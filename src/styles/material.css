@@ -2306,3 +2306,18 @@ dialog.role-dialog,
   color: #0b2342;
   cursor: pointer;
 }
+
+/* Native select right-edge chevron breathing room & matching icon blue */
+.app-shell select {
+  padding-inline: 14px 36px !important;
+  background-position: right 14px center !important;
+}
+.app-shell .sensor-select > svg {
+  color: #0868dc !important;
+}
+.app-shell .sensor-hero[data-day-period="night"] .sensor-select > svg {
+  color: #ffffff !important;
+}
+.app-shell .live-button.secondary svg {
+  color: currentColor;
+}
