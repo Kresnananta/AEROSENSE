@@ -1634,7 +1634,17 @@ dialog.role-dialog,
 }
 .app-shell .chat-workspace .live-chat > form {
   margin: 12px 20px 18px;
-  border-radius: 14px;
+  padding: 6px 6px 6px 18px;
+  border-radius: 999px;
+  gap: 6px;
+}
+.app-shell .chat-workspace .live-chat > form :is(.chat-composer-mic, .chat-send) {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 999px;
 }
 .app-shell .map-controls-main {
   gap: 14px 18px;
