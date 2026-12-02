@@ -18,7 +18,7 @@ try {
 }
 const offline = process.env.AEROBOT_OFFLINE === "1";
 const cameraMode = process.env.AEROBOT_PRESENCE === "camera";
-const sleepAfterMs = Number(process.env.AEROBOT_SLEEP_AFTER_MS || 300_000);
+const sleepAfterMs = Number(process.env.AEROBOT_SLEEP_AFTER_MS || 15_000);
 if (!Number.isSafeInteger(sleepAfterMs) || sleepAfterMs < 1000)
   throw new Error("AEROBOT_SLEEP_AFTER_MS must be an integer of at least 1000");
 const dashboardUrl = new URL(process.env.AEROBOT_DASHBOARD_URL || "https://aerosense.me/dashboard");

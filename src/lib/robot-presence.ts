@@ -2,7 +2,7 @@
  * Presence from the robot's local hub (robot-display/start.mjs, AEROBOT_PRESENCE=camera) on the
  * mini PC, fed by the camera program (aerobot_vision). The hub serves Server-Sent Events:
  *   robot_wake   {greet: true}  someone stopped in front of the sleeping robot
- *   robot_sleep                 nobody seen for the idle timeout (default 5 minutes)
+ *   robot_sleep                 nobody seen for the idle timeout (default 15 seconds)
  *   robot_state  {awake}        sent on (re)connect so a reloaded page resyncs without greeting
  */
 export const ROBOT_GREETING = "Halo halo! Aku AERO-BOT. Kalau kamu punya pertanyaan tentang lingkungan, tanya aku ya!";
