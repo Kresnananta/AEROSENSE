@@ -121,7 +121,7 @@ export function BottomDock() {
 
         <button
           type="button"
-          className={`dock-item dock-more-btn${moreOpen || isSecondaryActive ? " is-active" : ""}`}
+          className={`dock-item dock-more-btn${isSecondaryActive ? " is-active" : ""}`}
           aria-expanded={moreOpen}
           aria-controls="dock-more-sheet"
           onClick={() => setMoreOpen((open) => !open)}

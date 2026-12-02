@@ -16,6 +16,7 @@ import {
   Settings,
   Settings2,
   UserRound,
+  X,
 } from "@/components/ui/aero-icons";
 const ICONS: Record<string, React.ElementType> = {
   LayoutGrid,
@@ -33,7 +34,7 @@ const monitoringPaths = [ROUTES.DASHBOARD, ROUTES.ENVIRONMENT, ROUTES.AEROBOT, R
 const toolPaths = [ROUTES.ANALYTICS, ROUTES.NODE_MONITORING, ROUTES.MANAGEMENT, ROUTES.ESG_REPORTS];
 
 export function Sidebar({ onClose }: { onClose?: () => void }) {
-  const { canAudit, canViewModel, canManage, role } = useAccess();
+  const { canAudit, canViewModel, canManage, canUseRobotScreen, role } = useAccess();
   const { user } = useAuth();
   const { pathname } = useLocation();
   const visibleItems = NAV_ITEMS.filter(
@@ -41,7 +42,9 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
       (item.path !== ROUTES.ESG_REPORTS || canAudit) &&
       (item.path !== ROUTES.MANAGEMENT || canManage),
   );
-  const toolsActive = toolPaths.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+  const toolsActive =
+    pathname === "/robot-screen" ||
+    toolPaths.some((path) => pathname === path || pathname.startsWith(`${path}/`));
 
   function links(paths: readonly string[]) {
     return paths.flatMap((path) => visibleItems.filter((item) => item.path === path)).map((item) => {
@@ -63,23 +66,35 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
 
   return (
     <aside className="app-sidebar">
-      <NavLink
-        to={role === "robot" ? ROUTES.ENVIRONMENT : ROUTES.DASHBOARD}
-        onClick={onClose}
-        className="app-brand"
-        aria-label="AEROSENSE — Beranda"
-      >
-        <img
-          className="brand-emblem"
-          src="/assets/brand/aerosense-mark.png"
-          width="38"
-          height="38"
-          alt=""
-        />
-        <span>
-          AERO<strong>SENSE</strong>
-        </span>
-      </NavLink>
+      <div className="sidebar-head">
+        <NavLink
+          to={role === "robot" ? ROUTES.ENVIRONMENT : ROUTES.DASHBOARD}
+          onClick={onClose}
+          className="app-brand"
+          aria-label="AEROSENSE Beranda"
+        >
+          <img
+            className="brand-emblem"
+            src="/assets/brand/aerosense-mark.png"
+            width="38"
+            height="38"
+            alt=""
+          />
+          <span>
+            AERO<strong>SENSE</strong>
+          </span>
+        </NavLink>
+        {onClose && (
+          <button
+            type="button"
+            className="sidebar-close-btn"
+            onClick={onClose}
+            aria-label="Tutup panel samping"
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
+        )}
+      </div>
       <nav className="app-navigation" aria-label="Navigasi utama">
         <div className="nav-group">{links(monitoringPaths)}</div>
         <details className="nav-tools" open={toolsActive || undefined}>
@@ -87,7 +102,20 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
             Data &amp; perangkat
             <ChevronDown size={16} aria-hidden="true" />
           </summary>
-          <div className="nav-group">{links(toolPaths)}</div>
+          <div className="nav-group">
+            {links(toolPaths)}
+            {canUseRobotScreen && (
+              <NavLink
+                to="/robot-screen"
+                onClick={onClose}
+                data-destination="/robot-screen"
+                className={({ isActive }) => (isActive ? "nav-entry active" : "nav-entry")}
+              >
+                <UserRound size={18} aria-hidden="true" />
+                <span>Layar AERO-BOT</span>
+              </NavLink>
+            )}
+          </div>
         </details>
       </nav>
       <div className="sidebar-account">

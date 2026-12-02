@@ -4,9 +4,15 @@ import { useAccess } from "@/hooks/useAccess";
 import { useLiveData } from "@/hooks/useLiveData";
 import { NAV_ITEMS, ROUTES } from "@/lib/constants";
 import type { Alert } from "@/types/live.types";
-import { Bell } from "@/components/ui/aero-icons";
+import { Bell, ChevronRight, Menu, X } from "@/components/ui/aero-icons";
 
-export function Topbar() {
+export function Topbar({
+  navOpen = false,
+  onToggleNav,
+}: {
+  navOpen?: boolean;
+  onToggleNav?: () => void;
+}) {
   const { user } = useAuth();
   const { canViewModel, role } = useAccess();
   const location = useLocation();
@@ -32,6 +38,19 @@ export function Topbar() {
   return (
     <header className="app-topbar d-flex align-items-center justify-content-between sticky top-0 z-20">
       <div className="d-flex align-items-center gap-3 min-w-0">
+        {onToggleNav && (
+          <button
+            type="button"
+            className={`topbar-menu-btn${navOpen ? " is-open" : ""}`}
+            onClick={onToggleNav}
+            aria-expanded={navOpen}
+            aria-controls="app-side-panel"
+            aria-label={navOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+          >
+            {navOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
+          </button>
+        )}
+
         <Link to={homeRoute} className="topbar-brand" aria-label="AEROSENSE Ringkasan">
           <img
             className="topbar-brand-mark"
@@ -44,8 +63,6 @@ export function Topbar() {
             AERO<strong>SENSE</strong>
           </span>
         </Link>
-
-        <span className="topbar-divider" aria-hidden="true" />
 
         <nav aria-label="Lokasi halaman" className="topbar-breadcrumb d-flex align-items-center">
           <strong className="topbar-page-title">{currentLabel}</strong>
@@ -73,6 +90,7 @@ export function Topbar() {
 
         <Link className="account-link rounded-pill" to={user ? ROUTES.SYSTEM : ROUTES.LOGIN}>
           {user ? "Akun saya" : "Masuk"}
+          <ChevronRight size={15} aria-hidden="true" />
         </Link>
       </div>
     </header>

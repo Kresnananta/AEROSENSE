@@ -24,6 +24,7 @@ import { useDayPeriod } from "@/hooks/useDayPeriod";
 import { useGsapReveal } from "@/hooks/useGsapReveal";
 import { DataState } from "@/components/shared/DataState";
 import { ConditionScene } from "@/components/environment/ConditionScene";
+import { conditionArtUrl } from "@/lib/condition-art";
 import {
   environmentHighlights,
   sensorSummary,
@@ -38,12 +39,12 @@ import {
 import "@/styles/insights.css";
 
 const PILLARS = [
-  { id: "weather", label: "Cuaca", icon: CloudSun },
-  { id: "air_quality", label: "Udara", icon: Wind },
-  { id: "soil", label: "Tanah", icon: Sprout },
-  { id: "fire", label: "Titik panas", icon: Flame },
-  { id: "flood", label: "Sungai", icon: Waves },
-  { id: "earthquake", label: "Gempa", icon: Activity },
+  { id: "weather", label: "Cuaca", icon: CloudSun, art: "partly-cloudy" },
+  { id: "air_quality", label: "Udara", icon: Wind, art: "air" },
+  { id: "soil", label: "Tanah", icon: Sprout, art: "soil" },
+  { id: "fire", label: "Titik panas", icon: Flame, art: "fire" },
+  { id: "flood", label: "Sungai", icon: Waves, art: "flood" },
+  { id: "earthquake", label: "Gempa", icon: Activity, art: "earthquake" },
 ] as const;
 
 const TONE_RANK: Record<string, number> = {
@@ -294,21 +295,20 @@ export function SensorOverview() {
                 to={node ? `/environment?node_id=${encodeURIComponent(node.id)}` : "/environment"}
               >
                 Buka Cuaca &amp; lingkungan
+                <ArrowUpRight size={15} aria-hidden="true" />
               </Link>
             </div>
 
             <div className="env-pillar-grid">
-              {PILLARS.map(({ id, label, icon: Icon }) => {
+              {PILLARS.map(({ id, label, icon: Icon, art }) => {
                 const insight = insights.find((item) => item.category === id);
                 const pillarTone = insight?.available ? insight.tone : "pending";
                 const highlight = insight ? environmentHighlights(insight, facts)[0] : undefined;
-                const summaryValue = highlight
-                  ? `${highlight.value} ${highlight.unit}`.trim()
-                  : insight?.available
-                    ? insight.title
-                    : environment.loading
-                      ? "Memuat…"
-                      : "Menunggu pembaruan";
+                const fallbackTitle = insight?.available
+                  ? insight.title
+                  : environment.loading
+                    ? "Memuat…"
+                    : "Menunggu pembaruan";
 
                 return (
                   <Link
@@ -316,6 +316,14 @@ export function SensorOverview() {
                     to={`/environment?topic=${id}${node ? `&node_id=${encodeURIComponent(node.id)}` : ""}`}
                     className={`env-pillar-card tone-${pillarTone}`}
                   >
+                    <img
+                      className="env-pillar-bg"
+                      src={conditionArtUrl(art)}
+                      alt=""
+                      aria-hidden="true"
+                      loading="lazy"
+                      decoding="async"
+                    />
                     <div className="env-pillar-top">
                       <span className="env-pillar-title">
                         <Icon size={16} aria-hidden="true" />
@@ -325,9 +333,16 @@ export function SensorOverview() {
                         {TONE_BADGE[pillarTone] || "Pantau"}
                       </span>
                     </div>
-                    <span className="env-pillar-value tabular-nums">{summaryValue}</span>
-                    {insight?.available && highlight && (
-                      <small className="env-pillar-note">{insight.title}</small>
+                    {highlight ? (
+                      <>
+                        <span className="env-pillar-value tabular-nums">
+                          {highlight.value}
+                          {highlight.unit && <small>{highlight.unit}</small>}
+                        </span>
+                        {insight?.available && <small className="env-pillar-note">{insight.title}</small>}
+                      </>
+                    ) : (
+                      <span className="env-pillar-value is-text">{fallbackTitle}</span>
                     )}
                   </Link>
                 );
@@ -370,6 +385,7 @@ export function SensorOverview() {
             </div>
             <Link to="/aerobot" className="assist-link">
               Tanya AERO-BOT
+              <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
           </aside>
 

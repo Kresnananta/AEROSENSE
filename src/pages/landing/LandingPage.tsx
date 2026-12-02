@@ -95,6 +95,7 @@ export function LandingPage() {
             <a href="#pengelola">Untuk pengelola</a>
             <Link to="/dashboard" className="landing-nav-login">
               {user ? "Buka dashboard" : "Masuk"}
+              <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
           </nav>
         </header>

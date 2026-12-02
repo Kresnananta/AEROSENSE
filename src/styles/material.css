@@ -1852,10 +1852,7 @@ dialog.role-dialog,
     0 4px 12px -8px rgba(11, 53, 122, 0.1);
 }
 
-/* 1. Crisp, solid Sky-Azure workspace background (sidebar stays crisp white, hero illustrations stay intact) */
-.app-shell > div:last-child {
-  background: var(--aero-canvas-sky);
-}
+/* Transparent layout wrapper inside app-shell */
 .app-shell .app-content {
   background: transparent;
   width: 100%;

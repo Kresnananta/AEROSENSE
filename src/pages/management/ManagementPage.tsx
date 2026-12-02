@@ -50,7 +50,7 @@ function ThresholdEditor({
   const [enabled, setEnabled] = useState(rule?.enabled ?? true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [, unit] = metricLabels[metric];
+  const [metricLabel, unit] = metricLabels[metric] || [metric, ""];
   return (
     <form
       className="threshold-editor"
@@ -105,7 +105,7 @@ function ThresholdEditor({
     >
       <div className="threshold-form-heading">
         <div>
-          <h3>Ambang {metricLabels[metric][0]}</h3>
+          <h3>Ambang {metricLabel}</h3>
           <p>
             {ruleNote[metric] ?? "Ambang ini untuk operasional di titik sensor."} ISPU wilayah dan baku mutu dinilai
             terpisah.
@@ -216,7 +216,7 @@ export function ManagementPage() {
   const access = useAccess();
   const dashboard = useLiveData<{ nodes: LiveNode[] }>(auth.user ? "/v1/dashboard" : null, 60000);
   const [selected, setSelected] = useState("");
-  const [metric, setMetric] = useState("dust_ug_m3");
+  const [metric, setMetric] = useState("temperature_c");
   const nodes = dashboard.data?.nodes || [];
   const node =
     nodes.find((n) => n.id === selected) ||
@@ -231,8 +231,11 @@ export function ManagementPage() {
   if (access.loading) return <DataState loading />;
   if (access.role === "robot") return <Navigate to={ROUTES.ENVIRONMENT} replace />;
   const canManage = !!node && ["admin", "operator"].includes(node.role);
-  const currentMetric =
-    metric === "tvoc_ppb" || (metric === "pm25_ug_m3" && !node?.pm25_validated) ? "dust_ug_m3" : metric;
+  const availableMetrics = Object.keys(metricLabels).filter(
+    (key) => key !== "tvoc_ppb" && (key !== "pm25_ug_m3" || node?.pm25_validated),
+  );
+  const fallbackMetric = availableMetrics[0] || "temperature_c";
+  const currentMetric = availableMetrics.includes(metric) ? metric : fallbackMetric;
   const saved = rules.data?.rules.find((r) => r.metric === currentMetric);
   return (
     <section className="management-page">
@@ -268,7 +271,7 @@ export function ManagementPage() {
                 value={node.id}
                 onValueChange={(value) => {
                   setSelected(value);
-                  setMetric("dust_ug_m3");
+                  setMetric(fallbackMetric);
                   setExportNotice("");
                   setSavedNotice("");
                 }}
@@ -295,10 +298,7 @@ export function ManagementPage() {
               ) : (
                 <>
                   <div className="management-parameters" aria-label="Pilih parameter ambang">
-                    {Object.entries(metricLabels)
-
-                      .filter(([key]) => key !== "tvoc_ppb" && (key !== "pm25_ug_m3" || node.pm25_validated))
-                      .map(([key]) => (
+                    {availableMetrics.map((key) => (
                         <button
                           key={key}
                           aria-pressed={currentMetric === key}

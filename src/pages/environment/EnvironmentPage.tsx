@@ -414,6 +414,7 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
                       </div>
                       <Link className="panel-link" to={`/nodes/${encodeURIComponent(node.id)}`}>
                         Detail node
+                        <ArrowUpRight size={15} aria-hidden="true" />
                       </Link>
                     </div>
                     <dl className="panel-metrics env-actual-metrics">
@@ -483,6 +484,7 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
               </div>
               <Link className="insight-text-link" to={`/sensor-map?overlay=pm25&node_id=${encodeURIComponent(mapPoint.id)}`}>
                 Buka peta PM2.5
+                <ArrowUpRight size={15} aria-hidden="true" />
               </Link>
             </div>
           )}
@@ -510,6 +512,7 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
                 to={`/aerobot?question=${encodeURIComponent(`Jelaskan kondisi ${activeCategory?.label.toLowerCase()} ${locationMode === "device" ? `di sekitar lokasi saya dengan node acuan ${node?.name || "terdekat"}` : `di sekitar titik ${node?.name || "robot"}`} dari informasi publik terbaru.`)}`}
               >
                 Tanya AERO-BOT
+                <ArrowUpRight size={16} aria-hidden="true" />
               </Link>
               <a
                 href="#rincian-lingkungan"

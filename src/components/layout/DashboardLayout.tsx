@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
-import { BottomDock } from "./BottomDock";
+import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
 import { AccessProvider } from "./AccessProvider";
 import { DEMO_MODE } from "@/lib/demo-mode";
@@ -24,18 +24,29 @@ function DashboardShell() {
   const location = useLocation();
   const onChat = location.pathname === "/aerobot";
   const [chatVisited, setChatVisited] = useState(onChat);
+  const [navOpen, setNavOpen] = useState(false);
 
   useEffect(() => {
     if (onChat) setChatVisited(true);
   }, [onChat]);
 
   useEffect(() => {
+    setNavOpen(false);
     window.scrollTo({ top: 0, behavior: "auto" });
   }, [location.pathname]);
 
+  useEffect(() => {
+    if (!navOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setNavOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [navOpen]);
+
   return (
     <div
-      className={`app-shell app-shell-vertical flex flex-col min-h-[100dvh] bg-[#f3f8ff] text-[#11223D] ${DEMO_MODE ? "demo-shell" : ""}`}
+      className={`app-shell app-shell-vertical flex flex-col min-h-[100dvh] bg-[#eef6ff] text-[#0b2342] ${DEMO_MODE ? "demo-shell" : ""}`}
       data-page={location.pathname}
     >
       <a className="app-skip-link" href="#konten-utama">
@@ -44,7 +55,20 @@ function DashboardShell() {
       {DEMO_MODE && <DemoBanner />}
       {!DEMO_MODE && <RoleRequestDialog />}
 
-      <Topbar />
+      <Topbar navOpen={navOpen} onToggleNav={() => setNavOpen((open) => !open)} />
+
+      <div
+        className={`app-drawer-backdrop${navOpen ? " is-open" : ""}`}
+        aria-hidden={!navOpen}
+        onClick={() => setNavOpen(false)}
+      />
+      <div
+        id="app-side-panel"
+        className={`app-drawer-panel${navOpen ? " is-open" : ""}`}
+        aria-hidden={!navOpen}
+      >
+        <Sidebar onClose={() => setNavOpen(false)} />
+      </div>
 
       <main id="konten-utama" tabIndex={-1} className="app-content app-vertical-main flex-1">
         {chatVisited && (
@@ -56,8 +80,6 @@ function DashboardShell() {
         )}
         {!onChat && <Outlet />}
       </main>
-
-      <BottomDock />
     </div>
   );
 }
