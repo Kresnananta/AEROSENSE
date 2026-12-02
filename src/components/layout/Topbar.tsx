@@ -4,7 +4,7 @@ import { useAccess } from "@/hooks/useAccess";
 import { useLiveData } from "@/hooks/useLiveData";
 import { NAV_ITEMS, ROUTES } from "@/lib/constants";
 import type { Alert } from "@/types/live.types";
-import { ChevronRight, Bell } from "@/components/ui/aero-icons";
+import { Bell } from "@/components/ui/aero-icons";
 
 export function Topbar() {
   const { user } = useAuth();
@@ -32,7 +32,7 @@ export function Topbar() {
   return (
     <header className="app-topbar d-flex align-items-center justify-content-between sticky top-0 z-20">
       <div className="d-flex align-items-center gap-3 min-w-0">
-        <Link to={homeRoute} className="topbar-brand" aria-label="AEROSENSE — Ringkasan">
+        <Link to={homeRoute} className="topbar-brand" aria-label="AEROSENSE Ringkasan">
           <img
             className="topbar-brand-mark"
             src="/assets/brand/aerosense-mark.png"
@@ -73,7 +73,6 @@ export function Topbar() {
 
         <Link className="account-link rounded-pill" to={user ? ROUTES.SYSTEM : ROUTES.LOGIN}>
           {user ? "Akun saya" : "Masuk"}
-          <ChevronRight size={15} aria-hidden="true" />
         </Link>
       </div>
     </header>

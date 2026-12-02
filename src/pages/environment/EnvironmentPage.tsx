@@ -16,7 +16,6 @@ import {
   ShieldCheck,
   ChevronDown,
   Clock3,
-  Radio,
 } from "@/components/ui/aero-icons";
 import { useLiveData } from "@/hooks/useLiveData";
 import { useGsapReveal } from "@/hooks/useGsapReveal";
@@ -285,15 +284,6 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
       {!compact && (
         <div className="environment-nav">
           {actions}
-          <div className="environment-topic-menu">
-            <span>Topik</span>
-            <MonitoringSelect
-              label="Jenis informasi lingkungan"
-              value={category}
-              options={categories.map(({ id, label }) => ({ value: id, label }))}
-              onValueChange={selectTopic}
-            />
-          </div>
           <div className="scroll-vignette topic-vignette" {...topicEdges}>
             <div ref={topics} className="insight-topics" role="group" aria-label="Jenis informasi lingkungan">
               {categories.map((c) => (
@@ -411,21 +401,19 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
                   >
                     <div className="live-heading">
                       <div>
-                        <span className="env-actual-eyebrow">
-                          <Radio size={14} aria-hidden="true" />
-                          Pembacaan sensor aktual · {node.name}
-                        </span>
-                        <h3 id="actual-air-heading">{status.title}</h3>
+                        <h3 id="actual-air-heading">Pembacaan sensor aktual</h3>
                         <p className="env-actual-sub">
+                          {node.name} ({status.label})
+                          {" · "}
                           {fresh
-                            ? `Diperbarui ${dateLabel(latest?.observed_at)}`
+                            ? `diperbarui ${dateLabel(latest?.observed_at)}`
                             : readable
-                              ? `Data tersimpan terakhir ${dateLabel(latest?.observed_at)}`
-                              : "Menunggu pembacaan terbaru dari titik sensor."}
+                              ? `data terakhir ${dateLabel(latest?.observed_at)}`
+                              : "menunggu pembacaan terbaru"}
                         </p>
                       </div>
                       <Link className="panel-link" to={`/nodes/${encodeURIComponent(node.id)}`}>
-                        Detail node <ArrowUpRight size={15} aria-hidden="true" />
+                        Detail node
                       </Link>
                     </div>
                     <dl className="panel-metrics env-actual-metrics">
@@ -494,7 +482,7 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
                 </p>
               </div>
               <Link className="insight-text-link" to={`/sensor-map?overlay=pm25&node_id=${encodeURIComponent(mapPoint.id)}`}>
-                Buka peta PM2.5 <ArrowUpRight size={15} aria-hidden="true" />
+                Buka peta PM2.5
               </Link>
             </div>
           )}
@@ -521,7 +509,7 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
                 className="live-button"
                 to={`/aerobot?question=${encodeURIComponent(`Jelaskan kondisi ${activeCategory?.label.toLowerCase()} ${locationMode === "device" ? `di sekitar lokasi saya dengan node acuan ${node?.name || "terdekat"}` : `di sekitar titik ${node?.name || "robot"}`} dari informasi publik terbaru.`)}`}
               >
-                Tanya AERO-BOT <ArrowUpRight size={16} />
+                Tanya AERO-BOT
               </Link>
               <a
                 href="#rincian-lingkungan"

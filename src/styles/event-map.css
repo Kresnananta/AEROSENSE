@@ -19,7 +19,7 @@
   border: 0;
 }
 .map-pin {
-  --pin-color: var(--aero-cobalt);
+  --pin-color: #0868dc;
   display: block;
   flex: none;
   width: 36px;
@@ -40,9 +40,9 @@
 }
 .map-pin.is-active .map-pin-shape { stroke-width: 2.3; }
 .sensor-pin-mark { filter: brightness(0) invert(1); }
-.map-pin.pin-watersense { --pin-color: #087367; }
-.map-pin.pin-fire { --pin-color: oklch(51% .153 53); }
-.map-pin.pin-earthquake { --pin-color: oklch(48% .194 23); }
+.map-pin.pin-watersense { --pin-color: #064ea8; }
+.map-pin.pin-fire { --pin-color: #0b2342; }
+.map-pin.pin-earthquake { --pin-color: #0b2342; }
 .map-quake-group {
   display: grid;
   place-items: center;
@@ -108,9 +108,9 @@
   stroke: #fff;
   stroke-width: 1.4;
 }
-.map-pin.tone-calm .map-pin-status { fill: #52ce8c; }
-.map-pin.tone-warning .map-pin-status { fill: #ffbe56; }
-.map-pin.tone-danger .map-pin-status { fill: #f36067; }
+.map-pin.tone-calm .map-pin-status { fill: #0868dc; }
+.map-pin.tone-warning .map-pin-status { fill: #c8f53b; stroke: #0b2342; }
+.map-pin.tone-danger .map-pin-status { fill: #0b2342; stroke: #c8f53b; }
 
 .aerosense-map-marker:focus-visible {
   outline: 2px solid #0967e9;

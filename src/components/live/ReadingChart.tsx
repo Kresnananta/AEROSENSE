@@ -33,7 +33,7 @@ export default function ReadingChart({
           <Line
             name="Pembacaan sensor"
             dataKey="reading"
-            stroke="#086cfb"
+            stroke="#0868dc"
             dot={false}
             connectNulls={false}
             isAnimationActive={false}
@@ -42,7 +42,7 @@ export default function ReadingChart({
             <Line
               name="Input mentah"
               dataKey="raw"
-              stroke="#537496"
+              stroke="#6b8eb5"
               dot={false}
               connectNulls={false}
               isAnimationActive={false}
@@ -52,7 +52,8 @@ export default function ReadingChart({
             <Line
               name="Estimasi GRU (waktu pembacaan)"
               dataKey="gru"
-              stroke="#168466"
+              stroke="#0b2342"
+              strokeDasharray="4 3"
               dot={false}
               connectNulls={false}
               isAnimationActive={false}

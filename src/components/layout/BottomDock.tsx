@@ -77,7 +77,7 @@ export function BottomDock() {
           aria-label="Menu data dan perangkat"
         >
           <div className="app-dock-sheet-header">
-            <span>Data &amp; perangkat</span>
+            <span>Data dan perangkat</span>
             <button
               type="button"
               className="app-dock-sheet-close"

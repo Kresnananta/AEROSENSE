@@ -67,7 +67,7 @@ export function LandingPage() {
             }
           }}
         >
-          <Link to="/" className="landing-brand" aria-label="AEROSENSE — Halaman utama">
+          <Link to="/" className="landing-brand" aria-label="AEROSENSE Halaman utama">
             <img src="/assets/brand/aerosense-mark.png" alt="" width="40" height="40" />
             <span>
               AERO<strong>SENSE</strong>
@@ -95,7 +95,6 @@ export function LandingPage() {
             <a href="#pengelola">Untuk pengelola</a>
             <Link to="/dashboard" className="landing-nav-login">
               {user ? "Buka dashboard" : "Masuk"}
-              <ArrowUpRight size={16} />
             </Link>
           </nav>
         </header>

@@ -8,8 +8,8 @@ const tick = new Intl.DateTimeFormat("id-ID", {
   timeZone: "Asia/Jakarta",
 });
 const series = [
-  { key: "moisture_pct", label: "Kelembapan tanah", unit: "% volume", color: "#08738a" },
-  { key: "rain_mm", label: "Curah hujan per jam", unit: "mm", color: "#1758b5" },
+  { key: "moisture_pct", label: "Kelembapan tanah", unit: "% volume", color: "#0868dc" },
+  { key: "rain_mm", label: "Curah hujan per jam", unit: "mm", color: "#0b2342" },
 ];
 
 export function SoilHistory({ history }: { history?: SoilHistoryPoint[] }) {
@@ -22,7 +22,7 @@ export function SoilHistory({ history }: { history?: SoilHistoryPoint[] }) {
       <h3 id="soil-history-title">Perubahan tanah dan hujan</h3>
       <p>
         Lihat kapan permukaan makin basah atau mulai mengering. Data ini memperkirakan kondisi
-        lapisan 0–1 cm di sekitar titik acuan dan tidak menunjukkan risiko genangan di jalan tertentu.
+        lapisan 0 sampai 1 cm di sekitar titik acuan dan tidak menunjukkan risiko genangan di jalan tertentu.
       </p>
       {dataTersedia ? (
         <>
@@ -48,7 +48,7 @@ export function SoilHistory({ history }: { history?: SoilHistoryPoint[] }) {
               </div>
             ))}
           </div>
-          <small>Data per jam · hingga 72 jam terakhir (WIB) · model Open-Meteo</small>
+          <small>Data per jam, hingga 72 jam terakhir (WIB), model Open-Meteo</small>
         </>
       ) : (
         <p>Tren belum tersedia. Grafik muncul setelah data kelembapan dan hujan diperbarui.</p>

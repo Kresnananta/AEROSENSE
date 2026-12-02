@@ -25,16 +25,16 @@ export function SensorMapContainer({
   if (!isMounted) {
     return (
       <div
-        className={`w-full ${heightClassName} bg-[#eef7ff] rounded-2xl flex items-center justify-center text-xs text-[#7194b8] font-bold animate-pulse`}
+        className={`w-full ${heightClassName} bg-muted rounded-2xl flex items-center justify-center text-xs text-muted-foreground font-bold animate-pulse`}
       >
-        Memuat peta...
+        Memuat peta…
       </div>
     );
   }
 
   return (
     <div
-      className={`relative w-full ${heightClassName} rounded-[18px] overflow-hidden border border-[#dceef8] shadow-xs z-0`}
+      className={`relative w-full ${heightClassName} rounded-[20px] overflow-hidden border border-border z-0`}
     >
       <MapContainer
         center={[-7.17, 112.59]}
@@ -50,7 +50,8 @@ export function SensorMapContainer({
 
         {nodes.map((node) => {
           const isSelected = node.name === selectedNodeName;
-          const color = node.uiStatus === "baik" ? "#33c6a2" : "#f5bf42";
+          const isAlert = node.uiStatus !== "baik";
+          const color = isAlert ? "#c8f53b" : "#0868dc";
 
           return (
             <div key={node.code}>
@@ -70,7 +71,7 @@ export function SensorMapContainer({
               <CircleMarker
                 center={[node.lat, node.lng]}
                 pathOptions={{
-                  color: "#ffffff",
+                  color: isAlert ? "#0b2342" : "#ffffff",
                   fillColor: color,
                   fillOpacity: 0.95,
                   weight: isSelected ? 4 : 3,
@@ -82,14 +83,14 @@ export function SensorMapContainer({
               >
                 <Popup>
                   <div className="p-1 text-center">
-                    <strong className="block text-xs font-black text-[#11223D]">{node.name}</strong>
-                    <span className="block text-[10px] text-[#687b95] my-0.5">
+                    <strong className="block text-xs font-black text-foreground">{node.name}</strong>
+                    <span className="block text-[10px] text-muted-foreground my-0.5">
                       AQI {node.aqi} • {node.uiStatus === "baik" ? "Baik" : "Perlu perhatian"}
                     </span>
                     <button
                       type="button"
                       onClick={() => onSelectNode?.(node.name)}
-                      className="mt-1 text-[9px] font-bold text-[#086cfb] hover:underline cursor-pointer"
+                      className="mt-1 text-[9px] font-bold text-primary hover:underline cursor-pointer"
                     >
                       Pilih node ini
                     </button>
@@ -101,16 +102,16 @@ export function SensorMapContainer({
         })}
       </MapContainer>
 
-      <div className="absolute right-3 bottom-3 z-400 bg-white/95 backdrop-blur-xs px-3 py-1.5 rounded-lg shadow-sm border border-[#e5eef8] flex items-center gap-3 text-[9px] font-bold text-[#627787] pointer-events-none">
+      <div className="absolute right-3 bottom-3 z-400 bg-card px-3 py-1.5 rounded-xl border border-border flex items-center gap-3 text-[10px] font-bold text-muted-foreground pointer-events-none">
         <span className="flex items-center gap-1.5">
-          <i className="w-2 h-2 rounded-full bg-[#33c6a2] inline-block" /> Baik
+          <i className="w-2 h-2 rounded-full bg-primary inline-block" /> Baik
         </span>
         <span className="flex items-center gap-1.5">
-          <i className="w-2 h-2 rounded-full bg-[#f5bf42] inline-block" /> Perlu perhatian
+          <i className="w-2 h-2 rounded-full map-legend-dot-alert inline-block" /> Perlu perhatian
         </span>
       </div>
 
-      <div className="absolute left-3 bottom-3 z-400 bg-white/90 backdrop-blur-xs px-2.5 py-1 rounded text-[8.5px] font-semibold text-[#617b8a] pointer-events-none">
+      <div className="absolute left-3 bottom-3 z-400 bg-card px-2.5 py-1 rounded-lg border border-border text-[10px] font-semibold text-muted-foreground pointer-events-none">
         Peta kawasan Gresik & sekitarnya
       </div>
     </div>

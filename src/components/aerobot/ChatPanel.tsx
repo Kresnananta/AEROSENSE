@@ -432,17 +432,13 @@ export function ChatPanel() {
   const showChatSide = false;
   const headerSubtitle = busy
     ? "Sedang menyiapkan jawaban…"
-    : [
-        robotId ? `Layar robot` : "Asisten lingkungan",
-        contextNode?.name,
-        robotId && cameraEnabled
-          ? presenceLink === "connected"
-            ? "Kamera aktif"
-            : "Kamera siaga"
-          : null,
-      ]
-        .filter(Boolean)
-        .join(" · ");
+    : robotId
+      ? cameraEnabled
+        ? presenceLink === "connected"
+          ? "Layar robot (kamera aktif)"
+          : "Layar robot (kamera siaga)"
+        : "Layar robot"
+      : contextNode?.name || "Asisten lingkungan";
   const resetChat = () => {
     if (busy || !!pending) return;
     setMessages((prev) => prev.slice(0, 1));
@@ -456,38 +452,31 @@ export function ChatPanel() {
           role="status"
           aria-live="polite"
         >
-          <div className="robot-idle-card">
-            <span className="robot-idle-pill">
-              <span className="robot-idle-dot" aria-hidden="true" />
-              Mode Siaga · Mikrofon nonaktif
-            </span>
-            <div className="robot-idle-visual">
-              <img
-                src="/assets/aerobot/falcon/watch.webp"
-                alt=""
-                width={108}
-                height={108}
-                className="robot-idle-avatar"
-              />
-            </div>
-            <div className="robot-idle-copy">
-              <h2>AERO-BOT sedang beristirahat</h2>
-              <p>
-                Mendekat ke kamera atau sentuh tombol di bawah untuk membangunkan layar dan mengaktifkan mode suara.
-              </p>
-            </div>
-            <button
-              type="button"
-              className="robot-idle-wake-btn"
-              onClick={() => {
-                setRobotSleeping(false);
-                publishRobotFace(userId, { action: "wake" });
-                if (handsFreePhase.current === "off") handsFreeControls.enable();
-              }}
-            >
-              Sentuh layar untuk mulai
-            </button>
+          <span className="robot-idle-status">Mode siaga · mikrofon nonaktif</span>
+          <img
+            src="/assets/aerobot/falcon/watch.webp"
+            alt=""
+            width={112}
+            height={112}
+            className="robot-idle-avatar"
+          />
+          <div className="robot-idle-copy">
+            <h2>AERO-BOT sedang beristirahat</h2>
+            <p>
+              Mendekat ke kamera atau sentuh tombol di bawah untuk membangunkan layar dan mengaktifkan mode suara.
+            </p>
           </div>
+          <button
+            type="button"
+            className="robot-idle-wake-btn"
+            onClick={() => {
+              setRobotSleeping(false);
+              publishRobotFace(userId, { action: "wake" });
+              if (handsFreePhase.current === "off") handsFreeControls.enable();
+            }}
+          >
+            Sentuh layar untuk mulai
+          </button>
         </div>
       )}
       <section className="live-chat" aria-label="Percakapan AERO-BOT">
@@ -500,10 +489,6 @@ export function ChatPanel() {
                 width={40}
                 height={40}
                 src={busy ? "/assets/aerobot/falcon/watch.webp" : "/assets/aerobot/falcon/talk.webp"}
-              />
-              <span
-                className={`chat-online-dot ${busy ? "is-busy" : ""}`}
-                aria-hidden="true"
               />
             </span>
             <div className="chat-pro-meta">

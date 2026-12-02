@@ -1,0 +1,1328 @@
+:root {
+  --ui-canvas: #f3f8ff;
+  --ui-surface: #ffffff;
+  --ui-surface-subtle: #edf5ff;
+  --ui-surface-active: #dceeff;
+  --ui-border: rgba(11, 65, 148, 0.12);
+  --ui-border-strong: rgba(11, 65, 148, 0.24);
+  --ui-divider-soft: rgba(11, 65, 148, 0.1);
+  --ui-divider-night: rgba(255, 255, 255, 0.22);
+
+  --ui-blue: #0868dc;
+  --ui-blue-hover: #064ea8;
+  --ui-blue-deep: #0b2342;
+  --ui-blue-deep-hover: #13345e;
+
+  --ui-ink-strong: #0b2342;
+  --ui-ink-body: #234060;
+  --ui-ink-muted: #4b6785;
+  --ui-white: #ffffff;
+  --ui-night-muted: rgba(235, 244, 255, 0.84);
+
+  --ui-accent: #c8f53b;
+  --ui-accent-hover: #b7e824;
+  --ui-accent-soft: #ecfdc5;
+  --ui-accent-ink: #0b2342;
+  --ui-accent-ring: rgba(200, 245, 59, 0.38);
+
+  --ui-sky-hero: linear-gradient(125deg, #f5faff 0%, #e1f0ff 56%, #cbe4ff 100%);
+  --ui-sky-night: linear-gradient(125deg, #0b2342 0%, #113563 58%, #184982 100%);
+  --ui-chip-ring: rgba(255, 255, 255, 0.78);
+  --ui-chip-shadow: rgba(11, 35, 66, 0.6);
+
+  --ui-shadow-panel:
+    0 1px 2px rgba(11, 35, 66, 0.04),
+    0 8px 24px -16px rgba(8, 104, 220, 0.14);
+  --ui-shadow-dock: 0 12px 32px rgba(11, 35, 66, 0.12);
+  --ui-shadow-sheet: 0 16px 36px rgba(11, 35, 66, 0.16);
+  --ui-shadow-brand: 0 4px 12px rgba(8, 104, 220, 0.16);
+
+  --ui-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230868dc' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --ui-select-chevron-white: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  --radius-panel: 20px;
+  --radius-card: 14px;
+  --radius-control: 12px;
+  --radius-pill: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  --aero-canvas-soft: var(--ui-canvas);
+  --aero-surface: var(--ui-surface);
+  --aero-ink: var(--ui-ink-strong);
+  --aero-muted: var(--ui-ink-muted);
+  --aero-rim: var(--ui-border);
+  --aero-blue: var(--ui-blue);
+  --aero-blue-hover: var(--ui-blue-hover);
+  --aero-cobalt: var(--ui-blue-hover);
+  --aero-azure: var(--ui-blue);
+  --aero-link: var(--ui-blue-hover);
+  --aero-heading: var(--ui-ink-strong);
+  --aero-focus-lime: var(--ui-accent);
+  --aero-focus-lime-hover: var(--ui-accent-hover);
+  --aero-lime-soft: var(--ui-accent-soft);
+  --aero-lime-ink: var(--ui-accent-ink);
+  --aero-focus-ink: var(--ui-accent-ink);
+  --aero-amber-soft: var(--ui-accent-soft);
+  --aero-amber-ink: var(--ui-blue-deep);
+  --aero-red-soft: var(--ui-blue-deep);
+  --aero-red-ink: var(--ui-accent);
+  --aero-atmosphere: var(--ui-canvas);
+  --aero-depth: var(--ui-shadow-panel);
+  --aero-panel-radius: var(--radius-panel);
+  --aero-hero-radius: var(--radius-panel);
+  --aero-card-radius: var(--radius-card);
+  --aero-control-radius: var(--radius-control);
+}
+
+html,
+body,
+.app-shell,
+.app-shell-vertical,
+.app-shell > div:last-child,
+.landing-page,
+body:has(.login-page) {
+  overflow-x: clip;
+  background: var(--ui-canvas);
+  color: var(--ui-ink-strong);
+}
+
+.tabular-nums,
+.app-shell .wx-today-stats dd,
+.app-shell .panel-metrics dd,
+.app-shell .sensor-values p,
+.app-shell .esg-report-tiles strong {
+  font-variant-numeric: tabular-nums;
+}
+
+/* White labels on map heatmap chips */
+.app-shell .heat-chip,
+.app-shell .heat-chip.heat-place {
+  color: var(--ui-white);
+  border: 1px solid var(--ui-chip-ring);
+  text-shadow: 0 1px 2px var(--ui-chip-shadow);
+}
+
+/* Focus, press, and disabled states */
+.app-shell :is(button, a, summary, select, input, textarea):focus-visible,
+.landing-page :is(button, a):focus-visible,
+.login-page :is(button, a, select, input, textarea):focus-visible {
+  outline: 2px solid var(--ui-blue);
+  outline-offset: 2px;
+  transition: none;
+}
+
+.app-shell :is(button, a, .dock-item, .app-dock-sheet-item):active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.app-shell :is(button, select, input, textarea):disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+/* Uniform inputs & native selects */
+.login-page .register-select,
+.app-shell select,
+.app-shell .esg-recipient input,
+.app-shell .sprinkler-add-panel input,
+.app-shell .sprinkler-settings input:not([type="checkbox"]),
+.app-shell .sprinkler-settings select,
+.app-shell .threshold-inputs input {
+  border-radius: var(--radius-control);
+  border: 1px solid var(--ui-border-strong);
+  background: var(--ui-surface);
+  color: var(--ui-ink-strong);
+}
+
+.login-page .register-select,
+.app-shell select {
+  appearance: none;
+  padding-inline: var(--space-4) var(--space-10);
+  background-image: var(--ui-select-chevron);
+  background-repeat: no-repeat;
+  background-position: right var(--space-4) center;
+  background-size: 16px 16px;
+}
+
+.app-shell .sensor-hero[data-day-period="night"] select {
+  background-image: var(--ui-select-chevron-white);
+}
+
+.app-shell .sensor-select > svg {
+  color: var(--ui-blue);
+}
+
+.app-shell .sensor-hero[data-day-period="night"] .sensor-select > svg {
+  color: var(--ui-white);
+}
+
+.app-shell .monitoring-select[data-slot="select-trigger"] {
+  border-radius: var(--radius-control);
+  border: 1px solid var(--ui-border-strong);
+  background: var(--ui-surface);
+  color: var(--ui-ink-strong);
+}
+
+/* Route fallback skeletons */
+.app-route-fallback {
+  max-width: 960px;
+  margin-inline: auto;
+  padding: var(--space-8) var(--space-4);
+}
+
+.aero-skeleton-panel {
+  border-radius: var(--radius-panel);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  box-shadow: var(--ui-shadow-panel);
+}
+
+.aero-skeleton-hero {
+  height: 184px;
+  border-radius: var(--radius-panel);
+}
+
+/* Topbar */
+.app-shell .app-topbar {
+  min-height: 64px;
+  padding: var(--space-2) var(--space-5);
+  background: var(--ui-surface);
+  border-bottom: 1px solid var(--ui-border);
+  backdrop-filter: none;
+}
+
+.app-shell .topbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  text-decoration: none;
+  color: var(--ui-ink-strong);
+}
+
+.app-shell .topbar-brand-mark {
+  border-radius: var(--radius-control);
+  box-shadow: var(--ui-shadow-brand);
+}
+
+.app-shell .topbar-brand-word {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.app-shell .topbar-brand-word strong {
+  color: var(--ui-blue);
+  font-weight: 800;
+}
+
+.app-shell .topbar-divider {
+  width: 1px;
+  height: var(--space-4);
+  background: var(--ui-border-strong);
+}
+
+.app-shell .topbar-page-title {
+  color: var(--ui-ink-strong);
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 440px) {
+  .app-shell .topbar-brand-word,
+  .app-shell .topbar-divider {
+    display: none;
+  }
+}
+
+.app-shell .topbar-actions .topbar-alert-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border-strong);
+  color: var(--ui-ink-strong);
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.app-shell .topbar-actions .topbar-alert-link:hover,
+.app-shell .topbar-actions .topbar-alert-link.is-active {
+  background: var(--ui-blue);
+  border-color: var(--ui-blue);
+  color: var(--ui-white);
+}
+
+.app-shell .topbar-alert-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--ui-blue-deep);
+  color: var(--ui-accent);
+  border: 2px solid var(--ui-surface);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+
+/* Centered vertical container */
+.app-shell .app-vertical-main {
+  width: 100%;
+  max-width: 960px;
+  margin-inline: auto;
+  padding: var(--space-6) var(--space-4) max(112px, calc(96px + env(safe-area-inset-bottom)));
+}
+
+.app-shell[data-page="/sensor-map"] .app-vertical-main {
+  max-width: 1180px;
+}
+
+/* Floating BottomDock */
+.app-dock-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  margin-inline: auto;
+  width: 100%;
+  max-width: 540px;
+  padding-inline: var(--space-3);
+  z-index: 40;
+}
+
+.app-bottom-dock {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-radius: var(--radius-panel);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-dock);
+}
+
+.app-bottom-dock .dock-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: 52px;
+  padding: var(--space-2) var(--space-1);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: var(--ui-ink-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.app-bottom-dock .dock-item:hover {
+  background: var(--ui-surface-subtle);
+  color: var(--ui-blue-hover);
+}
+
+.app-bottom-dock .dock-item.is-active {
+  background: var(--ui-blue);
+  color: var(--ui-white);
+}
+
+.app-bottom-dock .dock-item span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-dock-sheet {
+  margin-bottom: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-panel);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-sheet);
+}
+
+.app-dock-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-1) var(--space-2) var(--space-2);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ui-ink-strong);
+}
+
+.app-dock-sheet-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--ui-surface-subtle);
+  color: var(--ui-ink-strong);
+  cursor: pointer;
+}
+
+.app-dock-sheet-list {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.app-dock-sheet-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  color: var(--ui-ink-body);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.app-dock-sheet-item:hover {
+  background: var(--ui-surface-subtle);
+  color: var(--ui-blue-hover);
+}
+
+.app-dock-sheet-item.is-active {
+  background: var(--ui-surface-active);
+  color: var(--ui-blue-hover);
+}
+
+/* Uniform Hero & Weather Backdrops */
+.app-shell .sensor-overview .sensor-hero,
+.app-shell .environment-hub .insight-lead,
+.app-shell .weather-outlook .wx-today,
+.app-shell .sensor-overview .sensor-hero[data-day-period]:not([data-day-period="night"]),
+.app-shell .environment-hub .insight-lead[data-day-period]:not([data-day-period="night"]),
+.app-shell .weather-outlook .wx-today[data-day-period]:not([data-day-period="night"]),
+.app-shell .weather-outlook .wx-today:is(.tone-clear, .tone-partly, .tone-rain, .tone-heavy-rain, .tone-drizzle, .tone-thunder) {
+  background: var(--ui-sky-hero);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--ui-shadow-panel);
+  color: var(--ui-ink-strong);
+  --panel-light: var(--ui-ink-strong);
+  --panel-muted: var(--ui-ink-body);
+  --panel-accent: var(--ui-blue);
+  --panel-alert: var(--ui-ink-strong);
+}
+
+.app-shell .sensor-overview .sensor-hero[data-day-period="night"],
+.app-shell .environment-hub .insight-lead[data-day-period="night"],
+.app-shell .weather-outlook .wx-today[data-day-period="night"] {
+  background: var(--ui-sky-night);
+  border: 1px solid var(--ui-divider-night);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--ui-shadow-panel);
+  color: var(--ui-white);
+  --panel-light: var(--ui-white);
+  --panel-muted: var(--ui-night-muted);
+  --panel-accent: var(--ui-accent);
+  --panel-alert: var(--ui-accent);
+}
+
+.app-shell :is(.sensor-hero, .insight-lead, .wx-today)[data-day-period="night"]
+  :is(h1, h2, h3, strong, .wx-today-range strong, .wx-today-stats dd, .panel-metrics dd) {
+  color: var(--ui-white);
+}
+
+.app-shell :is(.sensor-hero, .insight-lead, .wx-today)[data-day-period="night"]
+  :is(p, .wx-dateline, .wx-today-range, .wx-today-tip, .wx-next-rain, .sensor-recommendation,
+    .sensor-reading-time, .insight-date, .wx-today-stats dt, .panel-metrics dt,
+    .panel-metrics dd small) {
+  color: var(--ui-night-muted);
+}
+
+.app-shell .sensor-overview .sensor-hero[data-day-period="night"] .sensor-status-title span,
+.app-shell .environment-hub .insight-lead[data-day-period="night"] .insight-status {
+  color: var(--ui-accent);
+}
+
+.app-shell .sensor-hero:not([data-day-period="night"]) .sensor-status-title span,
+.app-shell .insight-lead:not([data-day-period="night"]) .insight-status:not(.status-estimate) {
+  color: var(--ui-blue);
+}
+
+.app-shell .sensor-hero:not([data-day-period="night"]) .sensor-reading-time,
+.app-shell .sensor-hero:not([data-day-period="night"]) .sensor-recommendation,
+.app-shell .insight-lead:not([data-day-period="night"]) .insight-date {
+  color: var(--ui-ink-body);
+}
+
+.landing-hero-art::before {
+  background: none;
+}
+
+.app-shell .wx-card,
+.app-shell .wx-card[data-day-period="morning"],
+.app-shell .wx-card[data-day-period="afternoon"],
+.app-shell .wx-card[data-day-period="night"] {
+  background: var(--ui-surface-subtle);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--radius-card);
+  box-shadow: none;
+  color: var(--ui-ink-strong);
+}
+
+.app-shell .wx-card:hover {
+  border-color: var(--ui-blue);
+  background: var(--ui-surface);
+}
+
+.app-shell .wx-detail-head,
+.app-shell .wx-detail-head:is(.tone-clear, .tone-partly, .tone-fog, .tone-drizzle, .tone-thunder, .tone-heavy-rain) {
+  background: var(--ui-surface-subtle);
+  border-radius: var(--radius-card);
+}
+
+.app-shell .robot-mood,
+.app-shell .robot-mood[data-mood="calm"],
+.app-shell .robot-mood[data-mood="warning"],
+.app-shell .robot-mood[data-mood="danger"] {
+  --mood-sky: var(--ui-surface-subtle);
+  --mood-accent: var(--ui-blue-hover);
+  --mood-mascot: none;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--radius-panel);
+}
+
+/* Uniform top-level panels */
+.app-shell :is(
+  .wx-panel,
+  .live-panel,
+  .live-table-wrap,
+  .disaster-card,
+  .nearby-location,
+  .nearby-map-panel,
+  .nearby-node,
+  .management-location,
+  .management-access,
+  .management-rules,
+  .sprinkler-section,
+  .management-side > section,
+  .wa-alert-entry,
+  .live-chat,
+  .map-controls,
+  .sensor-toolbar,
+  .live-map,
+  .aero-assist-bar,
+  .env-pillar-grid,
+  .insight-disclosure
+),
+.login-page .login-form-panel,
+.landing-page .landing-features,
+:is(.wx-detail, .wa-start-dialog, .role-dialog, .quake-group-dialog)[data-slot="dialog-content"],
+dialog.role-dialog {
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--ui-shadow-panel);
+}
+
+/* Uniform nested sub-cards */
+.app-shell :is(
+  .wx-today-stats > div,
+  .insight-glance,
+  .sensor-values article,
+  .esg-report-tiles > div,
+  .esg-report-quality > div,
+  .sprinkler-add-panel,
+  .sprinkler-advanced,
+  .disaster-help,
+  .disaster-empty,
+  .wa-start-preview,
+  .chat-suggestions button,
+  .wx-hour-card,
+  .wx-day-card,
+  .live-panel > .live-state,
+  .wx-skeleton
+) {
+  border-radius: var(--radius-card);
+  border: 1px solid var(--ui-border);
+  box-shadow: none;
+}
+
+.app-shell :is(.wx-today-stats > div, .insight-glance, .sensor-values article, .esg-report-tiles > div, .esg-report-quality > div, .chat-suggestions button) {
+  background: var(--ui-surface);
+}
+
+.app-shell :is(.sprinkler-add-panel, .sprinkler-advanced, .disaster-help, .disaster-empty, .wa-start-preview, .live-panel > .live-state) {
+  background: var(--ui-surface-subtle);
+}
+
+.app-shell .weather-outlook .wx-today[data-day-period="night"] .wx-today-stats > div {
+  background: var(--ui-blue-deep-hover);
+  border-color: var(--ui-divider-night);
+}
+
+.app-shell .sensor-overview .sensor-panel-footer > span,
+.app-shell .sensor-overview .sensor-hero[data-day-period="night"] .sensor-panel-footer > span {
+  border-radius: var(--radius-control);
+}
+
+.app-shell .sensor-overview .sensor-hero[data-day-period="night"] .sensor-panel-footer > span {
+  background: var(--ui-blue-deep-hover);
+  border-color: var(--ui-divider-night);
+  color: var(--ui-white);
+}
+
+.landing-page .landing-feature-list .landing-feature-link {
+  border-radius: var(--radius-card);
+  background: var(--ui-surface-subtle);
+  border: 1px solid var(--ui-border);
+}
+
+.landing-page .landing-feature-list .landing-feature-link:is(:hover, :focus-visible) {
+  background: var(--ui-surface);
+  border-color: var(--ui-blue);
+}
+
+.landing-page .landing-management {
+  background: var(--ui-blue-deep);
+  border-color: var(--ui-blue-deep);
+  color: var(--ui-white);
+}
+
+.landing-page .landing-management :is(.landing-management-details svg, .landing-management-details strong) {
+  color: var(--ui-accent);
+}
+
+/* Uniform 3-role button system + dark critical role */
+.app-shell :is(
+  .live-button,
+  .insight-text-link,
+  .chat-inline-action,
+  .chat-reset-btn,
+  .wa-entry-button,
+  .wa-start-primary,
+  .assist-link,
+  .sprinkler-cancel-btn,
+  .esg-data-export,
+  .topbar-actions .account-link,
+  .nearby-location .nearby-locate
+),
+.landing-page .landing-button,
+.login-page .login-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 140ms ease;
+}
+
+/* 1. Primary Blue CTA */
+.app-shell :is(
+  .live-button:not(.secondary):not(.danger):not(.sprinkler-stop),
+  .insight-text-link,
+  .insights-compact > .insights-heading .insight-text-link,
+  .chat-inline-action,
+  .nearby-location .nearby-locate,
+  .wa-start-primary,
+  .assist-link,
+  .topbar-actions .account-link
+) {
+  background: var(--ui-blue);
+  border: 1px solid var(--ui-blue);
+  color: var(--ui-white);
+}
+
+.app-shell :is(
+  .live-button:not(.secondary):not(.danger):not(.sprinkler-stop),
+  .insight-text-link,
+  .insights-compact > .insights-heading .insight-text-link,
+  .chat-inline-action,
+  .nearby-location .nearby-locate,
+  .wa-start-primary,
+  .assist-link,
+  .topbar-actions .account-link
+) svg {
+  color: currentColor;
+}
+
+.app-shell :is(
+  .live-button:not(.secondary):not(.danger):not(.sprinkler-stop),
+  .insight-text-link,
+  .insights-compact > .insights-heading .insight-text-link,
+  .chat-inline-action,
+  .nearby-location .nearby-locate,
+  .wa-start-primary,
+  .assist-link,
+  .topbar-actions .account-link
+):hover:not(:disabled) {
+  background: var(--ui-blue-hover);
+  border-color: var(--ui-blue-hover);
+  color: var(--ui-white);
+}
+
+/* 2. Secondary White + Blue Outline CTA */
+.app-shell :is(
+  .live-button.secondary,
+  .insight-secondary .insight-text-link,
+  .insight-disclosure > summary.insight-text-link,
+  button.insight-text-link[aria-expanded],
+  .chat-reset-btn,
+  .wx-quake-toggle-action,
+  .wa-entry-button,
+  .sprinkler-cancel-btn,
+  .esg-data-export
+) {
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border-strong);
+  color: var(--ui-blue-hover);
+}
+
+.app-shell :is(
+  .live-button.secondary,
+  .insight-secondary .insight-text-link,
+  .insight-disclosure > summary.insight-text-link,
+  button.insight-text-link[aria-expanded],
+  .chat-reset-btn,
+  .wx-quake-toggle-action,
+  .wa-entry-button,
+  .sprinkler-cancel-btn,
+  .esg-data-export
+) svg {
+  color: var(--ui-blue);
+}
+
+.app-shell :is(
+  .live-button.secondary,
+  .insight-secondary .insight-text-link,
+  .insight-disclosure > summary.insight-text-link,
+  button.insight-text-link[aria-expanded],
+  .chat-reset-btn,
+  .wa-entry-button,
+  .sprinkler-cancel-btn,
+  .esg-data-export
+):hover:not(:disabled),
+.app-shell .wx-quake-toggle:hover .wx-quake-toggle-action {
+  background: var(--ui-surface-subtle);
+  border-color: var(--ui-blue);
+  color: var(--ui-blue-hover);
+}
+
+/* 3. Accent Highlight CTA */
+.landing-page .landing-hero-stage .landing-button,
+.landing-page .landing-management .landing-button,
+.login-page .login-submit,
+.app-shell .weather-outlook .wx-today[data-day-period] .wx-today-link,
+.app-shell .esg-report-export .live-button:first-child:not(:disabled),
+.app-shell .chat-workspace .live-chat .chat-action-btn.is-send:not(:disabled),
+.app-shell .robot-idle-wake-btn {
+  background: var(--ui-accent);
+  border: 1px solid var(--ui-accent);
+  color: var(--ui-accent-ink);
+}
+
+.landing-page .landing-hero-stage .landing-button:hover:not(:disabled),
+.landing-page .landing-management .landing-button:hover:not(:disabled),
+.login-page .login-submit:hover:not(:disabled),
+.app-shell .weather-outlook .wx-today[data-day-period] .wx-today-link:hover,
+.app-shell .esg-report-export .live-button:first-child:hover:not(:disabled),
+.app-shell .chat-workspace .live-chat .chat-action-btn.is-send:hover:not(:disabled),
+.app-shell .robot-idle-wake-btn:hover {
+  background: var(--ui-accent-hover);
+  border-color: var(--ui-accent-hover);
+  color: var(--ui-accent-ink);
+}
+
+/* 4. Critical / Stop / Active Recording */
+.app-shell .live-button.danger,
+.app-shell .sprinkler-stop:not(:disabled),
+.app-shell .chat-workspace .live-chat .chat-action-btn.is-mic.is-recording {
+  background: var(--ui-blue-deep);
+  border: 1px solid var(--ui-blue-deep);
+  color: var(--ui-accent);
+}
+
+.app-shell .live-button.danger:hover:not(:disabled),
+.app-shell .sprinkler-stop:hover:not(:disabled) {
+  background: var(--ui-blue-deep-hover);
+  border-color: var(--ui-blue-deep-hover);
+}
+
+.app-shell .sprinkler-stop:disabled {
+  background: var(--ui-surface-subtle);
+  border: 1px solid var(--ui-border);
+  color: var(--ui-ink-muted);
+  cursor: not-allowed;
+}
+
+/* EnvironmentPage unboxed node bar + persistent topic strip */
+.app-shell .environment-hub > .environment-nav {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  border-radius: 0;
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.app-shell .environment-hub > .environment-nav .live-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.app-shell .environment-hub > .environment-nav .sensor-select--light {
+  width: 100%;
+}
+
+.app-shell .environment-hub > .environment-nav .topic-vignette {
+  display: block;
+}
+
+.app-shell .environment-hub > .environment-nav .insight-topics {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: var(--space-2);
+  padding: var(--space-1);
+  margin-bottom: 0;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--radius-card);
+  scrollbar-width: none;
+}
+
+.app-shell .environment-hub > .environment-nav .insight-topics::-webkit-scrollbar {
+  display: none;
+}
+
+/* Uniform segmented filters and topic tabs */
+.app-shell :is(.disaster-filters, .nearby-radius > div) {
+  padding: var(--space-1);
+  gap: var(--space-1);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--radius-card);
+}
+
+.app-shell :is(.insight-topics, .disaster-filters, .nearby-radius > div, .management-parameters) button {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-control);
+  border: 0;
+  background: transparent;
+  color: var(--ui-ink-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.app-shell .management-parameters button {
+  background: var(--ui-surface-subtle);
+  border-radius: var(--radius-pill);
+}
+
+.app-shell :is(.insight-topics, .disaster-filters, .nearby-radius > div, .management-parameters) button:hover {
+  background: var(--ui-surface-subtle);
+  color: var(--ui-blue-hover);
+}
+
+.app-shell :is(.insight-topics, .disaster-filters, .nearby-radius > div, .management-parameters)
+  button:is([aria-pressed="true"], .is-active) {
+  background: var(--ui-blue);
+  color: var(--ui-white);
+  box-shadow: none;
+}
+
+/* Flattened hairline metrics */
+.app-shell :is(.sensor-hero, .insight-lead, .env-actual-card) .panel-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--ui-divider-soft);
+}
+
+.app-shell :is(.sensor-hero, .insight-lead, .env-actual-card) .panel-metrics > div {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  border-radius: 0;
+}
+
+.app-shell :is(.sensor-hero, .insight-lead)[data-day-period="night"] .panel-metrics {
+  border-top-color: var(--ui-divider-night);
+}
+
+.app-shell :is(.sensor-hero, .insight-lead)[data-day-period="night"] .panel-metrics dt {
+  color: var(--ui-night-muted);
+}
+
+.app-shell :is(.sensor-hero, .insight-lead)[data-day-period="night"] .panel-metrics dd,
+.app-shell :is(.sensor-hero, .insight-lead)[data-day-period="night"] .panel-metrics dd small {
+  color: var(--ui-white);
+}
+
+/* Unified segmented Ringkasan pillar panel */
+.app-shell .env-pillar-section {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.app-shell .env-pillar-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.app-shell .env-pillar-head h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--ui-ink-strong);
+  text-wrap: balance;
+}
+
+.app-shell .env-pillar-head p {
+  margin: var(--space-1) 0 0;
+  font-size: 0.875rem;
+  color: var(--ui-ink-muted);
+}
+
+.app-shell .env-pillar-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--ui-border);
+  overflow: hidden;
+}
+
+@media (min-width: 720px) {
+  .app-shell .env-pillar-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.app-shell .env-pillar-card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--ui-surface);
+  color: var(--ui-ink-strong);
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+
+.app-shell .env-pillar-card:hover {
+  background: var(--ui-surface-subtle);
+}
+
+.app-shell .env-pillar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.app-shell .env-pillar-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ui-ink-strong);
+}
+
+.app-shell .env-pillar-title svg {
+  color: var(--ui-blue);
+  flex-shrink: 0;
+}
+
+.app-shell .env-pillar-value {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--ui-ink-strong);
+}
+
+.app-shell .env-pillar-note {
+  font-size: 0.8125rem;
+  color: var(--ui-ink-muted);
+  line-height: 1.45;
+}
+
+/* Uniform Blue + Accent state grammar across all components */
+.app-shell .env-pillar-state {
+  display: inline-block;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--ui-surface-subtle);
+  color: var(--ui-blue-hover);
+}
+
+.app-shell .env-pillar-state:is(.tone-notice, .tone-warning) {
+  background: var(--ui-accent-soft);
+  color: var(--ui-blue-deep);
+}
+
+.app-shell .env-pillar-state.tone-danger {
+  background: var(--ui-blue-deep);
+  color: var(--ui-accent);
+}
+
+.app-shell .env-pillar-state.tone-pending {
+  background: var(--ui-surface-subtle);
+  color: var(--ui-ink-muted);
+}
+
+.app-shell .node-status.status-calm,
+.app-shell .live-tag {
+  background: var(--ui-surface-subtle);
+  color: var(--ui-blue-hover);
+}
+
+.app-shell .node-status.status-warning,
+.app-shell .live-tag.warning,
+.app-shell .environment-hub .insight-lead[data-day-period] .insight-status.status-estimate,
+.app-shell :is(.sensor-hero, .insight-lead).tone-warning .insight-status:not(.status-pending) {
+  background: var(--ui-accent);
+  color: var(--ui-accent-ink);
+  border-radius: var(--radius-control);
+  padding: var(--space-1) var(--space-2);
+}
+
+.app-shell .node-status.status-danger,
+.app-shell :is(.sensor-hero, .insight-lead).tone-danger .insight-status:not(.status-pending) {
+  background: var(--ui-blue-deep);
+  color: var(--ui-accent);
+  border-radius: var(--radius-control);
+  padding: var(--space-1) var(--space-2);
+}
+
+.app-shell .node-status.status-pending {
+  background: var(--ui-surface-subtle);
+  color: var(--ui-ink-muted);
+}
+
+.app-shell .dot-calm {
+  background: var(--ui-blue);
+}
+
+.app-shell .dot-warning {
+  background: var(--ui-accent);
+}
+
+.app-shell .dot-danger {
+  background: var(--ui-blue-deep);
+}
+
+.app-shell .dot-pending {
+  background: var(--ui-ink-muted);
+}
+
+.app-shell .esg-report-tiles [data-tone="ok"] strong,
+.app-shell .esg-report-status,
+.app-shell .nearby-summary {
+  color: var(--ui-blue-hover);
+}
+
+.app-shell .esg-report-tiles [data-tone="warn"] strong,
+.app-shell .esg-report-table td[data-tone="warn"],
+.app-shell .nearby-summary.has-alerts,
+.app-shell .nearby-summary strong {
+  color: var(--ui-blue-deep);
+}
+
+.app-shell .threshold-success,
+.app-shell .wx-hazards li.is-green {
+  background: var(--ui-surface-subtle);
+  color: var(--ui-blue-hover);
+  border: 1px solid var(--ui-border-strong);
+}
+
+.app-shell .wx-hazards li.is-green svg {
+  color: var(--ui-blue);
+}
+
+.app-shell .wx-forecast-notice,
+.app-shell .wx-alerts li,
+.app-shell .wx-hazards li.is-orange,
+.app-shell .nearby-location-error,
+.app-shell .threshold-scale > span:nth-child(2) {
+  background: var(--ui-accent-soft);
+  color: var(--ui-blue-deep);
+  border: 1px solid var(--ui-border-strong);
+}
+
+.app-shell :is(.wx-alerts li, .wx-hazards li.is-orange) :is(svg, strong) {
+  color: var(--ui-blue-deep);
+}
+
+.app-shell .wx-alerts li.is-danger,
+.app-shell .wx-hazards li.is-red,
+.app-shell .threshold-error,
+.app-shell .threshold-scale > span:nth-child(3) {
+  background: var(--ui-blue-deep);
+  color: var(--ui-white);
+  border: 1px solid var(--ui-blue-deep);
+}
+
+.map-legend-dot-alert {
+  background: var(--ui-accent);
+  border: 1px solid var(--ui-blue-deep);
+}
+
+.app-shell :is(.wx-alerts li.is-danger, .wx-hazards li.is-red) svg {
+  color: var(--ui-accent);
+}
+
+.app-shell :is(.wx-alerts li.is-danger, .wx-hazards li.is-red, .threshold-scale > span:nth-child(3)) strong {
+  color: var(--ui-white);
+}
+
+.app-shell .wx-today-stats dd small,
+.app-shell .disaster-notice,
+.app-shell .disaster-fire .disaster-card-top > span {
+  color: var(--ui-blue-hover);
+}
+
+.login-page .auth-result[data-result="confirmed"] .auth-status-icon {
+  background: var(--ui-accent-soft);
+  color: var(--ui-blue-deep);
+}
+
+.login-page .auth-result[data-result="failed"] .auth-status-icon {
+  background: var(--ui-blue-deep);
+  color: var(--ui-accent);
+}
+
+/* Assistant bar */
+.app-shell .aero-assist-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-5);
+}
+
+.app-shell .aero-assist-bar-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+.app-shell .aero-assist-bar-visual {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.app-shell .aero-assist-bar-visual .aero-mascot {
+  width: 56px;
+  height: 56px;
+}
+
+.app-shell .aero-assist-bar .assist-copy h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ui-ink-strong);
+}
+
+.app-shell .aero-assist-bar .assist-copy p {
+  margin: var(--space-1) 0 0;
+  font-size: 0.875rem;
+  color: var(--ui-ink-muted);
+}
+
+/* EnvironmentPage actual node card */
+.app-shell .env-actual-card {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.app-shell .env-actual-card h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--ui-ink-strong);
+  text-wrap: balance;
+}
+
+.app-shell .env-actual-sub {
+  margin: var(--space-1) 0 0;
+  font-size: 0.875rem;
+  color: var(--ui-ink-muted);
+}
+
+.app-shell .env-actual-metrics {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 640px) {
+  .app-shell .env-actual-metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Uniform chat bubbles & cardless standby overlay */
+.app-shell .chat-workspace {
+  position: relative;
+}
+
+.app-shell .chat-workspace .live-chat > header {
+  background: var(--ui-surface);
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.app-shell .chat-workspace .live-message.user {
+  background: var(--ui-blue);
+  color: var(--ui-white);
+  border: 1px solid var(--ui-blue);
+}
+
+.app-shell .chat-workspace .live-message:not(.user) {
+  background: var(--ui-surface-subtle);
+  color: var(--ui-ink-strong);
+  border: 1px solid var(--ui-border);
+}
+
+.app-shell .chat-workspace .live-chat .chat-action-btn.is-mic {
+  background: var(--ui-blue);
+  color: var(--ui-white);
+  box-shadow: none;
+}
+
+.app-shell .chat-workspace .live-chat .chat-action-btn.is-idle,
+.app-shell .chat-workspace .live-chat .chat-action-btn:disabled {
+  background: var(--ui-surface-subtle);
+  color: var(--ui-ink-muted);
+}
+
+.app-shell .chat-workspace .chat-welcome .chat-suggestions button:hover:not(:disabled) {
+  background: var(--ui-surface-subtle);
+  border-color: var(--ui-blue);
+  color: var(--ui-ink-strong);
+}
+
+.app-shell .robot-idle-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  padding: var(--space-8) var(--space-5);
+  border-radius: var(--radius-panel);
+  background: var(--ui-blue-deep);
+  color: var(--ui-white);
+  text-align: center;
+}
+
+.app-shell .robot-idle-status {
+  display: inline-block;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--ui-divider-night);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ui-white);
+}
+
+.app-shell .robot-idle-avatar {
+  border-radius: var(--radius-pill);
+  display: block;
+}
+
+.app-shell .robot-idle-copy {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.app-shell .robot-idle-copy h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ui-white);
+  overflow-wrap: break-word;
+  min-width: 0;
+  text-wrap: balance;
+}
+
+.app-shell .robot-idle-copy p {
+  margin: 0 auto;
+  max-width: 48ch;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--ui-night-muted);
+}
+
+.app-shell .robot-idle-wake-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-pill);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .env-pillar-card,
+  .app-bottom-dock .dock-item,
+  .app-dock-sheet-item,
+  .app-shell .topbar-actions .topbar-alert-link,
+  .app-shell .robot-idle-wake-btn {
+    transition: none;
+    transform: none;
+  }
+}

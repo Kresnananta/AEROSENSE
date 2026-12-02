@@ -60,13 +60,13 @@ export function getAqiCategory(aqi: number): {
   bg: string;
 } {
   if (aqi <= 50) {
-    return { level: "good", label: "Baik", color: "#19A679", bg: "#E6FAEF" };
+    return { level: "good", label: "Baik", color: "#064ea8", bg: "#edf5ff" };
   }
   if (aqi <= 100) {
-    return { level: "moderate", label: "Sedang", color: "#BB8823", bg: "#FFF2DC" };
+    return { level: "moderate", label: "Sedang", color: "#0868dc", bg: "#dceeff" };
   }
   if (aqi <= 150) {
-    return { level: "warning", label: "Perlu perhatian", color: "#EF7454", bg: "#FFF0E9" };
+    return { level: "warning", label: "Perlu perhatian", color: "#0b2342", bg: "#c8f53b" };
   }
-  return { level: "critical", label: "Kritis", color: "#E34C26", bg: "#FFEBE5" };
+  return { level: "critical", label: "Kritis", color: "#c8f53b", bg: "#0b2342" };
 }

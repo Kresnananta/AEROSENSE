@@ -27,15 +27,6 @@ function colorAt(stops: readonly Stop[], v: number) {
   return rgbStops.get(stops[stops.length - 1][1])!;
 }
 
-function colorText(rgb: number[]) {
-  const linear = rgb.map((channel) => {
-    const v = channel / 255;
-    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-  });
-  const light = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
-  return light >= 0.179 ? "#000" : "#fff";
-}
-
 function modelTime(timestamp: string | null | undefined) {
   return timestamp ? new Date(timestamp).toLocaleTimeString("id-ID", {
     timeZone: "Asia/Jakarta",
@@ -855,7 +846,7 @@ export function HeatField({
           chip.type = "button";
           chip.className = label.name ? "heat-chip heat-place" : "heat-chip";
           chip.style.setProperty("--label-fill", `rgb(${label.color.join(" ")})`);
-          chip.style.setProperty("--label-ink", colorText(label.color));
+          chip.style.setProperty("--label-ink", "#ffffff");
           chip.setAttribute("aria-label", [label.name, HEAT_LAYERS[layer].label, label.text].filter(Boolean).join(" · "));
           chip.onclick = (event) => {
             event.stopPropagation();

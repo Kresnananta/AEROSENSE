@@ -204,7 +204,7 @@ export function SensorOverview() {
               <span className={`insight-status ${overallTone === "pending" ? "status-pending" : ""}`}>
                 {overallTone === "pending"
                   ? "Status lingkungan"
-                  : `Status keseluruhan · ${TONE_BADGE[overallTone]}`}
+                  : `Status keseluruhan: ${TONE_BADGE[overallTone]}`}
               </span>
               <h2 className="sensor-status-title">{judulUtama}</h2>
               <p className="sensor-recommendation">
@@ -293,7 +293,7 @@ export function SensorOverview() {
                 className="insight-text-link"
                 to={node ? `/environment?node_id=${encodeURIComponent(node.id)}` : "/environment"}
               >
-                Buka Cuaca &amp; lingkungan <ArrowUpRight size={15} aria-hidden="true" />
+                Buka Cuaca &amp; lingkungan
               </Link>
             </div>
 
@@ -317,14 +317,14 @@ export function SensorOverview() {
                     className={`env-pillar-card tone-${pillarTone}`}
                   >
                     <div className="env-pillar-top">
-                      <span className="env-pillar-icon" aria-hidden="true">
-                        <Icon size={18} />
+                      <span className="env-pillar-title">
+                        <Icon size={16} aria-hidden="true" />
+                        {label}
                       </span>
-                      <span className={`env-pillar-badge tone-${pillarTone}`}>
+                      <span className={`env-pillar-state tone-${pillarTone}`}>
                         {TONE_BADGE[pillarTone] || "Pantau"}
                       </span>
                     </div>
-                    <strong className="env-pillar-title">{label}</strong>
                     <span className="env-pillar-value tabular-nums">{summaryValue}</span>
                     {insight?.available && highlight && (
                       <small className="env-pillar-note">{insight.title}</small>
@@ -369,7 +369,7 @@ export function SensorOverview() {
               </div>
             </div>
             <Link to="/aerobot" className="assist-link">
-              Tanya AERO-BOT <ArrowUpRight size={15} />
+              Tanya AERO-BOT
             </Link>
           </aside>
 

@@ -124,7 +124,7 @@ function HazardMarkers({
             center={[c.latitude, c.longitude]}
             radius={250000}
             pathOptions={{
-              color: c.level === "red" ? "#b42332" : c.level === "orange" ? "#d9731f" : "#2f7d5b",
+              color: c.level === "red" ? "#0b2342" : c.level === "orange" ? "#0868dc" : "#5c9ce6",
               weight: 2,
               dashArray: "6 6",
               fillOpacity: 0.08,
