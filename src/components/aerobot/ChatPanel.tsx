@@ -517,19 +517,6 @@ export function ChatPanel() {
             )}
           </div>
         </header>
-        {!canUseFullVoice && !isLoading && (
-          <div className="chat-guest">
-            <p>
-              Suara jawaban (TTS) aktif lewat tombol Dengarkan. Mode suara penuh khusus untuk akun Robot &amp; Admin.
-              {!user && (
-                <>
-                  {" "}
-                  <Link to="/login">Masuk</Link>
-                </>
-              )}
-            </p>
-          </div>
-        )}
         {authError && (
           <p className="live-notice" role="alert">
             {authError}

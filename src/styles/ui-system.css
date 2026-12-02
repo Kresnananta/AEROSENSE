@@ -27,12 +27,12 @@
   --ui-accent: #c8f53b;
   --ui-accent-hover: #b7e824;
   --ui-accent-soft: #ecfdc5;
-  --ui-accent-ink: #064ea8;
+  --ui-accent-ink: #0a0f18;
   --ui-accent-ring: rgba(200, 245, 59, 0.38);
 
-  --ui-glass: rgba(245, 250, 255, 0.72);
-  --ui-glass-inner: rgba(255, 255, 255, 0.66);
-  --ui-glass-border: rgba(8, 104, 220, 0.14);
+  --ui-glass: rgba(242, 248, 255, 0.78);
+  --ui-glass-inner: rgba(255, 255, 255, 0.78);
+  --ui-glass-border: rgba(11, 65, 148, 0.14);
 
   --ui-sky-hero: linear-gradient(125deg, #f5faff 0%, #e1f0ff 56%, #cbe4ff 100%);
   --ui-sky-night: linear-gradient(125deg, #0b2342 0%, #113563 58%, #184982 100%);
@@ -94,7 +94,7 @@
   --aero-lime-ink: var(--ui-accent-ink);
   --aero-focus-ink: var(--ui-accent-ink);
   --aero-amber-soft: var(--ui-accent-soft);
-  --aero-amber-ink: var(--ui-blue-hover);
+  --aero-amber-ink: var(--ui-accent-ink);
   --aero-red-soft: var(--ui-blue-deep);
   --aero-red-ink: var(--ui-accent);
   --aero-atmosphere: var(--ui-canvas);
@@ -194,7 +194,11 @@ body:has(.login-page) {
 }
 
 .app-shell .sensor-select > svg,
-.app-shell .sensor-hero[data-day-period="night"] .sensor-select > svg {
+.app-shell .environment-nav .sensor-select > svg,
+.app-shell .sensor-node-controls .sensor-select > svg,
+.app-shell .sensor-hero[data-day-period="night"] .sensor-select > svg,
+.app-shell .sensor-hero[data-day-period="night"] .sensor-node-controls .sensor-select > svg {
+  left: 14px;
   color: var(--ui-blue);
 }
 
@@ -202,7 +206,6 @@ body:has(.login-page) {
 .app-shell .environment-nav .monitoring-select[data-slot="select-trigger"],
 .app-shell .map-controls .monitoring-select[data-slot="select-trigger"],
 .app-shell .sensor-hero .monitoring-select[data-slot="select-trigger"],
-.app-shell .sensor-hero[data-day-period="night"] .sensor-select .monitoring-select[data-slot="select-trigger"],
 .app-shell .wa-settings-controls .monitoring-select[data-slot="select-trigger"],
 .login-page .monitoring-select[data-slot="select-trigger"],
 .robot-screen-controls .monitoring-select[data-slot="select-trigger"] {
@@ -212,7 +215,7 @@ body:has(.login-page) {
   padding: 0 18px;
   border-radius: 16px;
   border: 1px solid rgba(11, 65, 148, 0.16);
-  background: var(--ui-surface);
+  background-color: var(--ui-surface);
   color: var(--ui-ink-strong);
   font-size: 0.9375rem;
   font-weight: 600;
@@ -221,9 +224,14 @@ body:has(.login-page) {
 }
 
 .app-shell .sensor-select .monitoring-select[data-slot="select-trigger"],
-.app-shell .sensor-hero[data-day-period="night"] .sensor-select .monitoring-select[data-slot="select-trigger"] {
-  padding-inline-start: 42px;
-  padding-inline-end: 18px;
+.app-shell .environment-nav .sensor-select .monitoring-select[data-slot="select-trigger"],
+.app-shell .sensor-hero .sensor-select .monitoring-select[data-slot="select-trigger"],
+.app-shell .sensor-hero[data-day-period="night"] .sensor-select .monitoring-select[data-slot="select-trigger"],
+.app-shell .sensor-overview .sensor-hero[data-day-period="night"] .sensor-select .monitoring-select[data-slot="select-trigger"] {
+  padding: 0 18px 0 42px;
+  background-color: var(--ui-surface);
+  border-color: rgba(11, 65, 148, 0.16);
+  color: var(--ui-ink-strong);
 }
 
 .app-shell .monitoring-select[data-slot="select-trigger"] svg,
@@ -399,12 +407,21 @@ body:has(.login-page) {
   font-weight: 800;
 }
 
+.landing-page .landing-hero-stage .landing-brand,
+.landing-page .landing-hero-stage .landing-brand > span,
+.landing-page .landing-hero-stage .landing-brand strong,
+.login-page .login-story .login-brand,
+.login-page .login-story .login-brand > span,
+.login-page .login-story .login-brand strong {
+  color: var(--ui-white);
+}
+
 .app-shell .topbar-page-title {
   display: inline-flex;
   align-items: center;
-  padding: 2px var(--space-3) 2px 0;
+  padding: 2px 0 2px var(--space-3);
   border: 0;
-  border-right: 2px solid var(--ui-blue);
+  border-left: 2px solid var(--ui-blue);
   border-radius: 0;
   background: transparent;
   color: var(--ui-ink-body);
@@ -523,8 +540,32 @@ body:has(.login-page) {
   padding: 0;
 }
 
-.app-drawer-panel .sidebar-head .app-brand > span {
+.app-drawer-panel .sidebar-head .app-brand > span,
+.app-drawer-panel .sidebar-brand-copy {
+  display: grid;
+  gap: 3px;
+  align-items: start;
+  line-height: 1;
+}
+
+.app-drawer-panel .sidebar-brand-word {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--font-display);
   font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  color: var(--ui-blue);
+}
+
+.app-drawer-panel .sidebar-brand-sub {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+  color: var(--ui-ink-muted);
 }
 
 .app-drawer-panel .brand-emblem {
@@ -1223,11 +1264,11 @@ dialog.role-dialog {
   z-index: 15;
   background: var(--ui-glass);
   border: 1px solid var(--ui-glass-border);
-  box-shadow: var(--ui-edge-light), var(--ui-shadow-panel);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 12px 28px -16px rgba(11, 35, 66, 0.18);
   padding: var(--space-3);
   border-radius: var(--radius-panel);
-  backdrop-filter: blur(16px) saturate(150%);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
   display: grid;
   gap: var(--space-3);
   margin-bottom: var(--space-5);
@@ -1577,6 +1618,9 @@ dialog.role-dialog {
 }
 
 .app-shell .sensor-hero .insight-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
   font-weight: 500;
 }
 

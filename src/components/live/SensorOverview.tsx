@@ -384,7 +384,7 @@ export function SensorOverview() {
               </div>
               <div className="assist-copy">
                 <h2>Butuh penjelasan cepat?</h2>
-                <p>Tanyakan kondisi udara, cuaca, atau langkah aman di sekitar {node?.name || "sini"}.</p>
+                <p>Tanyakan kondisi udara, cuaca, lingkungan, atau langkah aman di sekitar {node?.name || "sini"}.</p>
               </div>
             </div>
             <Link to="/aerobot" className="assist-link">

@@ -80,8 +80,11 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
             height="38"
             alt=""
           />
-          <span>
-            AERO<strong>SENSE</strong>
+          <span className="sidebar-brand-copy">
+            <span className="sidebar-brand-word">
+              AERO<strong>SENSE</strong>
+            </span>
+            <small className="sidebar-brand-sub">Pemantauan lingkungan</small>
           </span>
         </NavLink>
         {onClose && (
