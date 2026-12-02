@@ -5,10 +5,10 @@ export function useIllustrationMotion<T extends HTMLElement>(enabled = true) {
   const [playing, setPlaying] = useState(false);
   useEffect(() => {
     if (!enabled || !ref.current) return;
-    let visible = false;
-    const sync = () => setPlaying(visible && !document.hidden);
+    let terlihat = false;
+    const sync = () => setPlaying(terlihat && !document.hidden);
     const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+      terlihat = entry.isIntersecting;
       sync();
     });
     observer.observe(ref.current);

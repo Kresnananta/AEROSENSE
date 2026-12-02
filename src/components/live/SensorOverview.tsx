@@ -1,22 +1,71 @@
 import { NodeStatus } from "./NodeStatus";
 import { AeroMascot } from "@/components/environment/AeroMascot";
 import { MonitoringSelect } from "@/components/shared/MonitoringSelect";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowUpRight, ArrowRight, ChevronDown, MapPin, RefreshCw, Radio } from "@/components/ui/aero-icons";
+import {
+  Activity,
+  ArrowRight,
+  ArrowUpRight,
+  ChevronDown,
+  CloudSun,
+  Flame,
+  MapPin,
+  Radio,
+  RefreshCw,
+  Sprout,
+  Waves,
+  Wind,
+} from "@/components/ui/aero-icons";
 import { useAuth } from "@/hooks/useAuth";
 import { useLiveData } from "@/hooks/useLiveData";
 import { useScrollEdges } from "@/hooks/useScrollEdges";
 import { useDayPeriod } from "@/hooks/useDayPeriod";
+import { useGsapReveal } from "@/hooks/useGsapReveal";
 import { DataState } from "@/components/shared/DataState";
 import { ConditionScene } from "@/components/environment/ConditionScene";
-import { sensorSummary, TEMP_STATUS_PM25_ONLY, type SensorRule } from "@/lib/environment-presentation";
-import { dateLabel, metricLabels, type LiveNode } from "@/types/live.types";
+import {
+  environmentHighlights,
+  sensorSummary,
+  type SensorRule,
+} from "@/lib/environment-presentation";
+import {
+  dateLabel,
+  metricLabels,
+  type EnvironmentResponse,
+  type LiveNode,
+} from "@/types/live.types";
 import "@/styles/insights.css";
+
+const PILLARS = [
+  { id: "weather", label: "Cuaca", icon: CloudSun },
+  { id: "air_quality", label: "Udara", icon: Wind },
+  { id: "soil", label: "Tanah", icon: Sprout },
+  { id: "fire", label: "Titik panas", icon: Flame },
+  { id: "flood", label: "Sungai", icon: Waves },
+  { id: "earthquake", label: "Gempa", icon: Activity },
+] as const;
+
+const TONE_RANK: Record<string, number> = {
+  calm: 0,
+  notice: 1,
+  warning: 2,
+  danger: 3,
+  pending: -1,
+};
+
+const TONE_BADGE: Record<string, string> = {
+  calm: "Baik",
+  notice: "Pantau",
+  warning: "Waspada",
+  danger: "Bahaya",
+  pending: "Menunggu",
+};
 
 export function SensorOverview() {
   const { user, isLoading } = useAuth();
   const dayPeriod = useDayPeriod();
+  const rootRef = useRef<HTMLElement>(null);
   const dashboard = useLiveData<{ nodes: LiveNode[] }>(
     `/v1/dashboard?account=${encodeURIComponent(user?.id || "guest")}`,
   );
@@ -28,174 +77,271 @@ export function SensorOverview() {
     nodes.find((n) => n.id === params.get("node_id")) ||
     nodes.find((n) => n.id === selected) ||
     nodes[0];
+
   const rules = useLiveData<{ rules: SensorRule[] }>(
     node ? `/v1/rules?node_id=${encodeURIComponent(node.id)}` : null,
     60000,
   );
-  const summary = sensorSummary(node, rules.data?.rules || node?.rules);
-  const reading = node?.latest;
-  const hasReading = !!reading?.reading_id;
-  const stale = hasReading && reading.stale;
-  const invalid = hasReading && reading.quality?.invalid === true;
-  const fresh = hasReading && !stale && !invalid;
-  const lastReadingTime = reading?.observed_at || reading?.received_at;
+  const environment = useLiveData<EnvironmentResponse>(
+    node
+      ? `/v1/environment?node_id=${encodeURIComponent(node.id)}&account=${encodeURIComponent(user?.id || "guest")}`
+      : null,
+    60000,
+  );
+
+  useGsapReveal(rootRef, [node?.id, Boolean(dashboard.data), Boolean(environment.data)]);
+
+  const ringkasanSensor = sensorSummary(node, rules.data?.rules || node?.rules);
+  const insights = environment.data?.insights || [];
+  const facts =
+    environment.data?.facts || environment.data?.providers.flatMap((p) => p.facts) || [];
+
+  const availableInsights = insights.filter((i) => i.available && i.period !== "reference");
+  const worstInsight = availableInsights.reduce<(typeof availableInsights)[number] | null>(
+    (worst, item) => {
+      if (!worst) return item;
+      return (TONE_RANK[item.tone] ?? 0) > (TONE_RANK[worst.tone] ?? 0) ? item : worst;
+    },
+    null,
+  );
+
+  const sensorRank = TONE_RANK[ringkasanSensor.tone] ?? -1;
+  const envRank = worstInsight ? (TONE_RANK[worstInsight.tone] ?? 0) : -1;
+  const overallRank = Math.max(sensorRank, envRank);
+  const overallTone =
+    overallRank >= 3
+      ? "danger"
+      : overallRank === 2
+        ? "warning"
+        : overallRank === 1
+          ? "notice"
+          : overallRank === 0
+            ? "calm"
+            : "pending";
+
+  const pembacaan = node?.latest;
+  const adaPembacaan = !!pembacaan?.reading_id;
+  const dataKedaluwarsa = adaPembacaan && pembacaan.stale;
+  const pembacaanTidakValid = adaPembacaan && pembacaan.quality?.invalid === true;
+  const dataTerkini = adaPembacaan && !dataKedaluwarsa && !pembacaanTidakValid;
+  const waktuPembacaanTerakhir = pembacaan?.observed_at || pembacaan?.received_at;
+
   const pose =
-    summary.tone === "danger"
+    overallTone === "danger"
       ? "alert"
-      : summary.tone === "warning" || summary.tone === "pending"
+      : overallTone === "warning" || overallTone === "pending"
         ? "watch"
         : "calm";
-  const recommendation =
-    summary.tone === "danger"
-      ? "Tetap di dalam ruangan. Pakai masker KN95/N95 bila harus keluar."
-      : summary.tone === "warning"
-        ? "Kurangi aktivitas berat di luar dan pakai masker bila perlu."
-        : stale || invalid
-          ? "Kondisi terkini di titik ini belum diketahui."
-          : !hasReading
-            ? "Pembacaan pertama akan muncul saat node mulai mengirim data."
-            : summary.tone === "pending"
-              ? "Status belum dapat dinilai dari pembacaan ini."
-              : "Kadar masih di bawah batas waspada. Tetap hindari asap dan pembakaran.";
-  const heroTitle = !node
-    ? "Node belum tersedia."
-    : !hasReading
-      ? "Belum ada pembacaan."
-      : stale
-        ? "Data sensor sudah lama."
-        : invalid
-          ? "Pembacaan tidak valid."
-          : summary.tone === "calm"
-            ? "Udara dalam batas baik."
-            : summary.title;
-  const pm25 = reading?.metrics.pm25_ug_m3;
 
-  const showPm25 = TEMP_STATUS_PM25_ONLY ||
-    (node?.pm25_validated === true && typeof pm25 === "number" && Number.isFinite(pm25));
-  const keys = [showPm25 ? "pm25_ug_m3" : "dust_ug_m3", "temperature_c", "humidity_pct"];
+  const judulUtama = !node
+    ? "Node belum tersedia."
+    : overallTone === "danger"
+      ? "Lingkungan perlu kewaspadaan tinggi"
+      : overallTone === "warning"
+        ? "Sebagian kondisi perlu perhatian"
+        : overallTone === "notice"
+          ? "Lingkungan terpantau wajar"
+          : overallTone === "calm"
+            ? "Kondisi lingkungan terpantau baik"
+            : !adaPembacaan
+              ? "Menunggu data lingkungan"
+              : "Data lingkungan sebagian tertunda";
+
+  const saranTindakan =
+    overallTone === "danger"
+      ? worstInsight && (TONE_RANK[worstInsight.tone] ?? 0) > sensorRank
+        ? worstInsight.action
+        : "Tetap di dalam ruangan dan pakai masker KN95/N95 bila harus keluar."
+      : overallTone === "warning"
+        ? worstInsight && (TONE_RANK[worstInsight.tone] ?? 0) > sensorRank
+          ? worstInsight.action
+          : "Kurangi aktivitas berat di luar ruangan dan pantau pembaruan berkala."
+        : worstInsight?.available
+          ? worstInsight.action
+          : "Pantau kualitas udara, cuaca, tanah, sungai, titik panas, dan gempa dari satu ringkasan.";
+
+  const kunciMetrik = ["pm25_ug_m3", "temperature_c", "humidity_pct"] as const;
+
   return (
-    <section className="insights-hub sensor-overview" aria-labelledby="sensor-heading">
+    <section
+      ref={rootRef}
+      className="insights-hub sensor-overview"
+      aria-labelledby="sensor-heading"
+    >
       <header className="insights-heading">
         <div>
-          <h1 id="sensor-heading">Kondisi udara di titik sensor</h1>
+          <h1 id="sensor-heading">Ringkasan kualitas lingkungan</h1>
         </div>
         <button
+          type="button"
           className="live-icon-button"
           onClick={() => {
             dashboard.refresh();
             rules.refresh();
+            environment.refresh();
           }}
-          aria-label="Perbarui pembacaan node"
+          aria-label="Perbarui ringkasan lingkungan"
         >
-          <RefreshCw size={17} className={dashboard.loading ? "refreshing" : ""} />
+          <RefreshCw
+            size={17}
+            className={dashboard.loading || environment.loading ? "refreshing" : ""}
+          />
         </button>
       </header>
+
       {isLoading || (dashboard.loading && !dashboard.data) ? (
         <DataState loading />
       ) : dashboard.error ? (
         <DataState error={dashboard.error} retry={dashboard.refresh} />
       ) : (
         <>
-          <div className={`sensor-focus-grid${fresh ? "" : " sensor-focus-grid--unavailable"}`}>
-            <article
-              className={`sensor-hero tone-${summary.tone}${fresh ? "" : " sensor-hero--unavailable"}`}
-              data-day-period={dayPeriod}
-            >
-              <div className="sensor-hero-copy">
-                <span className={`insight-status ${fresh ? "" : "status-pending"}`}>
-                  {summary.tone === "calm" ? "Estimasi sensor terbaru" : summary.label}
-                </span>
-                <h2 className="sensor-status-title">{heroTitle}</h2>
-                <p className="sensor-recommendation">
-                  <ArrowRight size={17} aria-hidden="true" />
-                  <span>
-                    {!node ? "Cek prakiraan dan estimasi wilayah." : recommendation}
-                  </span>
-                </p>
-                {hasReading && !fresh && (
-                  <div className="sensor-reading-time">
-                    Pembacaan terakhir · <time dateTime={lastReadingTime || undefined}>
-                      {dateLabel(lastReadingTime)}
-                    </time>
-                  </div>
-                )}
-                <div className="sensor-node-controls">
-                  {nodes.length > 0 && (
-                    <label className="sensor-select">
-                      <MapPin size={15} aria-hidden="true" />
-                      <span className="sr-only">Pilih node AEROSENSE</span>
-                      <MonitoringSelect
-                        label="Pilih node AEROSENSE"
-                        value={node?.id || ""}
-                        options={nodes.map((n) => ({ value: n.id, label: n.name }))}
-                        onValueChange={(value) => {
-                          setSelected(value);
-                          const next = new URLSearchParams(params);
-                          next.set("node_id", value);
-                          setParams(next);
-                        }}
-                      />
-                    </label>
-                  )}
-                  <Link
-                    className="panel-link"
-                    to={node ? `/nodes/${encodeURIComponent(node.id)}` : "/environment"}
-                  >
-                    {node ? "Lihat detail sensor" : "Lihat cuaca dan lingkungan"}
-                    <ArrowUpRight size={16} />
-                  </Link>
+          <article
+            data-reveal
+            className={`sensor-hero tone-${overallTone}${dataTerkini ? "" : " sensor-hero--unavailable"}`}
+            data-day-period={dayPeriod}
+          >
+            <div className="sensor-hero-copy">
+              <span className={`insight-status ${overallTone === "pending" ? "status-pending" : ""}`}>
+                {overallTone === "pending"
+                  ? "Status lingkungan"
+                  : `Status keseluruhan · ${TONE_BADGE[overallTone]}`}
+              </span>
+              <h2 className="sensor-status-title">{judulUtama}</h2>
+              <p className="sensor-recommendation">
+                <ArrowRight size={17} aria-hidden="true" />
+                <span>{saranTindakan}</span>
+              </p>
+              {adaPembacaan && !dataTerkini && (
+                <div className="sensor-reading-time">
+                  Pembacaan sensor terakhir ·{" "}
+                  <time dateTime={waktuPembacaanTerakhir || undefined}>
+                    {dateLabel(waktuPembacaanTerakhir)}
+                  </time>
                 </div>
-              </div>
-              {fresh && (
-                <dl className="panel-metrics sensor-key-metrics">
-                  {keys.map((key) => {
-                    const value = reading?.metrics[key];
-                    return (
-                      <div key={key}>
-                        <dt>{metricLabels[key][0]}</dt>
-                        <dd>
-                          {typeof value === "number" && Number.isFinite(value) &&
-                          (key === "temperature_c" || value >= 0)
-                            ? value.toLocaleString("id-ID", {
-                                maximumFractionDigits: 1,
-                              })
-                            : "—"}
-                          <small>{metricLabels[key][1]}</small>
-                        </dd>
-                      </div>
-                    );
-                  })}
-                </dl>
               )}
-              {fresh && (
-                <footer className="sensor-panel-footer">
-                  <span>
-                    <Radio size={13} aria-hidden="true" />
-                    <time dateTime={lastReadingTime || undefined}>{dateLabel(lastReadingTime)}</time>
-                  </span>
-                </footer>
-              )}
-              <ConditionScene scene="sensor" />
-            </article>
-            <aside className={`aero-assist assist-${summary.tone}`}>
-              <div className="assist-copy">
-                <h2>Butuh penjelasan?</h2>
-                <p>Tanyakan arti pembacaan udara dan cuaca.</p>
+              <div className="sensor-node-controls">
+                {nodes.length > 0 && (
+                  <label className="sensor-select">
+                    <MapPin size={15} aria-hidden="true" />
+                    <span className="sr-only">Pilih node AEROSENSE</span>
+                    <MonitoringSelect
+                      label="Pilih node AEROSENSE"
+                      value={node?.id || ""}
+                      options={nodes.map((n) => ({ value: n.id, label: n.name }))}
+                      onValueChange={(value) => {
+                        setSelected(value);
+                        const next = new URLSearchParams(params);
+                        next.set("node_id", value);
+                        setParams(next);
+                      }}
+                    />
+                  </label>
+                )}
+                <Link
+                  className="panel-link"
+                  to={node ? `/nodes/${encodeURIComponent(node.id)}` : "/environment"}
+                >
+                  {node ? "Lihat detail sensor" : "Lihat cuaca dan lingkungan"}
+                  <ArrowUpRight size={16} />
+                </Link>
               </div>
-              <div className="assist-visual">
-                <AeroMascot pose={pose === "calm" ? "welcome" : pose} />
+            </div>
+
+            {dataTerkini && (
+              <dl className="panel-metrics sensor-key-metrics">
+                {kunciMetrik.map((kunci) => {
+                  const value = pembacaan?.metrics[kunci];
+                  return (
+                    <div key={kunci}>
+                      <dt>{metricLabels[kunci][0]}</dt>
+                      <dd className="tabular-nums">
+                        {typeof value === "number" &&
+                        Number.isFinite(value) &&
+                        (kunci === "temperature_c" || value >= 0)
+                          ? value.toLocaleString("id-ID", {
+                              maximumFractionDigits: 1,
+                            })
+                          : "—"}
+                        <small>{metricLabels[kunci][1]}</small>
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            )}
+
+            {dataTerkini && (
+              <footer className="sensor-panel-footer">
+                <span>
+                  <Radio size={13} aria-hidden="true" />
+                  <time dateTime={waktuPembacaanTerakhir || undefined}>
+                    {dateLabel(waktuPembacaanTerakhir)}
+                  </time>
+                </span>
+              </footer>
+            )}
+            <ConditionScene scene="sensor" />
+          </article>
+
+          <section data-reveal className="env-pillar-section" aria-labelledby="pillars-heading">
+            <div className="env-pillar-head">
+              <div>
+                <h2 id="pillars-heading">Kondisi lingkungan menyeluruh</h2>
+                <p>Ringkasan lintas parameter untuk {node?.name || "lokasi pantau"}</p>
               </div>
-              <Link to="/aerobot" className="assist-link">
-                Tanya AERO-BOT <ArrowUpRight size={15} />
+              <Link
+                className="insight-text-link"
+                to={node ? `/environment?node_id=${encodeURIComponent(node.id)}` : "/environment"}
+              >
+                Buka Cuaca &amp; lingkungan <ArrowUpRight size={15} aria-hidden="true" />
               </Link>
-            </aside>
-          </div>
+            </div>
+
+            <div className="env-pillar-grid">
+              {PILLARS.map(({ id, label, icon: Icon }) => {
+                const insight = insights.find((item) => item.category === id);
+                const pillarTone = insight?.available ? insight.tone : "pending";
+                const highlight = insight ? environmentHighlights(insight, facts)[0] : undefined;
+                const summaryValue = highlight
+                  ? `${highlight.value} ${highlight.unit}`.trim()
+                  : insight?.available
+                    ? insight.title
+                    : environment.loading
+                      ? "Memuat…"
+                      : "Menunggu pembaruan";
+
+                return (
+                  <Link
+                    key={id}
+                    to={`/environment?topic=${id}${node ? `&node_id=${encodeURIComponent(node.id)}` : ""}`}
+                    className={`env-pillar-card tone-${pillarTone}`}
+                  >
+                    <div className="env-pillar-top">
+                      <span className="env-pillar-icon" aria-hidden="true">
+                        <Icon size={18} />
+                      </span>
+                      <span className={`env-pillar-badge tone-${pillarTone}`}>
+                        {TONE_BADGE[pillarTone] || "Pantau"}
+                      </span>
+                    </div>
+                    <strong className="env-pillar-title">{label}</strong>
+                    <span className="env-pillar-value tabular-nums">{summaryValue}</span>
+                    {insight?.available && highlight && (
+                      <small className="env-pillar-note">{insight.title}</small>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+
           {nodes.length > 1 && (
-            <div className="scroll-vignette" {...nodeEdges}>
+            <div data-reveal className="scroll-vignette" {...nodeEdges}>
               <div ref={nodeRail} className="node-strip" aria-label="Status perangkat">
                 {nodes.map((n) => (
                   <button
                     key={n.id}
+                    type="button"
                     aria-pressed={n.id === node?.id}
                     onClick={() => {
                       setSelected(n.id);
@@ -211,6 +357,22 @@ export function SensorOverview() {
               </div>
             </div>
           )}
+
+          <aside data-reveal className={`aero-assist-bar assist-${overallTone}`}>
+            <div className="aero-assist-bar-main">
+              <div className="aero-assist-bar-visual">
+                <AeroMascot pose={pose === "calm" ? "welcome" : pose} />
+              </div>
+              <div className="assist-copy">
+                <h2>Butuh penjelasan cepat?</h2>
+                <p>Tanyakan kondisi udara, cuaca, atau langkah aman di sekitar {node?.name || "sini"}.</p>
+              </div>
+            </div>
+            <Link to="/aerobot" className="assist-link">
+              Tanya AERO-BOT <ArrowUpRight size={15} />
+            </Link>
+          </aside>
+
           {node?.rules && node.rules.length > 0 && (
             <details className="insight-disclosure status-method">
               <summary>

@@ -1,5 +1,5 @@
 import { filledGrid, sample, type Grid } from "@/lib/heat-grid";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MonitoringSelect } from "@/components/shared/MonitoringSelect";
 import { Link, useSearchParams } from "react-router-dom";
 import {
@@ -16,8 +16,10 @@ import {
   ShieldCheck,
   ChevronDown,
   Clock3,
+  Radio,
 } from "@/components/ui/aero-icons";
 import { useLiveData } from "@/hooks/useLiveData";
+import { useGsapReveal } from "@/hooks/useGsapReveal";
 import { WeatherOutlook } from "@/components/weather/WeatherOutlook";
 import { useScrollEdges } from "@/hooks/useScrollEdges";
 import { useDayPeriod } from "@/hooks/useDayPeriod";
@@ -25,10 +27,22 @@ import { useAuth } from "@/hooks/useAuth";
 import { DataState } from "@/components/shared/DataState";
 import { DisasterNews } from "@/components/environment/DisasterNews";
 import { SoilHistory } from "@/components/environment/SoilHistory";
-import { dateLabel, type EnvironmentResponse, type LiveNode } from "@/types/live.types";
+import { SensorHistoryPanel } from "@/components/live/SensorHistoryPanel";
+import {
+  dateLabel,
+  metricLabels,
+  type EnvironmentResponse,
+  type LiveNode,
+  type Reading,
+} from "@/types/live.types";
 import "@/styles/insights.css";
 import { Atmosphere, ConditionScene } from "@/components/environment/ConditionScene";
-import { conditionScene, environmentHighlights, riverDayLabel } from "@/lib/environment-presentation";
+import {
+  conditionScene,
+  environmentHighlights,
+  riverDayLabel,
+  sensorSummary,
+} from "@/lib/environment-presentation";
 import { distanceKm, distanceLabel, validPoint, type GeoPoint } from "@/lib/nearby-nodes";
 
 const categories = [
@@ -49,6 +63,7 @@ const periodLabel: Record<string, string> = {
 export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
   const Heading = compact ? "h2" : "h1";
   const { user, isLoading: authLoading } = useAuth();
+  const hubRef = useRef<HTMLElement>(null);
   const dashboard = useLiveData<{ nodes: LiveNode[] }>(
     `/v1/dashboard?account=${encodeURIComponent(user?.id || "guest")}`,
     60000,
@@ -56,6 +71,7 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
   const dayPeriod = useDayPeriod();
   const nodes = dashboard.data?.nodes || [];
   const [params, setParams] = useSearchParams();
+  const [airMetric, setAirMetric] = useState("pm25_ug_m3");
   const { rail: topicRail, ref: topics, edges: topicEdges } = useScrollEdges(categories.length);
   const [locationMode, setLocationMode] = useState<"node" | "device">("node");
   const [userPoint, setUserPoint] = useState<GeoPoint | null>(null);
@@ -77,10 +93,17 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
     node ? `/v1/environment?node_id=${encodeURIComponent(node.id)}` : null,
     60000,
   );
-  const pageLoading = authLoading || dashboard.loading || (!!node && loading);
   const category = categories.some((c) => c.id === params.get("topic"))
     ? params.get("topic")!
     : "weather";
+  const airHistory = useLiveData<{ readings: Reading[]; detail?: "simple" | "model" }>(
+    !compact && category === "air_quality" && node
+      ? `/v1/history?node_id=${encodeURIComponent(node.id)}&account=${encodeURIComponent(user?.id || "guest")}`
+      : null,
+    60000,
+  );
+  useGsapReveal(hubRef, [category, node?.id, Boolean(data)]);
+  const pageLoading = authLoading || dashboard.loading || (!!node && loading);
   useEffect(() => {
     const row = topicRail;
     const active = row?.querySelector('[aria-pressed="true"]');
@@ -222,7 +245,11 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
     </div>
   );
   return (
-    <section className={`environment-hub insights-hub ${compact ? "insights-compact" : ""}`} data-topic={category}>
+    <section
+      ref={hubRef}
+      className={`environment-hub insights-hub ${compact ? "insights-compact" : ""}`}
+      data-topic={category}
+    >
       <header className="insights-heading">
         <div>
           <Heading>
@@ -368,14 +395,102 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
             )}
             <ConditionScene scene={scene} muted={!selected.available} />
           </article>
+          {!compact && selected.category === "air_quality" && node && (
+            <>
+              {(() => {
+                const latest = node.latest;
+                const readable = !!latest?.reading_id && latest.quality?.invalid !== true;
+                const fresh = readable && !latest.stale;
+                const status = sensorSummary(node, node.rules);
+                const actualMetrics = ["pm25_ug_m3", "tvoc_ppb", "temperature_c", "humidity_pct"] as const;
+                return (
+                  <section
+                    data-reveal
+                    className={`live-panel env-actual-card tone-${status.tone}`}
+                    aria-labelledby="actual-air-heading"
+                  >
+                    <div className="live-heading">
+                      <div>
+                        <span className="env-actual-eyebrow">
+                          <Radio size={14} aria-hidden="true" />
+                          Pembacaan sensor aktual · {node.name}
+                        </span>
+                        <h3 id="actual-air-heading">{status.title}</h3>
+                        <p className="env-actual-sub">
+                          {fresh
+                            ? `Diperbarui ${dateLabel(latest?.observed_at)}`
+                            : readable
+                              ? `Data tersimpan terakhir ${dateLabel(latest?.observed_at)}`
+                              : "Menunggu pembacaan terbaru dari titik sensor."}
+                        </p>
+                      </div>
+                      <Link className="panel-link" to={`/nodes/${encodeURIComponent(node.id)}`}>
+                        Detail node <ArrowUpRight size={15} aria-hidden="true" />
+                      </Link>
+                    </div>
+                    <dl className="panel-metrics env-actual-metrics">
+                      {actualMetrics.map((kunci) => {
+                        const raw = readable ? latest?.metrics[kunci] : null;
+                        const val =
+                          typeof raw === "number" &&
+                          Number.isFinite(raw) &&
+                          (kunci === "temperature_c" || raw >= 0)
+                            ? raw.toLocaleString("id-ID", { maximumFractionDigits: 1 })
+                            : "—";
+                        return (
+                          <div key={kunci}>
+                            <dt>{metricLabels[kunci][0]}</dt>
+                            <dd className="tabular-nums">
+                              {val}
+                              <small>{metricLabels[kunci][1]}</small>
+                            </dd>
+                          </div>
+                        );
+                      })}
+                    </dl>
+                  </section>
+                );
+              })()}
+              <div data-reveal>
+                <SensorHistoryPanel
+                  node={node}
+                  history={airHistory}
+                  metric={airMetric}
+                  onMetricChange={setAirMetric}
+                  canExport={!!user && airHistory.data?.detail === "model"}
+                  onExportJson={() => {
+                    if (!airHistory.data?.readings.length) return;
+                    const blob = new Blob(
+                      [
+                        JSON.stringify(
+                          { node, readings: airHistory.data.readings },
+                          null,
+                          2,
+                        ),
+                      ],
+                      { type: "application/json" },
+                    );
+                    const href = URL.createObjectURL(blob);
+                    const link = document.createElement("a");
+                    link.href = href;
+                    link.download = `aerosense-riwayat-${node.id}.json`;
+                    link.click();
+                    URL.revokeObjectURL(href);
+                  }}
+                />
+              </div>
+            </>
+          )}
           {mapPoint && (
             <div className="insight-map-comparison">
               <div>
-                <strong>PM2.5 per jam di peta</strong>
+                <strong>PM2.5 per jam di peta wilayah (API)</strong>
                 <p>
                   {mapPm25 != null && Number.isFinite(mapPm25)
                     ? `${Math.round(Math.max(0, mapPm25))} µg/m³ · ${dateLabel(grid?.valid_at)}${grid?.stale ? " · Data tersimpan" : ""}`
-                    : mapAir.loading ? "Memuat estimasi peta…" : "Estimasi peta belum tersedia."}
+                    : mapAir.loading
+                      ? "Memuat estimasi peta wilayah…"
+                      : "Estimasi peta wilayah dapat dibuka langsung di halaman Peta sensor."}
                 </p>
               </div>
               <Link className="insight-text-link" to={`/sensor-map?overlay=pm25&node_id=${encodeURIComponent(mapPoint.id)}`}>
@@ -566,16 +681,14 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
           </details>
         </>
       )}
-      {!compact && (
-        <>
-          <WeatherOutlook
-            fallbackFacts={locationMode === "node" ? facts : undefined}
-            place={locationMode === "device" && userPoint ? "lokasi Anda" : node?.name}
-            point={locationMode === "device" && userPoint ? userPoint : node && validPoint(node) ? node : undefined}
-          />
-          <DisasterNews />
-        </>
+      {!compact && category === "weather" && (
+        <WeatherOutlook
+          fallbackFacts={locationMode === "node" ? facts : undefined}
+          place={locationMode === "device" && userPoint ? "lokasi Anda" : node?.name}
+          point={locationMode === "device" && userPoint ? userPoint : node && validPoint(node) ? node : undefined}
+        />
       )}
+      {!compact && ["fire", "flood", "earthquake"].includes(category) && <DisasterNews />}
     </section>
   );
 }

@@ -167,9 +167,10 @@ export function ChatPanel() {
       else setInput(text);
     });
   });
+  const canUseFullVoice = role === "robot" || role === "admin";
   const handsFree = useHandsFreeVoice({
     userId,
-    available: voice.configured && !DEMO_MODE,
+    available: canUseFullVoice && voice.configured && !DEMO_MODE,
     onQuestion: async (text) => {
       const id = await sendRef.current(text, true);
       if (id) voiceJobs.current.set(id, "handsfree");
@@ -454,25 +455,39 @@ export function ChatPanel() {
           className="robot-idle-screen"
           role="status"
           aria-live="polite"
-          onClick={() => {
-            setRobotSleeping(false);
-            publishRobotFace(userId, { action: "wake" });
-            if (handsFreePhase.current === "off") handsFreeControls.enable();
-          }}
         >
-          <span className="robot-idle-pill">
-            <span className="robot-idle-dot" aria-hidden="true" />
-            Mode Siaga · Mikrofon nonaktif
-          </span>
-          <img
-            src="/assets/aerobot/falcon/watch.webp"
-            alt=""
-            width={88}
-            height={88}
-            className="robot-idle-avatar"
-          />
-          <h2>AERO-BOT sedang beristirahat</h2>
-          <p>Mendekat ke kamera atau sentuh layar untuk membangunkan dan mengaktifkan mode suara.</p>
+          <div className="robot-idle-card">
+            <span className="robot-idle-pill">
+              <span className="robot-idle-dot" aria-hidden="true" />
+              Mode Siaga · Mikrofon nonaktif
+            </span>
+            <div className="robot-idle-visual">
+              <img
+                src="/assets/aerobot/falcon/watch.webp"
+                alt=""
+                width={108}
+                height={108}
+                className="robot-idle-avatar"
+              />
+            </div>
+            <div className="robot-idle-copy">
+              <h2>AERO-BOT sedang beristirahat</h2>
+              <p>
+                Mendekat ke kamera atau sentuh tombol di bawah untuk membangunkan layar dan mengaktifkan mode suara.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="robot-idle-wake-btn"
+              onClick={() => {
+                setRobotSleeping(false);
+                publishRobotFace(userId, { action: "wake" });
+                if (handsFreePhase.current === "off") handsFreeControls.enable();
+              }}
+            >
+              Sentuh layar untuk mulai
+            </button>
+          </div>
         </div>
       )}
       <section className="live-chat" aria-label="Percakapan AERO-BOT">
@@ -517,10 +532,16 @@ export function ChatPanel() {
             )}
           </div>
         </header>
-        {!user && !isLoading && (
+        {!canUseFullVoice && !isLoading && (
           <div className="chat-guest">
             <p>
-              <Link to="/login">Masuk</Link> untuk memakai mode suara.
+              Suara jawaban (TTS) aktif lewat tombol Dengarkan. Mode suara penuh khusus untuk akun Robot &amp; Admin.
+              {!user && (
+                <>
+                  {" "}
+                  <Link to="/login">Masuk</Link>
+                </>
+              )}
             </p>
           </div>
         )}
@@ -638,7 +659,7 @@ export function ChatPanel() {
                   ),
                 )}
               </div>
-              {m.sender === "bot" && m.id !== "welcome" && voice.configured && (
+              {m.sender === "bot" && m.id !== "welcome" && voice.ttsAvailable && (
                 <button
                   className="chat-listen"
                   type="button"
@@ -686,7 +707,7 @@ export function ChatPanel() {
           const hasText = input.trim().length > 0;
           const isVoiceMode =
             !hasText &&
-            (Boolean(voice.configured && voice.supported && user) ||
+            ((canUseFullVoice && Boolean(voice.configured && voice.supported && user)) ||
               voice.recording ||
               voice.transcribing);
           const sendDisabled =
@@ -697,6 +718,7 @@ export function ChatPanel() {
             voice.recording ||
             voice.transcribing;
           const micDisabled =
+            !canUseFullVoice ||
             !user ||
             !voice.configured ||
             !voice.supported ||
@@ -784,7 +806,7 @@ export function ChatPanel() {
               : "AERO-BOT sedang memahami rekaman…"}
           </p>
         )}
-        {user && voice.configured && handsFree.supported && (
+        {canUseFullVoice && user && voice.configured && handsFree.supported && (
           <div className={`handsfree-card is-${handsFree.phase}`}>
             <button
               className="handsfree-toggle"
@@ -849,7 +871,7 @@ export function ChatPanel() {
                 <summary>Privasi mikrofon</summary>
                 <p>
                   Mikrofon aktif selama mode suara menyala. Potongan ucapan, termasuk sebelum
-                  panggilan, dikirim ke Gemini untuk transkripsi. Chat hanya memproses pertanyaan
+                  panggilan, dikirim ke layanan transkripsi suara. Chat hanya memproses pertanyaan
                   setelah “Halo AERO-BOT”. Rekaman tidak disimpan AEROSENSE.
                 </p>
               </details>

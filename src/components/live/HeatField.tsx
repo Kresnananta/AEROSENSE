@@ -595,6 +595,27 @@ function fieldLabels(map: LeafletMap, field: Field, layer: HeatLayerKey, scope: 
   return labels;
 }
 
+const LAYER_CACHE = new Map<HeatLayerKey, CachedField[]>();
+const INFLIGHT_GRIDS = new Map<string, Promise<Grid>>();
+
+function quantizeBounds(b: { s: number; w: number; n: number; e: number }) {
+  const span = Math.max(b.n - b.s, b.e - b.w);
+  const q = span > 4 ? 0.2 : 0.1;
+  return {
+    s: Math.max(REGION.south, Math.floor(b.s / q) * q),
+    w: Math.max(REGION.west, Math.floor(b.w / q) * q),
+    n: Math.min(REGION.north, Math.ceil(b.n / q) * q),
+    e: Math.min(REGION.east, Math.ceil(b.e / q) * q),
+  };
+}
+
+function overlapsView(
+  [[south, west], [north, east]]: Overlay["bounds"],
+  view: NonNullable<ReturnType<typeof clip>>,
+) {
+  return north > view.s && south < view.n && east > view.w && west < view.e;
+}
+
 export function HeatField({
   layer,
   onInfo,
@@ -658,10 +679,12 @@ export function HeatField({
   const info = useRef(onInfo);
   info.current = onInfo;
   useEffect(() => {
-    const cache: CachedField[] = [];
+    const cache = LAYER_CACHE.get(layer) || [];
+    LAYER_CACHE.set(layer, cache);
     let active: CachedField | null = null;
     let failed = false;
     let refreshQueued = false;
+    let retryTimer: ReturnType<typeof setTimeout>;
     let pending: { controller: AbortController; bounds: Overlay["bounds"]; zoom: number } | null = null;
     let timer: ReturnType<typeof setTimeout>;
     setSnapshot(null);
@@ -685,7 +708,7 @@ export function HeatField({
       const index = cache.indexOf(entry);
       if (index >= 0) cache.splice(index, 1);
       cache.unshift(entry);
-      if (cache.length > 8) cache.pop();
+      if (cache.length > 16) cache.pop();
     };
     const show = (entry: CachedField) => {
       remember(entry);
@@ -704,7 +727,10 @@ export function HeatField({
       pending?.controller.abort();
       pending = null;
     };
-    const stopTimer = () => clearTimeout(timer);
+    const stopTimer = () => {
+      clearTimeout(timer);
+      clearTimeout(retryTimer);
+    };
     const load = () => {
       refreshQueued = false;
       relabel();
@@ -712,12 +738,21 @@ export function HeatField({
       const view = clip(map.getBounds());
       if (!view) return;
       const zoom = map.getZoom();
-      const cached = cache.find((entry) =>
-        entry.expires > Date.now() && zoom <= entry.field.zoom + 1 && containsView(entry.field.covers, view),
+      const exactCached = cache.find(
+        (entry) =>
+          entry.expires > Date.now() &&
+          zoom <= entry.field.zoom + 1 &&
+          containsView(entry.field.covers, view),
       );
-      if (cached) {
-        show(cached);
+      if (exactCached) {
+        show(exactCached);
         return;
+      }
+      if (!active) {
+        const preview = cache.find(
+          (entry) => entry.expires > Date.now() && overlapsView(entry.field.covers, view),
+        );
+        if (preview) show(preview);
       }
       if (pending) {
         refreshQueued = zoom > pending.zoom + 1 || !containsView(pending.bounds, view);
@@ -725,8 +760,9 @@ export function HeatField({
       }
 
       timer = setTimeout(async () => {
-        const b = clip(map.getBounds().pad(0.6));
-        if (!b) return;
+        const padded = clip(map.getBounds().pad(0.55));
+        if (!padded) return;
+        const b = quantizeBounds(padded);
         const zoom = map.getZoom();
         const controller = new AbortController();
         pending = { controller, zoom, bounds: [[b.s, b.w], [b.n, b.e]] };
@@ -737,8 +773,16 @@ export function HeatField({
           north: b.n.toFixed(3),
           east: b.e.toFixed(3),
         });
+        const reqKey = qs.toString();
         try {
-          const g = await apiRequest<Grid>("/v1/heatmap?" + qs, { signal: controller.signal }, false);
+          let promise = INFLIGHT_GRIDS.get(reqKey);
+          if (!promise) {
+            promise = apiRequest<Grid>("/v1/heatmap?" + reqKey, {}, false).finally(() => {
+              INFLIGHT_GRIDS.delete(reqKey);
+            });
+            INFLIGHT_GRIDS.set(reqKey, promise);
+          }
+          const g = await promise;
           if (controller.signal.aborted) return;
           if (g.rows < 2 || g.cols < 2) throw new Error("Data model untuk area ini belum tersedia.");
           const v = filledGrid(g.values);
@@ -753,7 +797,7 @@ export function HeatField({
               ...(g.direction ? { uv: windComponents(g, windGrid) } : {}),
             },
             overlay: { url: render(map, g, v, layer), bounds },
-            expires: Date.now() + (g.stale ? 60_000 : 10 * 60_000),
+            expires: Date.now() + (g.stale ? 90_000 : 15 * 60_000),
           };
           const current = clip(map.getBounds());
           const coversCurrent = current && containsView(bounds, current) && map.getZoom() <= zoom + 1;
@@ -762,11 +806,19 @@ export function HeatField({
         } catch (e) {
           if (controller.signal.aborted || refreshQueued) return;
           failed = true;
+          if (!active) {
+            retryTimer = setTimeout(() => {
+              if (!active) load();
+            }, 2500);
+          }
           info.current({
             source: active?.field.g.source ?? "",
             valid_at: active?.field.g.valid_at ?? null,
-            error: active ? "Pembaruan tertunda. Lapisan terakhir masih ditampilkan."
-              : e instanceof Error ? e.message : "Heatmap belum tersedia.",
+            error: active
+              ? "Menampilkan lapisan tersimpan sambil menunggu pembaruan."
+              : e instanceof Error
+                ? e.message
+                : "Heatmap sedang dimuat ulang.",
           });
         } finally {
           if (pending?.controller === controller) {
@@ -774,7 +826,7 @@ export function HeatField({
             if (refreshQueued) load();
           }
         }
-      }, active ? 250 : 100);
+      }, active ? 380 : 150);
     };
     load();
     const onMoveStart = () => {

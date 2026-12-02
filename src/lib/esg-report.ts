@@ -42,8 +42,7 @@ export interface ReportAlert {
 }
 
 export const REPORT_METRICS: { key: string; label: string; unit: string }[] = [
-  { key: "dust_ug_m3", label: "Debu optik", unit: "µg/m³" },
-  { key: "pm25_ug_m3", label: "PM2.5 tervalidasi", unit: "µg/m³" },
+  { key: "pm25_ug_m3", label: "PM2.5 estimasi", unit: "µg/m³" },
   { key: "tvoc_ppb", label: "TVOC", unit: "ppb" },
   { key: "temperature_c", label: "Suhu", unit: "°C" },
   { key: "humidity_pct", label: "Kelembapan", unit: "%" },
@@ -185,7 +184,6 @@ export const FRAMEWORKS = [
 
 export const LIMITATIONS = [
   "Laporan ini memuat pemantauan udara ambien di titik node, bukan pengukuran emisi cerobong atau inventaris gas rumah kaca.",
-  "Debu optik bukan PM2.5 tervalidasi kecuali node ditandai tervalidasi.",
   "Hasil model GRU adalah estimasi dan dipisahkan dari pembacaan terukur.",
   "Data tidak menetapkan sumber pencemar, kepatuhan regulasi, skor ESG, atau penurunan emisi.",
   "Sensor berbiaya rendah memerlukan pengujian pembanding sebelum digunakan sebagai dasar keputusan regulasi.",
@@ -226,9 +224,7 @@ export function buildReport(input: {
         Date.parse(a.created_at) <= Date.parse(to),
     )
     .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
-  const metrics = REPORT_METRICS.filter(
-    (m) => m.key !== "pm25_ug_m3" || input.node.pm25_validated,
-  ).map((m) => summarizeMetric(m.key, readings, input.node.rules));
+  const metrics = REPORT_METRICS.map((m) => summarizeMetric(m.key, readings, input.node.rules));
   const gru = readings.find((r) => r.gru)?.gru || null;
   return {
     report_id: reportId(input.node.id, generatedAt, input.digest || "000000"),
@@ -298,9 +294,7 @@ export function summarySentence(report: EsgReport): string {
       ? `Satu pengamatan tercatat pada ${when(report.period.to)}.`
       : `${c.reading_count} pengamatan mencakup ${number(report.period.hours || 0, 1)} jam pemantauan.`,
   ];
-  const dust = report.metrics.find(
-    (m) => m.key === (report.node.pm25_validated ? "pm25_ug_m3" : "dust_ug_m3"),
-  );
+  const dust = report.metrics.find((m) => m.key === "pm25_ug_m3");
   if (dust && dust.count)
     parts.push(
       `${dust.label} rata-rata ${number(dust.mean)} ${dust.unit} dengan nilai tertinggi ${number(dust.max)} ${dust.unit}.`,

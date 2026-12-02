@@ -32,13 +32,13 @@ test("map requests share weather variables and fetch only the new points on a pa
   assert.equal(rain.values[0][0], 0.83);
   const first = new URL(calls[0]).searchParams;
   assert.ok(first.get("current").includes("cloud_cover"));
-  assert.equal(first.get("latitude").split(",").length, 121);
+  assert.equal(first.get("latitude").split(",").length, 36);
 
-  const shifted = await map("rain", [-8, 112.1, -7, 113.1]);
-  assert.equal(shifted.west, 112.1);
+  const shifted = await map("rain", [-8, 112.2, -7, 113.2]);
+  assert.equal(shifted.west, 112.2);
   const second = new URL(calls[1]).searchParams;
-  assert.equal(second.get("latitude").split(",").length, 11);
-  assert.ok(second.get("longitude").split(",").every((value) => value === "113.100"));
+  assert.equal(second.get("latitude").split(",").length, 6);
+  assert.ok(second.get("longitude").split(",").every((value) => value === "113.200"));
 
   assert.equal((await map("pm25")).values[0][0], 9);
   assert.equal((await map("aqi")).values[0][0], 24);
@@ -56,15 +56,19 @@ test("cold map views cannot use more than the app's minute allowance", async () 
     return response;
   }, () => time);
 
-  await map("rain");
-  await map("rain", [-10, 115, -9, 116]);
-  await assert.rejects(map("rain", [-12, 117, -11, 118]), { status: 503 });
-  assert.equal(points, 242);
-  assert.equal((await map("temperature")).values[0][0], 30);
-  assert.equal(points, 242);
+  // With TARGET_POINTS=81, a 1.5x1.5 degree view uses step=0.2 (9x9 = 81 pts).
+  // 11 non-overlapping cold views = 891 pts (<= 900/min); the 12th view exceeds the 900/min budget.
+  for (let i = 0; i < 11; i++) {
+    await map("rain", [-10, 95 + i * 3, -8.5, 96.5 + i * 3]);
+  }
+  await assert.rejects(map("rain", [-6, 130, -4.5, 131.5]), { status: 503 });
+  const totalBeforeLimit = points;
+  assert.equal(totalBeforeLimit, 891);
+  assert.equal((await map("temperature", [-10, 95, -8.5, 96.5])).values[0][0], 30);
+  assert.equal(points, totalBeforeLimit);
   time += 60_000;
-  await map("rain", [-12, 117, -11, 118]);
-  assert.equal(points, 363);
+  await map("rain", [-6, 130, -4.5, 131.5]);
+  assert.equal(points, 891 + 81);
 });
 
 test("a provider quota limit pauses both map and forecast calls while retaining real map data", async () => {
@@ -81,7 +85,7 @@ test("a provider quota limit pauses both map and forecast calls while retaining 
   const map = api(openMeteo, now);
   const forecasts = weatherService({ request, openMeteo, now });
   await map("rain");
-  clock += 31 * 60_000;
+  clock += 46 * 60_000;
   limited = true;
   const stale = await map("rain");
   assert.equal(stale.stale, true);
@@ -103,7 +107,7 @@ test("stale map data comes back immediately while one refresh replaces it", { ti
   }, () => clock);
 
   await map("temperature");
-  clock += 31 * 60_000;
+  clock += 46 * 60_000;
   try {
     const [temperature, rain] = await Promise.all([map("temperature"), map("rain")]);
     assert.equal(temperature.stale, true);

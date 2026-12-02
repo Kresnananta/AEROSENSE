@@ -9,7 +9,7 @@ import type {
 export const DEMO_NOTICE =
   "Data simulasi. Bukan hasil pengukuran lapangan; informasi wilayah dari API ditampilkan terpisah.";
 
-const demoCoordinates = [
+const koordinatDemo = [
   [-7.2309, 112.7227],
   [-7.2518, 112.7083],
   [-7.2374, 112.7486],
@@ -27,44 +27,48 @@ const demoCoordinates = [
   [-7.2713, 112.6901],
   [-7.3351, 112.7798],
 ];
-export const DEMO_POINTS = demoCoordinates.map(([latitude, longitude], i) => ({
-  id: `demo-sby-${String(i + 1).padStart(2, "0")}`,
-  name: `Surabaya ${String(i + 1).padStart(2, "0")}`,
+export const DEMO_POINTS = koordinatDemo.map(([latitude, longitude], indeks) => ({
+  id: `demo-sby-${String(indeks + 1).padStart(2, "0")}`,
+  name: `Surabaya ${String(indeks + 1).padStart(2, "0")}`,
   latitude,
   longitude,
 }));
-const round = (v: number, places = 1) => Number(v.toFixed(places));
-const iso = (v: number) => new Date(v).toISOString();
+const pembulatan = (nilai: number, desimal = 1) => Number(nilai.toFixed(desimal));
+const waktuISO = (nilai: number) => new Date(nilai).toISOString();
 export function demoHistory(index: number, now = Date.now()): Reading[] {
-  const end = Math.floor(now / 60000) * 60000 - (index === 15 ? 45 : 1) * 60000;
-  return Array.from({ length: 96 }, (_, j) => {
-    const at = end - j * 15 * 60000;
-    const hour = new Date(at + 7 * 3600000).getUTCHours();
-    const daylight = Math.sin(((hour - 8) * Math.PI) / 12);
-    const wave = Math.sin(j * 0.29 + index * 0.8);
-    const bump = [4, 7, 10].includes(index) ? 11 * Math.exp(-Math.pow((j - 4) / 5, 2)) : 0;
+  const akhirWaktu = Math.floor(now / 60000) * 60000 - (index === 15 ? 45 : 1) * 60000;
+  return Array.from({ length: 96 }, (_, indeksWaktu) => {
+    const waktuPembacaan = akhirWaktu - indeksWaktu * 15 * 60000;
+    const jamWib = new Date(waktuPembacaan + 7 * 3600000).getUTCHours();
+    const faktorSiang = Math.sin(((jamWib - 8) * Math.PI) / 12);
+    const fluktuasi = Math.sin(indeksWaktu * 0.29 + index * 0.8);
+    const lonjakan = [4, 7, 10].includes(index)
+      ? 11 * Math.exp(-Math.pow((indeksWaktu - 4) / 5, 2))
+      : 0;
     const metrics = {
-      temperature_c: round(28.4 + 2.5 * daylight + (index % 4) * 0.3 + wave * 0.15),
-      humidity_pct: round(74 - 8 * daylight - (index % 3) * 1.2 - wave),
-      tvoc_ppb: Math.round(95 + index * 6 + 14 * wave + bump * 3),
-      eco2_ppm: Math.round(460 + index * 12 + 18 * wave + bump * 2),
-      dust_ug_m3: round(
+      temperature_c: pembulatan(28.4 + 2.5 * faktorSiang + (index % 4) * 0.3 + fluktuasi * 0.15),
+      humidity_pct: pembulatan(74 - 8 * faktorSiang - (index % 3) * 1.2 - fluktuasi),
+      tvoc_ppb: Math.round(95 + index * 6 + 14 * fluktuasi + lonjakan * 3),
+      pm25_ug_m3: pembulatan(
         22 +
           index * 1.3 +
-          3 * wave +
-          bump +
+          3 * fluktuasi +
+          lonjakan +
           ([10, 13].includes(index) ? 28 : [4, 7].includes(index) ? 10 : 0),
       ),
     };
     return {
-      id: `${DEMO_POINTS[index].id}-${j}`,
+      id: `${DEMO_POINTS[index].id}-${indeksWaktu}`,
       node_id: DEMO_POINTS[index].id,
-      observed_at: iso(at),
+      observed_at: waktuISO(waktuPembacaan),
       metrics,
-      raw_metrics: { ...metrics, dust_ug_m3: round(metrics.dust_ug_m3 + 0.6 * Math.cos(j * 0.6)) },
+      raw_metrics: {
+        ...metrics,
+        pm25_ug_m3: pembulatan(metrics.pm25_ug_m3 + 0.6 * Math.cos(indeksWaktu * 0.6)),
+      },
       gru: {
-        target: "dust_ug_m3",
-        value: round(metrics.dust_ug_m3 + 0.9 * Math.sin(j * 0.2 + index)),
+        target: "pm25_ug_m3",
+        value: pembulatan(metrics.pm25_ug_m3 + 0.9 * Math.sin(indeksWaktu * 0.2 + index)),
         model_version: "demo-illustration-not-inference",
         horizon_seconds: 0,
       },
@@ -73,49 +77,49 @@ export function demoHistory(index: number, now = Date.now()): Reading[] {
   });
 }
 export function demoNodes(role = "viewer", now = Date.now()): LiveNode[] {
-  return DEMO_POINTS.map((p, i) => {
-    const reading = demoHistory(i, now)[0];
-    const stale = i === 15;
+  return DEMO_POINTS.map((titik, indeks) => {
+    const pembacaan = demoHistory(indeks, now)[0];
+    const kedaluwarsa = indeks === 15;
     return {
-      ...p,
+      ...titik,
       location_id: "demo-surabaya",
-      gateway_id: `demo-gateway-${1 + Math.floor(i / 8)}`,
-      pm25_validated: false,
+      gateway_id: `demo-gateway-${1 + Math.floor(indeks / 8)}`,
+      pm25_validated: true,
       calibration_version: null,
       role,
-      rules: demoRules(i, now),
+      rules: demoRules(indeks, now),
       latest: {
-        node_id: p.id,
-        name: p.name,
-        reading_id: reading.id,
-        observed_at: reading.observed_at,
-        received_at: iso(Date.parse(reading.observed_at) + 1500),
-        metrics: reading.metrics,
-        gru: reading.gru,
-        stale,
-        pm25_validated: false,
+        node_id: titik.id,
+        name: titik.name,
+        reading_id: pembacaan.id,
+        observed_at: pembacaan.observed_at,
+        received_at: waktuISO(Date.parse(pembacaan.observed_at) + 1500),
+        metrics: pembacaan.metrics,
+        gru: pembacaan.gru,
+        stale: kedaluwarsa,
+        pm25_validated: true,
         quality: {
           data_origin: "synthetic_demo",
           note: DEMO_NOTICE,
-          ...(stale ? { reason: "Contoh keterlambatan kiriman" } : {}),
+          ...(kedaluwarsa ? { reason: "Contoh keterlambatan kiriman" } : {}),
         },
       },
     };
   });
 }
 export function demoRules(index: number, now = Date.now()) {
-  const value = demoHistory(index, now)[0].metrics.dust_ug_m3!;
+  const nilai = demoHistory(index, now)[0].metrics.pm25_ug_m3!;
   return [
     {
       id: `demo-rule-${index}`,
-      metric: "dust_ug_m3",
+      metric: "pm25_ug_m3",
       high: 40,
       danger_high: 60,
       clear_below: 35,
       unit: "µg/m³",
       cooldown_seconds: 1800,
       enabled: true,
-      active: value >= 40,
+      active: nilai >= 40,
       note: "Ambang skenario demo, bukan baku mutu atau kategori kesehatan.",
     },
   ];
@@ -126,21 +130,21 @@ export function demoAlerts(index: number, now = Date.now()): Alert[] {
     {
       id: `demo-alert-${index}`,
       node_id: DEMO_POINTS[index].id,
-      metric: "dust_ug_m3",
-      value: round(42 + index * 1.2),
+      metric: "pm25_ug_m3",
+      value: pembulatan(42 + index * 1.2),
       threshold: 40,
       unit: "µg/m³",
-      created_at: iso(now - 22 * 60000),
-      acknowledged_at: index % 3 === 0 ? iso(now - 15 * 60000) : null,
+      created_at: waktuISO(now - 22 * 60000),
+      acknowledged_at: index % 3 === 0 ? waktuISO(now - 15 * 60000) : null,
     },
   ];
 }
 export function demoEnvironment(index: number, now = Date.now()): EnvironmentResponse {
-  const point = DEMO_POINTS[index],
-    areaId = `demo-area-${point.id}`;
-  const valid = iso(now - 5 * 60000),
-    until = iso(now + 3600000);
-  const specs: [string, string, number | string, string, string, string][] = [
+  const titik = DEMO_POINTS[index],
+    idArea = `demo-area-${titik.id}`;
+  const waktuValid = waktuISO(now - 5 * 60000),
+    berlakuSampai = waktuISO(now + 3600000);
+  const spesifikasi: [string, string, number | string, string, string, string][] = [
     ["weather", "Suhu udara", 31.2, "°C", "model", "Open-Meteo · simulasi"],
     ["weather", "Kelembapan udara", 68, "%", "model", "Open-Meteo · simulasi"],
     ["weather", "Kecepatan angin", 11.5, "km/jam", "model", "Open-Meteo · simulasi"],
@@ -182,28 +186,30 @@ export function demoEnvironment(index: number, now = Date.now()): EnvironmentRes
       "BMKG · simulasi",
     ],
   ];
-  const facts: EnvironmentFact[] = specs.map(([category, label, value, unit, kind, source], i) => ({
-    id: `${areaId}-fact-${i}`,
-    area_id: areaId,
-    category,
+  const fakta: EnvironmentFact[] = spesifikasi.map(
+    ([kategori, label, nilai, satuan, jenis, sumber], indeks) => ({
+    id: `${idArea}-fact-${indeks}`,
+    area_id: idArea,
+    category: kategori,
     label,
-    value,
-    unit,
-    kind,
-    source,
+    value: nilai,
+    unit: satuan,
+    kind: jenis,
+    source: sumber,
     source_url:
-      category === "fire"
+      kategori === "fire"
         ? "https://firms.modaps.eosdis.nasa.gov/"
-        : category === "earthquake"
+        : kategori === "earthquake"
           ? "https://data.bmkg.go.id/gempabumi/"
           : "https://open-meteo.com/",
-    valid_at: kind === "forecast" ? iso(now + 3600000) : valid,
-    fresh_until: until,
+    valid_at: jenis === "forecast" ? waktuISO(now + 3600000) : waktuValid,
+    fresh_until: berlakuSampai,
     stale: false,
-    spatial_context: `Surabaya · titik simulasi ${point.latitude}, ${point.longitude}. ${DEMO_NOTICE}`,
+    spatial_context: `Surabaya · titik simulasi ${titik.latitude}, ${titik.longitude}. ${DEMO_NOTICE}`,
     data_origin: "synthetic_demo",
-  }));
-  const summary: [string, string, string, string, string][] = [
+  }),
+  );
+  const ringkasan: [string, string, string, string, string][] = [
     [
       "weather",
       "Cuaca terasa hangat",
@@ -249,36 +255,37 @@ export function demoEnvironment(index: number, now = Date.now()): EnvironmentRes
   ];
   return {
     area: {
-      id: areaId,
-      name: `Surabaya · ${point.name}`,
-      latitude: point.latitude,
-      longitude: point.longitude,
+      id: idArea,
+      name: `Surabaya · ${titik.name}`,
+      latitude: titik.latitude,
+      longitude: titik.longitude,
       coordinate_source: "synthetic_robot_node",
     },
-    facts,
+    facts: fakta,
     providers: [
       {
         provider: "synthetic_demo",
-        last_attempt_at: valid,
+        last_attempt_at: waktuValid,
         last_error: null,
-        refresh_after: until,
-        facts,
+        refresh_after: berlakuSampai,
+        facts: fakta,
       },
     ],
-    insights: summary.map(([category, title, action, tone, period]) => ({
-      category,
-      title,
+    insights: ringkasan.map(([kategori, judul, tindakan, nada, periode]) => ({
+      category: kategori,
+      title: judul,
       body: DEMO_NOTICE,
-      action,
-      tone,
-      period,
+      action: tindakan,
+      tone: nada,
+      period: periode,
       available: true,
-      fact_ids: facts.filter((f) => f.category === category).map((f) => f.id),
-      valid_at: facts.find((f) => f.category === category)?.valid_at || valid,
-      fresh_until: until,
+      fact_ids: fakta.filter((itemFakta) => itemFakta.category === kategori).map((itemFakta) => itemFakta.id),
+      valid_at:
+        fakta.find((itemFakta) => itemFakta.category === kategori)?.valid_at || waktuValid,
+      fresh_until: berlakuSampai,
       method: "scripted-demo",
     })),
     summary_method: "scripted-demo-not-live-api",
-    fetched_at: iso(now),
+    fetched_at: waktuISO(now),
   };
 }

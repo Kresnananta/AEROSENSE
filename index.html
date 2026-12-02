@@ -64,21 +64,51 @@
   </head>
   <body>
     <div id="root">
+      <div
+        role="status"
+        aria-label="Memuat AEROSENSE"
+        style="min-height:100dvh;display:grid;place-items:center;background:linear-gradient(180deg,#eef6ff 0%,#e2effe 100%);padding:24px;font-family:'Plus Jakarta Sans','Public Sans',system-ui,sans-serif"
+      >
+        <div style="display:grid;justify-items:center;gap:14px;text-align:center">
+          <img
+            src="/assets/brand/aerosense-mark.png"
+            alt=""
+            width="56"
+            height="56"
+            style="border-radius:16px;box-shadow:0 12px 30px rgba(8,104,220,0.16)"
+          />
+          <div style="font-size:18px;font-weight:700;letter-spacing:-0.02em;color:#0b2342">
+            AERO<span style="color:#0868dc">SENSE</span>
+          </div>
+          <div
+            style="width:140px;height:4px;border-radius:999px;background:rgba(8,104,220,0.14);overflow:hidden;position:relative"
+          >
+            <div
+              style="width:45%;height:100%;border-radius:999px;background:#0868dc;animation:aeroBoot 1.2s ease-in-out infinite"
+            ></div>
+          </div>
+        </div>
+      </div>
+      <style>
+        @keyframes aeroBoot {
+          0% { transform: translateX(-110%); }
+          50% { transform: translateX(130%); }
+          100% { transform: translateX(240%); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          @keyframes aeroBoot {
+            0%, 100% { transform: translateX(60%); }
+          }
+        }
+      </style>
+    </div>
+    <noscript>
       <main style="max-width:760px;margin:48px auto;padding:0 20px;font-family:'Public Sans',system-ui,sans-serif;color:#102436;line-height:1.6">
         <h1>Kenali udara dan cuaca di sekitar Anda bersama AEROSENSE</h1>
         <p>
           AEROSENSE adalah sistem pemantauan kualitas udara dan lingkungan untuk kawasan industri dan pemukiman di Indonesia.
-          Platform ini menggabungkan pembacaan sensor langsung di lapangan, riwayat deret waktu, estimasi kondisi wilayah, serta asisten AERO-BOT.
+          Aktifkan JavaScript untuk membuka pemantauan interaktif, peta sensor, dan asisten AERO-BOT.
         </p>
-        <section>
-          <h2>Kemampuan Utama Platform</h2>
-          <ul>
-            <li>Pemantauan titik sensor aktif untuk debu partikulat, suhu, kelembapan, dan ambang bahaya operator.</li>
-            <li>Hub Lingkungan terpadu untuk prakiraan cuaca per jam, kualitas udara wilayah, kondisi tanah, titik panas, sungai, dan info gempa.</li>
-            <li>Peta sebaran sensor interaktif di seluruh Indonesia beserta layer kondisi wilayah.</li>
-            <li>Asisten AERO-BOT dan integrasi WATERSENSE untuk peringatan dini serta tindak lanjut otomatis.</li>
-          </ul>
-        </section>
         <nav aria-label="Tautan utama">
           <a href="/dashboard">Buka Dashboard</a> ·
           <a href="/environment">Hub Lingkungan</a> ·
@@ -87,7 +117,7 @@
           <a href="/login">Masuk</a>
         </nav>
       </main>
-    </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -13,9 +13,14 @@ export type Grid = {
 };
 
 export function filledGrid(values: (number | null)[][]) {
-  const known = values.flat().filter((v): v is number => typeof v === "number");
-  const mean = known.length ? known.reduce((a, b) => a + b, 0) / known.length : 0;
-  return values.map((row) => row.map((v) => (typeof v === "number" ? v : mean)));
+  const nilaiTersedia = values.flat().filter((value): value is number => typeof value === "number");
+  const rataRata =
+    nilaiTersedia.length
+      ? nilaiTersedia.reduce((total, value) => total + value, 0) / nilaiTersedia.length
+      : 0;
+  return values.map((row) =>
+    row.map((value) => (typeof value === "number" ? value : rataRata)),
+  );
 }
 export const cr = (p0: number, p1: number, p2: number, p3: number, t: number) =>
   p1 + 0.5 * t * (p2 - p0 + t * (2 * p0 - 5 * p1 + 4 * p2 - p3 + t * (3 * (p1 - p2) + p3 - p0)));
@@ -39,14 +44,33 @@ export function mc(p0: number, p1: number, p2: number, p3: number, t: number) {
 }
 
 export function sample(g: Grid, v: number[][], lat: number, lng: number, monotone = false) {
-  const gy = (lat - g.south) / g.step,
-    gx = (lng - g.west) / g.step;
-  if (gy < 0 || gx < 0 || gy > g.rows - 1 || gx > g.cols - 1) return null;
-  const at = (i: number, j: number) =>
-    v[Math.min(g.rows - 1, Math.max(0, i))][Math.min(g.cols - 1, Math.max(0, j))];
-  const i = Math.min(Math.floor(gy), g.rows - 2),
-    j = Math.min(Math.floor(gx), g.cols - 2);
-  const interp = monotone ? mc : cr;
-  const rowAt = (r: number) => interp(at(r, j - 1), at(r, j), at(r, j + 1), at(r, j + 2), gx - j);
-  return interp(rowAt(i - 1), rowAt(i), rowAt(i + 1), rowAt(i + 2), gy - i);
+  const posisiBaris = (lat - g.south) / g.step,
+    posisiKolom = (lng - g.west) / g.step;
+  if (
+    posisiBaris < 0 ||
+    posisiKolom < 0 ||
+    posisiBaris > g.rows - 1 ||
+    posisiKolom > g.cols - 1
+  )
+    return null;
+  const nilaiPada = (baris: number, kolom: number) =>
+    v[Math.min(g.rows - 1, Math.max(0, baris))][Math.min(g.cols - 1, Math.max(0, kolom))];
+  const indeksBaris = Math.min(Math.floor(posisiBaris), g.rows - 2),
+    indeksKolom = Math.min(Math.floor(posisiKolom), g.cols - 2);
+  const interpolasi = monotone ? mc : cr;
+  const nilaiBaris = (baris: number) =>
+    interpolasi(
+      nilaiPada(baris, indeksKolom - 1),
+      nilaiPada(baris, indeksKolom),
+      nilaiPada(baris, indeksKolom + 1),
+      nilaiPada(baris, indeksKolom + 2),
+      posisiKolom - indeksKolom,
+    );
+  return interpolasi(
+    nilaiBaris(indeksBaris - 1),
+    nilaiBaris(indeksBaris),
+    nilaiBaris(indeksBaris + 1),
+    nilaiBaris(indeksBaris + 2),
+    posisiBaris - indeksBaris,
+  );
 }

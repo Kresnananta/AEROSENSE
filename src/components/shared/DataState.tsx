@@ -24,9 +24,8 @@ export function DataState({
 }) {
   if (loading) {
     return (
-      <div className="aero-skeleton-panel" role="status" aria-label="Memuat data">
-        <div className="aero-skeleton aero-skeleton-title" />
-        <div className="aero-skeleton aero-skeleton-sub" />
+      <div className="aero-skeleton-panel" role="status" aria-busy="true" aria-label="Memuat data">
+        <div className="aero-skeleton aero-skeleton-hero" />
         <div className="aero-skeleton-grid">
           <div className="aero-skeleton aero-skeleton-card" />
           <div className="aero-skeleton aero-skeleton-card" />

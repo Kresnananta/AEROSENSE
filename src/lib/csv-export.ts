@@ -5,31 +5,31 @@ type Cell = string | number | boolean | null | undefined;
 
 export function csvCell(value: Cell): string {
   if (value == null || (typeof value === "number" && !Number.isFinite(value))) return '""';
-  let text = String(value);
-  if (typeof value === "string" && /^\s*[=+@\-\t\r\n]/.test(value)) text = "'" + text;
-  return '"' + text.replace(/"/g, '""') + '"';
+  let teks = String(value);
+  if (typeof value === "string" && /^\s*[=+@\-\t\r\n]/.test(value)) teks = "'" + teks;
+  return '"' + teks.replace(/"/g, '""') + '"';
 }
 
 export function csvDocument(rows: Cell[][]): string {
-  return "\uFEFF" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
+  return "\uFEFF" + rows.map((baris) => baris.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }
 
 export function readingsCsv(node: LiveNode, readings: Reading[], includeModel = false): string {
-  const keys = Object.keys(metricLabels);
-  const headers = [
+  const kunciMetrik = Object.keys(metricLabels);
+  const judulKolom = [
     "Waktu pengamatan UTC",
     "Waktu pengamatan WIB",
     "Perangkat",
     "Lokasi",
     "Lintang",
     "Bujur",
-    ...keys.map((k) => metricLabels[k].join(" (") + ")"),
+    ...kunciMetrik.map((kunci) => metricLabels[kunci].join(" (") + ")"),
     "Mutu pembacaan",
     "Asal data",
   ];
   if (includeModel)
-    headers.push(
-      ...keys.map((k) => "Input mentah — " + metricLabels[k].join(" (") + ")"),
+    judulKolom.push(
+      ...kunciMetrik.map((kunci) => "Input mentah — " + metricLabels[kunci].join(" (") + ")"),
       "Parameter model",
       "Estimasi model",
       "Horizon model (detik)",
@@ -37,46 +37,50 @@ export function readingsCsv(node: LiveNode, readings: Reading[], includeModel = 
       "Hash data mentah",
       "Tugas model",
       "Mode model",
-      ...keys.map((k) => "Estimasi GRU — " + metricLabels[k].join(" (") + ")"),
-      ...keys.map((k) => "Skor gangguan — " + metricLabels[k][0]),
-      ...keys.map((k) => "Ambang skor gangguan — " + metricLabels[k][0]),
+      ...kunciMetrik.map((kunci) => "Estimasi GRU — " + metricLabels[kunci].join(" (") + ")"),
+      ...kunciMetrik.map((kunci) => "Skor gangguan — " + metricLabels[kunci][0]),
+      ...kunciMetrik.map((kunci) => "Ambang skor gangguan — " + metricLabels[kunci][0]),
       "Parameter perlu diperiksa",
     );
   return csvDocument([
-    headers,
-    ...readings.map((r) => {
-      const provenance = r.processing?.data_origin;
-      const row: Cell[] = [
-        r.observed_at,
-        r.observed_at ? dateLabel(r.observed_at) : "",
+    judulKolom,
+    ...readings.map((pembacaan) => {
+      const asalData = pembacaan.processing?.data_origin;
+      const baris: Cell[] = [
+        pembacaan.observed_at,
+        pembacaan.observed_at ? dateLabel(pembacaan.observed_at) : "",
         node.name,
         node.location_id,
         node.latitude,
         node.longitude,
-        ...keys.map((k) => (k === "pm25_ug_m3" && !node.pm25_validated ? null : r.metrics[k])),
-        r.quality?.invalid === true ? "Tidak valid" : "Tidak ditandai invalid",
-        typeof provenance === "string" ? provenance : "Tidak dicantumkan",
+        ...kunciMetrik.map((kunci) =>
+          kunci === "pm25_ug_m3" && !node.pm25_validated ? null : pembacaan.metrics[kunci],
+        ),
+        pembacaan.quality?.invalid === true ? "Tidak valid" : "Tidak ditandai invalid",
+        typeof asalData === "string" ? asalData : "Tidak dicantumkan",
       ];
       if (includeModel)
-        row.push(
-          ...keys.map((k) =>
-            k === "pm25_ug_m3" && !node.pm25_validated ? null : r.raw_metrics?.[k],
+        baris.push(
+          ...kunciMetrik.map((kunci) =>
+            kunci === "pm25_ug_m3" && !node.pm25_validated ? null : pembacaan.raw_metrics?.[kunci],
           ),
-          r.gru?.target,
-          r.gru?.value,
-          r.gru?.horizon_seconds,
-          r.gru?.model_version,
-          r.raw_sha256,
-          r.gru?.task,
-          r.gru?.mode,
-          ...keys.map((k) =>
-            k === "pm25_ug_m3" && !node.pm25_validated ? null : gruEstimates(r.gru)[k],
+          pembacaan.gru?.target,
+          pembacaan.gru?.value,
+          pembacaan.gru?.horizon_seconds,
+          pembacaan.gru?.model_version,
+          pembacaan.raw_sha256,
+          pembacaan.gru?.task,
+          pembacaan.gru?.mode,
+          ...kunciMetrik.map((kunci) =>
+            kunci === "pm25_ug_m3" && !node.pm25_validated
+              ? null
+              : gruEstimates(pembacaan.gru)[kunci],
           ),
-          ...keys.map((k) => r.gru?.fault_scores?.[k]),
-          ...keys.map((k) => r.gru?.thresholds?.[k]),
-          r.gru?.suspect?.map((k) => metricLabels[k]?.[0] || k).join("; "),
+          ...kunciMetrik.map((kunci) => pembacaan.gru?.fault_scores?.[kunci]),
+          ...kunciMetrik.map((kunci) => pembacaan.gru?.thresholds?.[kunci]),
+          pembacaan.gru?.suspect?.map((kunci) => metricLabels[kunci]?.[0] || kunci).join("; "),
         );
-      return row;
+      return baris;
     }),
   ]);
 }
@@ -110,17 +114,17 @@ export function rulesCsv(
       "Aktif",
       "Lingkup",
     ],
-    ...rules.map((r) => [
+    ...rules.map((aturan) => [
       exportedAt,
       node.name,
       node.location_id,
-      metricLabels[r.metric]?.[0] || r.metric,
-      r.unit,
-      r.high,
-      r.danger_high,
-      r.clear_below,
-      r.cooldown_seconds,
-      r.enabled ? "Ya" : "Tidak",
+      metricLabels[aturan.metric]?.[0] || aturan.metric,
+      aturan.unit,
+      aturan.high,
+      aturan.danger_high,
+      aturan.clear_below,
+      aturan.cooldown_seconds,
+      aturan.enabled ? "Ya" : "Tidak",
       "Konfigurasi operasional saat ekspor",
     ]),
   ]);

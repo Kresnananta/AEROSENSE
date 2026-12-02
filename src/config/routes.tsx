@@ -75,7 +75,13 @@ const RobotScreenPage = lazy(() =>
 export function AppRouter() {
   return (
     <BrowserRouter>
-      <Suspense fallback={<DataState loading />}>
+      <Suspense
+        fallback={
+          <div className="app-route-fallback">
+            <DataState loading />
+          </div>
+        }
+      >
         <Routes>
           <Route path={ROUTES.LOGIN} element={<LoginPage />} />
           <Route path={ROUTES.REGISTER} element={<RegisterPage />} />

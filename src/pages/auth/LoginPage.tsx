@@ -46,17 +46,17 @@ export function LoginPage() {
               <div className="demo-login">
                 <strong>Pilih akses</strong>
                 <div>
-                  {DEMO_ACCOUNTS.map((a) => (
+                  {DEMO_ACCOUNTS.map((akun) => (
                     <button
                       type="button"
-                      key={a.role}
+                      key={akun.role}
                       onClick={() => {
-                        setEmail(a.email);
-                        setPassword(a.password);
+                        setEmail(akun.email);
+                        setPassword(akun.password);
                         setError("");
                       }}
                     >
-                      {a.label} <ArrowRight size={14} />
+                      {akun.label} <ArrowRight size={14} />
                     </button>
                   ))}
                 </div>

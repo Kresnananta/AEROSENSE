@@ -5,61 +5,70 @@ export function useLiveData<T>(path: string | null, interval = 30000, authentica
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(!!path);
   const [revision, setRevision] = useState(0);
-  const [loadedPath, setLoadedPath] = useState<string | null>(null);
-  const generation = useRef(0);
+  const [jalurTermuat, setJalurTermuat] = useState<string | null>(null);
+  const generasiPermintaan = useRef(0);
   const refresh = useCallback(() => setRevision((n) => n + 1), []);
   useEffect(() => {
-    const current = ++generation.current;
+    const generasiSaatIni = ++generasiPermintaan.current;
     if (!path) {
       setData(null);
       setLoading(false);
       setError("");
       return;
     }
-    const controller = new AbortController();
-    let timer: ReturnType<typeof setTimeout>;
+    const pengendaliPermintaan = new AbortController();
+    let pengaturWaktu: ReturnType<typeof setTimeout>;
     setData(null);
     setError("");
     setLoading(true);
-    async function load() {
+    async function muatData() {
       try {
-        const result = await apiRequest<T>(
+        const hasil = await apiRequest<T>(
           path!,
           {
-            signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]),
+            signal: AbortSignal.any([
+              pengendaliPermintaan.signal,
+              AbortSignal.timeout(20000),
+            ]),
           },
           authenticated,
         );
-        if (generation.current === current && !controller.signal.aborted) {
-          setData(result);
+        if (
+          generasiPermintaan.current === generasiSaatIni &&
+          !pengendaliPermintaan.signal.aborted
+        ) {
+          setData(hasil);
           setError("");
-          setLoadedPath(path);
+          setJalurTermuat(path);
         }
-      } catch (e) {
-        if (!controller.signal.aborted && generation.current === current) {
-          setError(e instanceof Error ? e.message : "Data belum tersedia.");
-          setLoadedPath(path);
+      } catch (galat) {
+        if (
+          !pengendaliPermintaan.signal.aborted &&
+          generasiPermintaan.current === generasiSaatIni
+        ) {
+          setError(galat instanceof Error ? galat.message : "Data belum tersedia.");
+          setJalurTermuat(path);
         }
       } finally {
-        if (!controller.signal.aborted) {
+        if (!pengendaliPermintaan.signal.aborted) {
           setLoading(false);
-          timer = setTimeout(() => {
-            if (!document.hidden) void load();
-            else timer = setTimeout(load, interval);
+          pengaturWaktu = setTimeout(() => {
+            if (!document.hidden) void muatData();
+            else pengaturWaktu = setTimeout(muatData, interval);
           }, interval);
         }
       }
     }
-    void load();
+    void muatData();
     return () => {
-      controller.abort();
-      clearTimeout(timer);
+      pengendaliPermintaan.abort();
+      clearTimeout(pengaturWaktu);
     };
   }, [path, interval, authenticated, revision]);
   return {
-    data: loadedPath === path ? data : null,
+    data: jalurTermuat === path ? data : null,
     error,
-    loading: loading || (!!path && loadedPath !== path),
+    loading: loading || (!!path && jalurTermuat !== path),
     refresh,
   };
 }

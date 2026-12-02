@@ -10,7 +10,7 @@ test("preview operators edit only valid rules while citizens remain read-only", 
     method: "POST",
     body: JSON.stringify({
       node_id: "demo-sby-01",
-      metric: "dust_ug_m3",
+      metric: "pm25_ug_m3",
       high: 45,
       danger_high: 70,
       clear_below: 35,

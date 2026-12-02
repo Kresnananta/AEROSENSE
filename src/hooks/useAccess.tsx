@@ -16,9 +16,9 @@ export const useAccess = () => useContext(AccessContext);
 
 export const ROLE_LABELS: Record<AccessRole, string> = {
   guest: "Tamu",
-  robot: "Robot AERO-BOT",
-  viewer: "Warga",
-  operator: "Pengelola kawasan",
+  robot: "Robot",
+  viewer: "Pengguna",
+  operator: "Operator",
   auditor: "Auditor",
   admin: "Admin",
 };

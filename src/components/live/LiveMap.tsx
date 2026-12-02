@@ -7,7 +7,7 @@ import { HeatField, HeatLegend, type HeatInfo, type HeatScope } from "./HeatFiel
 import type { HeatLayerKey } from "./heat-layers";
 import { DeviceLocation } from "./DeviceLocation";
 import { Link } from "react-router-dom";
-import type { GeoPoint } from "@/lib/nearby-nodes";
+import type { GeoPoint } from "@/lib/node-terdekat";
 import { ArrowUpRight } from "@/components/ui/aero-icons";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useEffect, useRef, useState } from "react";

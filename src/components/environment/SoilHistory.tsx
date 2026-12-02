@@ -13,10 +13,10 @@ const series = [
 ];
 
 export function SoilHistory({ history }: { history?: SoilHistoryPoint[] }) {
-  const ready =
+  const dataTersedia =
     history &&
-    history.filter((point) => Number.isFinite(point.moisture_pct)).length > 1 &&
-    history.some((point) => Number.isFinite(point.rain_mm));
+    history.filter((titik) => Number.isFinite(titik.moisture_pct)).length > 1 &&
+    history.some((titik) => Number.isFinite(titik.rain_mm));
   return (
     <section className="soil-history" aria-labelledby="soil-history-title">
       <h3 id="soil-history-title">Perubahan tanah dan hujan</h3>
@@ -24,7 +24,7 @@ export function SoilHistory({ history }: { history?: SoilHistoryPoint[] }) {
         Lihat kapan permukaan makin basah atau mulai mengering. Data ini memperkirakan kondisi
         lapisan 0–1 cm di sekitar titik acuan dan tidak menunjukkan risiko genangan di jalan tertentu.
       </p>
-      {ready ? (
+      {dataTersedia ? (
         <>
           <div className="soil-history-grid">
             {series.map(({ key, label, unit, color }) => (

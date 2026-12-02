@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/aero-icons";
 import { AeroMascot } from "@/components/environment/AeroMascot";
 import { useAuth } from "@/hooks/useAuth";
+import { useGsapReveal } from "@/hooks/useGsapReveal";
 import "@/styles/landing.css";
 
 const features = [
@@ -47,10 +48,12 @@ const features = [
 export function LandingPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
   const { user } = useAuth();
+  useGsapReveal(pageRef, []);
 
   return (
-    <div className="landing-page">
+    <div ref={pageRef} className="landing-page">
       <a className="landing-skip" href="#konten">
         Lewati navigasi
       </a>
@@ -90,14 +93,14 @@ export function LandingPage() {
             <a href="#fitur">Fitur</a>
             <a href="#cara-kerja">Cara kerja</a>
             <a href="#pengelola">Untuk pengelola</a>
-            <Link to={user ? "/dashboard" : "/login"} className="landing-nav-login">
+            <Link to="/dashboard" className="landing-nav-login">
               {user ? "Buka dashboard" : "Masuk"}
               <ArrowUpRight size={16} />
             </Link>
           </nav>
         </header>
         <section className="landing-hero landing-container">
-          <div className="landing-hero-copy">
+          <div className="landing-hero-copy" data-reveal>
             <h1>Kenali <span>udara dan lingkungan</span> di sekitar Anda.</h1>
             <p>
               Lihat pembacaan dari titik sensor, prakiraan hujan, dan peringatan lingkungan.
@@ -109,7 +112,7 @@ export function LandingPage() {
               </Link>
             </div>
           </div>
-          <div className="landing-hero-art">
+          <div className="landing-hero-art" data-reveal>
             <AeroMascot pose="welcome" className="landing-hero-mascot" />
           </div>
         </section>
@@ -122,7 +125,7 @@ export function LandingPage() {
           </div>
           <ul className="landing-feature-list">
             {features.map(({ title, icon: Icon, description, path }) => (
-              <li key={path}>
+              <li key={path} data-reveal>
                 <Link to={path} className="landing-feature-link" data-destination={path}
                   aria-labelledby={`fitur-${path.slice(1)}`} aria-describedby={`info-${path.slice(1)}`}>
                   <span className="landing-feature-icon"><Icon size={24} aria-hidden="true" /></span>

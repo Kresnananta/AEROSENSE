@@ -19,6 +19,7 @@
     "bootstrap": "^5.3.9",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "gsap": "^3.15.1",
     "leaflet": "^1.9.4",
     "radix-ui": "^1.6.5",
     "react": "^19.2.7",

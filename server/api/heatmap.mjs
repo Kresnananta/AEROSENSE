@@ -1,4 +1,4 @@
-const fail = (message, status = 400) => Object.assign(new Error(message), { status });
+const fail = (message, status = 400) => Object.assign(new Error(message), { status, publicMessage: message });
 
 export const LAYERS = {
   temperature: {
@@ -57,10 +57,10 @@ export const LAYERS = {
 
 const WEATHER_FIELDS = "temperature_2m,precipitation,cloud_cover,cape,wind_speed_10m,wind_direction_10m";
 const AIR_FIELDS = "pm2_5,us_aqi";
-const TARGET_POINTS = 144;
-const POINT_TTL = 30 * 60_000;
-const POINT_MAX_AGE = 6 * 60 * 60_000;
-const MAP_BUDGETS = [[60_000, 350], [3_600_000, 2_000], [86_400_000, 5_000]];
+const TARGET_POINTS = 81;
+const POINT_TTL = 45 * 60_000;
+const POINT_MAX_AGE = 12 * 60 * 60_000;
+const MAP_BUDGETS = [[60_000, 900], [3_600_000, 4_500], [86_400_000, 12_000]];
 const MAX_AXIS = 32;
 const MAX_SPAN = 60;
 
@@ -142,29 +142,43 @@ export function heatmapRoutes({ send, rate, request, now = Date.now }) {
       }
     }
     const missing = points.filter(({ key }) => (cache.get(key)?.receivedAt ?? -Infinity) <= now() - POINT_TTL);
-    const canServeCached = points.every(({ key }) =>
-      (cache.get(key)?.receivedAt ?? -Infinity) > now() - POINT_MAX_AGE,
-    );
+    const freshCount = points.filter(({ key }) => (cache.get(key)?.receivedAt ?? -Infinity) > now() - POINT_MAX_AGE).length;
+    const canServeCached = freshCount === points.length;
+    const canServePartial = freshCount >= Math.ceil(points.length * 0.5);
+    let fetchError = null;
     if (missing.length) {
       const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "").split(",")[0];
       const newPoints = [...new Map(missing.filter(({ key }) => !pending.has(key)).map((point) => [point.key, point])).values()];
       if (newPoints.length) {
         try {
-          rate("heat:" + ip, 30);
+          rate("heat:" + ip, 60);
           const update = load(layer.url, newPoints).finally(() => {
             for (const { key } of newPoints) pending.delete(key);
           });
           for (const { key } of newPoints) pending.set(key, update);
         } catch (error) {
-          if (!canServeCached) throw error;
+          fetchError = error;
+          if (!canServeCached && !canServePartial) throw error;
         }
       }
       const refresh = Promise.allSettled(new Set(missing.map(({ key }) => pending.get(key))));
-      if (!canServeCached) await refresh;
+      if (!canServeCached) {
+        const results = await refresh;
+        const rejected = results.find((r) => r.status === "rejected");
+        if (rejected && !fetchError) fetchError = rejected.reason;
+      }
     }
-    const samples = points.map(({ key }) => cache.get(key));
-    if (samples.some((sample) => !sample || sample.receivedAt <= now() - POINT_MAX_AGE))
+    const rawSamples = points.map(({ key }) => cache.get(key));
+    const usableCount = rawSamples.filter((sample) => sample && sample.receivedAt > now() - POINT_MAX_AGE).length;
+    if (usableCount < Math.ceil(points.length * 0.5)) {
+      if (fetchError) throw fetchError;
       throw fail("Data model peta belum tersedia. Coba lagi nanti.", 503);
+    }
+    const samples = rawSamples.map((sample) =>
+      sample && sample.receivedAt > now() - POINT_MAX_AGE
+        ? sample
+        : { current: {}, receivedAt: 0 },
+    );
     const gridOf = (field, precision = 10) => {
       const flat = samples.map(({ current }) => {
         const value = current[field];

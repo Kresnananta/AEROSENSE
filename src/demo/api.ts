@@ -345,8 +345,8 @@ export async function demoRequest(
     else if (/esg|emisi|industri|karbon/.test(text))
       answer =
         "Pembacaan di sekitar industri membantu pemeriksaan kondisi udara. Data ini belum menetapkan asal pencemar, jumlah emisi, atau kepatuhan ESG. Gunakan laporan pemantauan sebagai bahan koordinasi dengan pengelola lingkungan.";
-    else if (/udara|sensor|node|debu|kondisi/.test(text))
-      answer = `Contoh pembacaan ${node.name}: debu optik ${m.dust_ug_m3} µg/m³, TVOC ${m.tvoc_ppb} ppb, dan suhu ${m.temperature_c} °C. ${Number(m.dust_ug_m3) >= 40 ? "Debu melewati ambang skenario. Periksa kondisi lokasi dan perangkat." : "Debu berada di bawah ambang skenario."} Debu optik belum disebut PM2.5 tervalidasi. Data wilayah tambahan: US AQI 68.`;
+    else if (/udara|sensor|node|debu|pm2\.?5|kondisi/.test(text))
+      answer = `Contoh pembacaan ${node.name}: PM2.5 estimasi ${m.pm25_ug_m3} µg/m³, TVOC ${m.tvoc_ppb} ppb, dan suhu ${m.temperature_c} °C. ${Number(m.pm25_ug_m3) >= 40 ? "Kadar partikel melewati ambang skenario. Periksa kondisi lokasi dan perangkat." : "Kadar partikel berada di bawah ambang skenario."} Data wilayah tambahan: US AQI 68.`;
     const id = crypto.randomUUID();
     jobs.set(id, {
       id,

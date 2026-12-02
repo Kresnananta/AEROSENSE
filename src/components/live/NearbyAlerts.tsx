@@ -12,7 +12,7 @@ import {
   TriangleAlert,
 } from "@/components/ui/aero-icons";
 import { DEMO_MODE } from "@/lib/demo-mode";
-import { nearbyNodes, distanceLabel, validPoint, type GeoPoint } from "@/lib/nearby-nodes";
+import { nearbyNodes, distanceLabel, validPoint, type GeoPoint } from "@/lib/node-terdekat";
 import { useLiveData } from "@/hooks/useLiveData";
 import type { LiveNode } from "@/types/live.types";
 import { DataState } from "@/components/shared/DataState";

@@ -2318,76 +2318,6 @@ dialog.role-dialog,
   cursor: pointer;
 }
 
-/* Native select right-edge chevron breathing room & matching icon blue */
-.app-shell select {
-  padding-inline: 14px 36px !important;
-  background-position: right 14px center !important;
-}
-.app-shell .sensor-select > svg {
-  color: #0868dc !important;
-}
-.app-shell .sensor-hero[data-day-period="night"] .sensor-select > svg {
-  color: #ffffff !important;
-}
-.app-shell .live-button.secondary svg {
-  color: currentColor;
-}
-
-/* AERO-BOT web chest screen idle/standby overlay */
-.app-shell .chat-workspace {
-  position: relative;
-}
-.app-shell .robot-idle-screen {
-  position: absolute;
-  inset: 0;
-  z-index: 20;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 32px;
-  border-radius: 22px;
-  background: linear-gradient(155deg, #0d223e 0%, #12325c 58%, #0c4499 100%);
-  color: #ffffff;
-  text-align: center;
-  cursor: pointer;
-}
-.app-shell .robot-idle-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-.app-shell .robot-idle-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--aero-focus-lime);
-}
-.app-shell .robot-idle-avatar {
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  padding: 6px;
-}
-.app-shell .robot-idle-screen h2 {
-  margin: 4px 0 0;
-  font-size: 1.35rem;
-  font-weight: 700;
-  color: #ffffff;
-}
-.app-shell .robot-idle-screen p {
-  margin: 0;
-  max-width: 380px;
-  font-size: 0.92rem;
-  color: rgba(226, 240, 255, 0.85);
-}
-
 /* Compact, scannable key-value fact list inside disclosures */
 .app-shell .insight-fact-list {
   display: grid;
@@ -2474,10 +2404,19 @@ dialog.role-dialog,
   cursor: pointer;
 }
 
-/* Native select right-edge chevron breathing room & matching icon blue */
+/* Native select custom chevron with generous right padding */
+.login-page .register-select,
 .app-shell select {
-  padding-inline: 14px 36px !important;
-  background-position: right 14px center !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  padding-inline: 16px 44px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230868dc' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 16px center !important;
+  background-size: 16px 16px !important;
+}
+.app-shell .sensor-hero[data-day-period="night"] select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
 }
 .app-shell .sensor-select > svg {
   color: #0868dc !important;
@@ -2489,6 +2428,428 @@ dialog.role-dialog,
   color: currentColor;
 }
 
+/* Lazy route loading & vertical skeleton polish */
+.app-route-fallback {
+  max-width: 960px;
+  margin-inline: auto;
+  padding: 28px 18px;
+}
+.aero-skeleton-hero {
+  height: 184px;
+  border-radius: 18px;
+}
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Vertical-first shell, topbar & floating glass bottom dock */
+.app-shell-vertical {
+  overflow-x: clip;
+}
+.app-shell .app-topbar {
+  min-height: 68px;
+  padding: 10px clamp(16px, 3vw, 28px);
+  background: rgba(255, 255, 255, 0.9);
+  border-bottom: 1px solid rgba(11, 65, 148, 0.1);
+  backdrop-filter: blur(14px);
+}
+.app-shell .topbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: #0b2342;
+}
+.app-shell .topbar-brand-mark {
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(8, 104, 220, 0.14);
+}
+.app-shell .topbar-brand-word {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.app-shell .topbar-brand-word strong {
+  color: #0868dc;
+  font-weight: 800;
+}
+.app-shell .topbar-divider {
+  width: 1px;
+  height: 18px;
+  background: rgba(11, 65, 148, 0.14);
+}
+.app-shell .topbar-page-title {
+  color: #0b2342;
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 440px) {
+  .app-shell .topbar-brand-word,
+  .app-shell .topbar-divider {
+    display: none;
+  }
+}
+.app-shell .topbar-actions .topbar-alert-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid rgba(11, 65, 148, 0.14);
+  color: #0b2342;
+  box-shadow: 0 4px 12px rgba(11, 35, 66, 0.06);
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+.app-shell .topbar-actions .topbar-alert-link:hover,
+.app-shell .topbar-actions .topbar-alert-link.is-active {
+  background: #0868dc;
+  border-color: #0868dc;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+.app-shell .topbar-alert-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #d93025;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 15px;
+  text-align: center;
+}
+.app-shell .app-vertical-main {
+  width: 100%;
+  max-width: 960px;
+  margin-inline: auto;
+  padding: clamp(18px, 3vw, 28px) clamp(14px, 3vw, 24px) max(116px, calc(94px + env(safe-area-inset-bottom)));
+}
+.app-shell[data-page="/sensor-map"] .app-vertical-main {
+  max-width: 1180px;
+}
+
+.app-dock-wrap {
+  position: fixed;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(540px, calc(100vw - 24px));
+  z-index: 40;
+}
+.app-bottom-dock {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  padding: 6px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(11, 65, 148, 0.14);
+  box-shadow: 0 18px 40px rgba(11, 35, 66, 0.15);
+  backdrop-filter: blur(18px);
+}
+.app-bottom-dock .dock-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 52px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: #36506b;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, transform 120ms ease;
+}
+.app-bottom-dock .dock-item:hover {
+  background: rgba(8, 104, 220, 0.08);
+  color: #0868dc;
+}
+.app-bottom-dock .dock-item:active {
+  transform: scale(0.97);
+}
+.app-bottom-dock .dock-item.is-active {
+  background: #0868dc;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(8, 104, 220, 0.28);
+}
+.app-bottom-dock .dock-item span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-dock-sheet {
+  margin-bottom: 10px;
+  padding: 12px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(11, 65, 148, 0.14);
+  box-shadow: 0 20px 44px rgba(11, 35, 66, 0.18);
+  backdrop-filter: blur(18px);
+}
+.app-dock-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #42607d;
+  text-transform: uppercase;
+}
+.app-dock-sheet-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 999px;
+  background: #edf4fc;
+  color: #0b2342;
+  cursor: pointer;
+}
+.app-dock-sheet-list {
+  display: grid;
+  gap: 4px;
+}
+.app-dock-sheet-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 8px 12px;
+  border-radius: 13px;
+  color: #102b47;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.app-dock-sheet-item:hover {
+  background: #eef5ff;
+  color: #0868dc;
+}
+.app-dock-sheet-item.is-active {
+  background: #dceeff;
+  color: #0868dc;
+}
+
+/* Holistic Ringkasan pillars + compact vertical-friendly assist bar */
+.app-shell .env-pillar-section {
+  display: grid;
+  gap: 14px;
+}
+.app-shell .env-pillar-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+.app-shell .env-pillar-head h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #0b2342;
+}
+.app-shell .env-pillar-head p {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  color: #3f5c78;
+}
+.app-shell .env-pillar-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (min-width: 720px) {
+  .app-shell .env-pillar-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.app-shell .env-pillar-card {
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid rgba(11, 65, 148, 0.11);
+  box-shadow: 0 8px 22px rgba(11, 35, 66, 0.05);
+  color: #0b2342;
+  text-decoration: none;
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+.app-shell .env-pillar-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(8, 104, 220, 0.35);
+  box-shadow: 0 14px 28px rgba(8, 104, 220, 0.1);
+}
+.app-shell .env-pillar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.app-shell .env-pillar-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #eaf4ff;
+  color: #0868dc;
+}
+.app-shell .env-pillar-card.tone-warning .env-pillar-icon {
+  background: #fff4dd;
+  color: #9b5100;
+}
+.app-shell .env-pillar-card.tone-danger .env-pillar-icon {
+  background: #ffe8e6;
+  color: #b42318;
+}
+.app-shell .env-pillar-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: #e6f6ec;
+  color: #146c43;
+}
+.app-shell .env-pillar-badge.tone-notice {
+  background: #eaf4ff;
+  color: #085cba;
+}
+.app-shell .env-pillar-badge.tone-warning {
+  background: #fff3d6;
+  color: #8a4700;
+}
+.app-shell .env-pillar-badge.tone-danger {
+  background: #ffe5e3;
+  color: #a61b1b;
+}
+.app-shell .env-pillar-badge.tone-pending {
+  background: #eef3f8;
+  color: #46617d;
+}
+.app-shell .env-pillar-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #0b2342;
+}
+.app-shell .env-pillar-value {
+  font-size: 1.05rem;
+  font-weight: 750;
+  color: #0868dc;
+}
+.app-shell .env-pillar-card.tone-warning .env-pillar-value {
+  color: #8a4700;
+}
+.app-shell .env-pillar-card.tone-danger .env-pillar-value {
+  color: #a61b1b;
+}
+.app-shell .env-pillar-note {
+  font-size: 0.78rem;
+  color: #48647f;
+  line-height: 1.4;
+}
+
+.app-shell .aero-assist-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #f3f9ff 0%, #e5f2ff 100%);
+  border: 1px solid rgba(8, 104, 220, 0.16);
+}
+.app-shell .aero-assist-bar-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 1 1 260px;
+}
+.app-shell .aero-assist-bar-visual {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+.app-shell .aero-assist-bar-visual .aero-mascot {
+  width: 58px;
+  height: 58px;
+}
+.app-shell .aero-assist-bar .assist-copy h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0b2342;
+}
+.app-shell .aero-assist-bar .assist-copy p {
+  margin: 4px 0 0;
+  font-size: 0.86rem;
+  color: #3f5c78;
+}
+
+/* EnvironmentPage Udara actual node reading card */
+.app-shell .env-actual-card {
+  display: grid;
+  gap: 16px;
+}
+.app-shell .env-actual-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #0868dc;
+  margin-bottom: 4px;
+}
+.app-shell .env-actual-card h3 {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: #0b2342;
+}
+.app-shell .env-actual-sub {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: #48647f;
+}
+.app-shell .env-actual-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+@media (min-width: 640px) {
+  .app-shell .env-actual-metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 /* AERO-BOT web chest screen idle/standby overlay */
 .app-shell .chat-workspace {
   position: relative;
@@ -2497,28 +2858,38 @@ dialog.role-dialog,
   position: absolute;
   inset: 0;
   z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 28px 20px;
+  border-radius: 22px;
+  background: linear-gradient(160deg, #0b1c36 0%, #102b52 58%, #0848a8 100%);
+  color: #ffffff;
+  text-align: center;
+}
+.app-shell .robot-idle-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 32px;
-  border-radius: 22px;
-  background: linear-gradient(155deg, #0d223e 0%, #12325c 58%, #0c4499 100%);
-  color: #ffffff;
-  text-align: center;
-  cursor: pointer;
+  gap: 18px;
+  max-width: 400px;
+  width: 100%;
+  padding: 28px 22px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(12px);
 }
 .app-shell .robot-idle-pill {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 14px;
+  padding: 7px 15px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.14);
   border: 1px solid rgba(255, 255, 255, 0.24);
   font-size: 0.8rem;
   font-weight: 600;
+  letter-spacing: 0.02em;
 }
 .app-shell .robot-idle-dot {
   width: 8px;
@@ -2526,20 +2897,61 @@ dialog.role-dialog,
   border-radius: 999px;
   background: var(--aero-focus-lime);
 }
+.app-shell .robot-idle-visual {
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(200, 245, 59, 0.18) 0%, rgba(255, 255, 255, 0.06) 70%);
+}
 .app-shell .robot-idle-avatar {
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  padding: 6px;
+  display: block;
 }
-.app-shell .robot-idle-screen h2 {
-  margin: 4px 0 0;
-  font-size: 1.35rem;
-  font-weight: 700;
-  color: #ffffff;
+.app-shell .robot-idle-copy {
+  display: grid;
+  gap: 10px;
 }
-.app-shell .robot-idle-screen p {
+.app-shell .robot-idle-copy h2 {
   margin: 0;
-  max-width: 380px;
-  font-size: 0.92rem;
-  color: rgba(226, 240, 255, 0.85);
+  font-size: 1.4rem;
+  font-weight: 750;
+  line-height: 1.3;
+  color: #ffffff;
+  text-wrap: balance;
+}
+.app-shell .robot-idle-copy p {
+  margin: 0 auto;
+  max-width: 32ch;
+  font-size: 0.94rem;
+  line-height: 1.65;
+  color: rgba(226, 240, 255, 0.88);
+}
+.app-shell .robot-idle-wake-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: #c8f53b;
+  color: #0b2342;
+  font-size: 0.94rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(11, 28, 54, 0.28);
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+.app-shell .robot-idle-wake-btn:hover {
+  background: #d6fb5d;
+  transform: translateY(-1px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .env-pillar-card,
+  .app-bottom-dock .dock-item,
+  .app-shell .topbar-actions .topbar-alert-link,
+  .app-shell .robot-idle-wake-btn {
+    transition: none;
+  }
 }

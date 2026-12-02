@@ -429,11 +429,6 @@ export function renderEsgReportPdf(report: EsgReport, digest: string): Uint8Arra
     "Pemantauan udara ambien pada titik pemasangan; bukan inventaris emisi atau penetapan kepatuhan dan sumber pencemar. Verifikasi independen tidak termasuk dalam laporan.",
     { size: 8, color: MUTED },
   );
-  if (!report.node.pm25_validated)
-    L.paragraph("Debu optik dilaporkan sebagai indikator sensor, bukan PM2.5 tervalidasi.", {
-      size: 8,
-      color: MUTED,
-    });
   L.y += 10;
   L.keyValues([
     ["Identitas node", report.node.id],

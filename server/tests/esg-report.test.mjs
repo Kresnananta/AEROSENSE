@@ -15,7 +15,7 @@ test("ESG report summarizes readings and renders a valid PDF", async (t) => {
     id: "r" + i,
     observed_at: new Date(now - i * 5 * 60000).toISOString(),
     metrics: {
-      dust_ug_m3: 10 + i * 10,
+      pm25_ug_m3: 10 + i * 10,
       eco2_ppm: 400,
       tvoc_ppb: null,
       temperature_c: 30,
@@ -32,9 +32,9 @@ test("ESG report summarizes readings and renders a valid PDF", async (t) => {
     latitude: -7.28,
     longitude: 112.79,
     gateway_id: "g1",
-    pm25_validated: false,
+    pm25_validated: true,
     calibration_version: null,
-    rules: [{ metric: "dust_ug_m3", high: 35, danger_high: null, unit: "µg/m³", enabled: true }],
+    rules: [{ metric: "pm25_ug_m3", high: 35, danger_high: null, unit: "µg/m³", enabled: true }],
   };
   const digest = await report.sha256Hex(report.readingsFingerprintSource(readings));
   assert.match(digest, /^[a-f0-9]{64}$/);
@@ -46,13 +46,13 @@ test("ESG report summarizes readings and renders a valid PDF", async (t) => {
     recipient: "PT Penerima",
     digest,
   });
-  const dust = r.metrics.find((m) => m.key === "dust_ug_m3");
-  assert.equal(dust.count, 4);
-  assert.equal(dust.max, 110);
-  assert.equal(dust.above_threshold, 2);
+  const pm25 = r.metrics.find((m) => m.key === "pm25_ug_m3");
+  assert.equal(pm25.count, 4);
+  assert.equal(pm25.max, 110);
+  assert.equal(pm25.above_threshold, 2);
   assert.equal(r.coverage.invalid_count, 1);
   assert.equal(r.coverage.gaps, 1);
-  assert.ok(!r.metrics.some((m) => m.key === "pm25_ug_m3"));
+  assert.ok(!r.metrics.some((m) => m.key === "dust_ug_m3"));
   assert.match(r.report_id, /^AER-20261021-N1-[A-F0-9]{6}$/);
   const bytes = pdf.renderEsgReportPdf(r, digest);
   const text = Buffer.from(bytes).toString("latin1");

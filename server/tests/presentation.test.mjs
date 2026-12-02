@@ -96,8 +96,8 @@ test("weather illustrations use both the condition and the reading's time in WIB
     ["2026-11-06T11:00:00Z", 1, "cloudy-night"],
     ["2026-11-06T11:00:00Z", 2, "cloudy-night"],
     ["2026-11-06T11:00:00Z", 2, "warm-night", "Cuaca terasa hangat"],
-    ["2026-11-06T11:00:00Z", 3, "cloudy", "Cuaca terasa hangat"],
-    ["2026-11-06T13:00:00Z", 3, "cloudy"],
+    ["2026-11-06T11:00:00Z", 3, "cloudy-night", "Cuaca terasa hangat"],
+    ["2026-11-06T13:00:00Z", 3, "cloudy-night"],
     ["2026-11-06T13:00:00Z", 45, "fog-night"],
     ["2026-11-06T13:00:00Z", 63, "rain-night"],
     ["2026-11-06T13:00:00Z", 51, "drizzle-night"],
@@ -150,7 +150,7 @@ test("moderate regional air quality uses the haze illustration", () => {
 });
 test("sensor summary respects hysteresis, validation and missing readings", () => {
   const rule = {
-    metric: "dust_ug_m3",
+    metric: "pm25_ug_m3",
     enabled: true,
     high: 80,
     clear_below: 50,
@@ -158,16 +158,16 @@ test("sensor summary respects hysteresis, validation and missing readings", () =
     unit: "µg/m³",
   };
   const node = {
-    pm25_validated: false,
+    pm25_validated: true,
     latest: {
       reading_id: "test",
       stale: false,
-      metrics: { dust_ug_m3: 60, pm25_ug_m3: 200 },
+      metrics: { pm25_ug_m3: 60 },
     },
   };
   assert.equal(sensorSummary(node, [rule]).tone, "warning");
   assert.equal(sensorSummary(node, [{ ...rule, active: false }]).tone, "calm");
-  assert.doesNotMatch(sensorSummary(node, [{ ...rule, metric: "pm25_ug_m3" }]).title, /ambang/);
+  assert.doesNotMatch(sensorSummary(node, [rule]).title, /ambang/);
   assert.equal(
     sensorSummary({ ...node, latest: { ...node.latest, stale: true } }, [rule]).tone,
     "pending",
@@ -177,7 +177,7 @@ test("sensor summary respects hysteresis, validation and missing readings", () =
 
 test("node bands use sensor evidence and configured thresholds, with no invented danger level", () => {
   const rule = {
-    metric: "dust_ug_m3",
+    metric: "pm25_ug_m3",
     enabled: true,
     active: false,
     high: 40,
@@ -186,9 +186,9 @@ test("node bands use sensor evidence and configured thresholds, with no invented
     unit: "µg/m³",
   };
   const node = (value) => ({
-    pm25_validated: false,
+    pm25_validated: true,
     rules: [rule],
-    latest: { reading_id: "r1", stale: false, metrics: { dust_ug_m3: value } },
+    latest: { reading_id: "r1", stale: false, metrics: { pm25_ug_m3: value } },
   });
   assert.equal(sensorSummary(node(22)).label, "Terpantau baik");
   assert.equal(sensorSummary(node(40)).label, "Waspada");
@@ -217,38 +217,41 @@ test("node bands use sensor evidence and configured thresholds, with no invented
     "Data belum cukup",
   );
   assert.equal(
-    sensorSummary(node(22), [{ ...rule, metric: "pm25_ug_m3" }]).label,
+    sensorSummary(node(22), [{ ...rule, metric: "dust_ug_m3" }]).label,
     "Data belum cukup",
   );
 });
 
-test("displayed and exported sensor data omit legacy eCO2 while retaining TVOC and humidity", () => {
-  const metrics = { eco2_ppm: 400, tvoc_ppb: 15, humidity_pct: 57 };
+test("displayed and exported sensor data omit hidden eCO2 and dust metrics while retaining PM2.5, TVOC and humidity", () => {
+  const metrics = { eco2_ppm: 400, dust_ug_m3: 24, pm25_ug_m3: 18, tvoc_ppb: 15, humidity_pct: 57 };
   const rule = { metric: "eco2_ppm" };
+  const dustRule = { metric: "dust_ug_m3" };
   const latest = {
     metrics,
-    quality: { channels: { eco2_ppm: { flag: "suspect" }, tvoc_ppb: { flag: "suspect" } } },
+    quality: { channels: { eco2_ppm: { flag: "suspect" }, dust_ug_m3: { flag: "suspect" }, tvoc_ppb: { flag: "suspect" } } },
     gru: {
       task: "fault_detection",
       estimates: metrics,
-      fault_scores: { eco2_ppm: 0.2, tvoc_ppb: 0.8 },
-      thresholds: { eco2_ppm: 0.4, tvoc_ppb: 0.7 },
-      suspect: ["eco2_ppm", "tvoc_ppb"],
+      fault_scores: { eco2_ppm: 0.2, dust_ug_m3: 0.1, tvoc_ppb: 0.8 },
+      thresholds: { eco2_ppm: 0.4, dust_ug_m3: 0.5, tvoc_ppb: 0.7 },
+      suspect: ["eco2_ppm", "dust_ug_m3", "tvoc_ppb"],
     },
   };
   const filtered = visibleSensorResponse({
-    nodes: [{ latest, rules: [rule] }],
+    nodes: [{ latest, rules: [rule, dustRule] }],
     readings: [
       { metrics, raw_metrics: metrics, gru: { target: "eco2_ppm", value: 410 } },
+      { metrics, gru: { target: "dust_ug_m3", value: 25 } },
       { metrics, gru: { target: "tvoc_ppb", value: 16 } },
     ],
-    alerts: [rule, { metric: "tvoc_ppb" }],
+    alerts: [rule, dustRule, { metric: "tvoc_ppb" }],
   });
-  assert.doesNotMatch(JSON.stringify(filtered), /eco2_ppm/);
-  assert.deepEqual(filtered.nodes[0].latest.metrics, { tvoc_ppb: 15, humidity_pct: 57 });
+  assert.doesNotMatch(JSON.stringify(filtered), /eco2_ppm|dust_ug_m3/);
+  assert.deepEqual(filtered.nodes[0].latest.metrics, { pm25_ug_m3: 18, tvoc_ppb: 15, humidity_pct: 57 });
   assert.deepEqual(filtered.nodes[0].latest.gru.suspect, ["tvoc_ppb"]);
   assert.equal(filtered.readings[0].gru, null);
-  assert.equal(filtered.readings[1].gru.value, 16);
+  assert.equal(filtered.readings[1].gru, null);
+  assert.equal(filtered.readings[2].gru.value, 16);
   assert.equal(metrics.eco2_ppm, 400);
 });
 
@@ -260,7 +263,7 @@ test("temporary PM2.5-only status: judged on PM2.5 estimasi, a missing dust_ug_m
     latest: { reading_id: "r1", stale: false, metrics: { pm25_ug_m3: value, temperature_c: 28 } },
   });
 
-  assert.equal(sensorSummary(node(41.8), [dust, pm25]).label, "Data belum cukup");
+  assert.equal(sensorSummary(node(41.8), [dust, pm25], false).label, "Terpantau baik");
   assert.equal(sensorSummary(node(41.8), [dust, pm25], true).label, "Terpantau baik");
   assert.equal(sensorSummary(node(60), [dust, pm25], true).label, "Waspada");
   assert.equal(sensorSummary(node(160), [dust, pm25], true).label, "Bahaya");

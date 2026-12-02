@@ -7,7 +7,7 @@ import { robotCondition } from "../../../server/api/robot-condition.mjs";
 
 const number = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 });
 const time = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-const moods = {
+const suasanaRobot = {
   calm: { pose: "calm", title: "Aku sehat!", action: "Yuk, jaga udara tetap nyaman. Hindari membakar sampah." },
   warning: { pose: "watch", title: "Aku agak khawatir", action: "Jauhi sumber asap dan kurangi aktivitas berat di luar." },
   danger: { pose: "alert", title: "Aku kurang nyaman", action: "Tunda aktivitas berat di luar dan hindari area berasap." },
@@ -18,29 +18,33 @@ export function ChatSide({ node, loading, refreshFailed, fixedLocation }: { node
   const [greeting, setGreeting] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
-  const reading = node?.latest;
-  const condition = robotCondition({ latest: reading, rules: node?.rules, pm25Validated: node?.pm25_validated });
-  const band = condition?.band ?? "unknown";
-  const mood = moods[band];
-  const observed = reading?.observed_at ? new Date(reading.observed_at) : null;
-  const subtitle = condition
-    ? `${condition.metric === "pm25_ug_m3" ? "PM2.5" : "Debu sensor"} ${number.format(condition.value)} µg/m³${refreshFailed ? " · terakhir diterima" : ""}`
+  const pembacaan = node?.latest;
+  const kondisiSensor = robotCondition({
+    latest: pembacaan,
+    rules: node?.rules,
+    pm25Validated: node?.pm25_validated,
+  });
+  const tingkatKondisi = kondisiSensor?.band ?? "unknown";
+  const suasana = suasanaRobot[tingkatKondisi];
+  const waktuPembacaan = pembacaan?.observed_at ? new Date(pembacaan.observed_at) : null;
+  const ringkasanPembacaan = kondisiSensor
+    ? `${kondisiSensor.metric === "pm25_ug_m3" ? "PM2.5" : "Debu sensor"} ${number.format(kondisiSensor.value)} µg/m³${refreshFailed ? " · terakhir diterima" : ""}`
     : loading ? "Memuat pembacaan…" : refreshFailed ? "Data sensor belum dapat dimuat" : "Kondisi udara belum diketahui.";
-  const reply = greeting ? "Halo!" : mood.title;
+  const sapaanTampil = greeting ? "Halo!" : suasana.title;
   return (
-    <aside className="robot-mood" data-mood={band} aria-label="Kondisi AERO-BOT">
+    <aside className="robot-mood" data-mood={tingkatKondisi} aria-label="Kondisi AERO-BOT">
       <div className="robot-mood-scene">
-        <p className="robot-mood-bubble" role="status" key={reply}>{reply}</p>
-        <AeroMascot pose={mood.pose} greeting={greeting} />
+        <p className="robot-mood-bubble" role="status" key={sapaanTampil}>{sapaanTampil}</p>
+        <AeroMascot pose={suasana.pose} greeting={greeting} />
       </div>
       <div className="robot-mood-body">
         <div className="robot-mood-reading">
-          <p>{subtitle}</p>
+          <p>{ringkasanPembacaan}</p>
           {node && <span className="robot-mood-location"><MapPin size={14} aria-hidden="true" />{node.name}
-            {observed && Number.isFinite(observed.getTime()) && <> · <time dateTime={reading?.observed_at ?? undefined}>{time.format(observed)} WIB</time></>}
+            {waktuPembacaan && Number.isFinite(waktuPembacaan.getTime()) && <> · <time dateTime={pembacaan?.observed_at ?? undefined}>{time.format(waktuPembacaan)} WIB</time></>}
           </span>}
         </div>
-        <p className="robot-mood-tip">{band === "unknown" && (node || loading || refreshFailed || fixedLocation) ? "Cek lagi saat pembacaan tersedia." : mood.action}</p>
+        <p className="robot-mood-tip">{tingkatKondisi === "unknown" && (node || loading || refreshFailed || fixedLocation) ? "Cek lagi saat pembacaan tersedia." : suasana.action}</p>
         <div className="robot-mood-actions">
           <button type="button" className="robot-mood-greet" aria-disabled={greeting} onClick={() => {
             if (greeting) return;

@@ -11,55 +11,63 @@ type Request = {
 };
 type Queue = { requests: Request[]; locations: { id: string; nodes: string[] }[] };
 const ROLES = [
-  ["viewer", "Warga"],
-  ["robot", "Robot AERO-BOT"],
-  ["operator", "Pengelola kawasan"],
-  ["auditor", "Auditor / peneliti"],
-  ["admin", "Admin lokasi"],
+  ["viewer", "Pengguna"],
+  ["robot", "Robot"],
+  ["operator", "Operator"],
+  ["auditor", "Auditor"],
+  ["admin", "Admin"],
 ] as const;
 
 export function RoleRequestsPanel() {
-  const queue = useLiveData<Queue>("/v1/role-requests", 60000);
-  const [busy, setBusy] = useState("");
-  const [msg, setMsg] = useState("");
-  if (queue.error || !queue.data) return null;
-  async function review(r: Request, form: HTMLFormElement, action: "approve" | "reject") {
-    const f = new FormData(form);
-    setBusy(r.id);
-    setMsg("");
+  const antreanPermintaan = useLiveData<Queue>("/v1/role-requests", 60000);
+  const [permintaanDiproses, setPermintaanDiproses] = useState("");
+  const [pesanStatus, setPesanStatus] = useState("");
+  if (antreanPermintaan.error || !antreanPermintaan.data) return null;
+  async function tinjauPermintaan(
+    permintaan: Request,
+    form: HTMLFormElement,
+    action: "approve" | "reject",
+  ) {
+    const dataForm = new FormData(form);
+    setPermintaanDiproses(permintaan.id);
+    setPesanStatus("");
     try {
-      await api.post("/v1/role-requests/" + r.id, {
+      await api.post("/v1/role-requests/" + permintaan.id, {
         action,
-        location_id: String(f.get("location") || "").trim(),
-        role: f.get("role"),
-        note: f.get("note"),
+        location_id: String(dataForm.get("location") || "").trim(),
+        role: dataForm.get("role"),
+        note: dataForm.get("note"),
       });
-      setMsg(action === "approve" ? "Peran disetujui." : "Permintaan ditolak.");
-      queue.refresh();
-    } catch (e) {
-      setMsg(e instanceof Error ? e.message : "Belum tersimpan.");
+      setPesanStatus(action === "approve" ? "Peran disetujui." : "Permintaan ditolak.");
+      antreanPermintaan.refresh();
+    } catch (galat) {
+      setPesanStatus(galat instanceof Error ? galat.message : "Belum tersimpan.");
     } finally {
-      setBusy("");
+      setPermintaanDiproses("");
     }
   }
   return (
     <section className="management-rules role-requests" aria-labelledby="role-requests-title">
       <h2 id="role-requests-title">Verifikasi peran</h2>
-      {msg && <p role="status">{msg}</p>}
-      {!queue.data.requests.length ? (
+      {pesanStatus && <p role="status">{pesanStatus}</p>}
+      {!antreanPermintaan.data.requests.length ? (
         <p>Tidak ada permintaan peran yang menunggu.</p>
       ) : (
-        queue.data.requests.map((r) => (
-          <form key={r.id} className="role-request" onSubmit={(e) => e.preventDefault()}>
+        antreanPermintaan.data.requests.map((permintaan) => (
+          <form
+            key={permintaan.id}
+            className="role-request"
+            onSubmit={(e) => e.preventDefault()}
+          >
             <dl>
               <dt>Pemohon</dt>
-              <dd>{r.applicant.name || "Tanpa nama"} · {r.applicant.email}</dd>
-              {r.applicant.organization && (<><dt>Instansi</dt><dd>{r.applicant.organization}</dd></>)}
-              {r.applicant.phone && (<><dt>Telepon</dt><dd>+{r.applicant.phone}</dd></>)}
-              {r.applicant.address && (<><dt>Alamat</dt><dd>{r.applicant.address}</dd></>)}
+              <dd>{permintaan.applicant.name || "Tanpa nama"} · {permintaan.applicant.email}</dd>
+              {permintaan.applicant.organization && (<><dt>Instansi</dt><dd>{permintaan.applicant.organization}</dd></>)}
+              {permintaan.applicant.phone && (<><dt>Telepon</dt><dd>+{permintaan.applicant.phone}</dd></>)}
+              {permintaan.applicant.address && (<><dt>Alamat</dt><dd>{permintaan.applicant.address}</dd></>)}
               <dt>Diminta</dt>
-              <dd>{ROLES.find(([v]) => v === r.requested_role)?.[1]} · {new Date(r.created_at).toLocaleString("id-ID")}</dd>
-              {r.note && (<><dt>Keterangan</dt><dd>{r.note}</dd></>)}
+              <dd>{ROLES.find(([v]) => v === permintaan.requested_role)?.[1]} · {new Date(permintaan.created_at).toLocaleString("id-ID")}</dd>
+              {permintaan.note && (<><dt>Keterangan</dt><dd>{permintaan.note}</dd></>)}
             </dl>
             <label>
               Lokasi
@@ -67,7 +75,7 @@ export function RoleRequestsPanel() {
             </label>
             <label>
               Peran yang diberikan
-              <select name="role" defaultValue={r.requested_role}>
+              <select name="role" defaultValue={permintaan.requested_role}>
                 {ROLES.map(([v, l]) => (<option key={v} value={v}>{l}</option>))}
               </select>
             </label>
@@ -76,12 +84,12 @@ export function RoleRequestsPanel() {
               <input name="note" maxLength={500} />
             </label>
             <div className="role-request-actions">
-              <button type="button" className="live-button" disabled={busy === r.id}
-                onClick={(e) => { const f = e.currentTarget.form!; if (f.reportValidity()) void review(r, f, "approve"); }}>
+              <button type="button" className="live-button" disabled={permintaanDiproses === permintaan.id}
+                onClick={(e) => { const form = e.currentTarget.form!; if (form.reportValidity()) void tinjauPermintaan(permintaan, form, "approve"); }}>
                 Setujui
               </button>
-              <button type="button" className="live-button secondary" disabled={busy === r.id}
-                onClick={(e) => void review(r, e.currentTarget.form!, "reject")}>
+              <button type="button" className="live-button secondary" disabled={permintaanDiproses === permintaan.id}
+                onClick={(e) => void tinjauPermintaan(permintaan, e.currentTarget.form!, "reject")}>
                 Tolak
               </button>
             </div>
@@ -89,8 +97,8 @@ export function RoleRequestsPanel() {
         ))
       )}
       <datalist id="role-locations">
-        {queue.data.locations.map((l) => (
-          <option key={l.id} value={l.id}>{l.nodes.join(", ")}</option>
+        {antreanPermintaan.data.locations.map((lokasi) => (
+          <option key={lokasi.id} value={lokasi.id}>{lokasi.nodes.join(", ")}</option>
         ))}
       </datalist>
     </section>

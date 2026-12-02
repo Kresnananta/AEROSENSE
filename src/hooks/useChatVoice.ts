@@ -19,6 +19,9 @@ export function useChatVoice(userId: string | undefined, onTranscript: (text: st
   const audioController = useRef<AbortController | null>(null);
   const generation = useRef(0);
   const acquiring = useRef(false);
+  const canUseLocalTts =
+    typeof window !== "undefined" && typeof window.speechSynthesis !== "undefined";
+  const ttsAvailable = Boolean(configured || canUseLocalTts);
   const supported =
     typeof window !== "undefined" &&
     !!navigator.mediaDevices?.getUserMedia &&
@@ -28,6 +31,7 @@ export function useChatVoice(userId: string | undefined, onTranscript: (text: st
     audioController.current?.abort();
     player.current?.pause();
     player.current = null;
+    if (canUseLocalTts) window.speechSynthesis.cancel();
     publishRobotFace(userId, { action: "stop" });
     if (audioUrl.current) URL.revokeObjectURL(audioUrl.current);
     audioUrl.current = null;
@@ -154,6 +158,33 @@ export function useChatVoice(userId: string | undefined, onTranscript: (text: st
     }
   }
 
+  async function speakLocalTts(text: string, controller: AbortController) {
+    if (!canUseLocalTts || !text.trim()) {
+      throw new Error("Suara perangkat tidak tersedia di peramban ini.");
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "id-ID";
+    utterance.rate = 0.96;
+    const voices = window.speechSynthesis.getVoices();
+    const idVoice = voices.find((v) => v.lang.toLowerCase().startsWith("id"));
+    if (idVoice) utterance.voice = idVoice;
+
+    await new Promise<void>((resolve, reject) => {
+      utterance.onend = () => resolve();
+      utterance.onerror = () => reject(new Error("Suara perangkat gagal memutar jawaban."));
+      controller.signal.addEventListener(
+        "abort",
+        () => {
+          window.speechSynthesis.cancel();
+          resolve();
+        },
+        { once: true },
+      );
+      window.speechSynthesis.speak(utterance);
+    });
+  }
+
   async function speak(jobId?: string, text?: string, emotion?: string) {
     const id = jobId || "test";
     if (speaking === id) {
@@ -165,6 +196,18 @@ export function useChatVoice(userId: string | undefined, onTranscript: (text: st
     setSpeaking(id);
     const controller = new AbortController();
     audioController.current = controller;
+    if (!userId || !configured) {
+      try {
+        await speakLocalTts(text || "Halo, saya AERO-BOT.", controller);
+        if (!controller.signal.aborted) stopSpeaker();
+      } catch (failure) {
+        if (!controller.signal.aborted) {
+          stopSpeaker();
+          setError(failure instanceof Error ? failure.message : "Suara belum dapat diputar.");
+        }
+      }
+      return;
+    }
     try {
       const parts = jobId && text ? answerChunks(text) : [text || ""];
       const fetchPart = (part: number) =>
@@ -224,6 +267,21 @@ export function useChatVoice(userId: string | undefined, onTranscript: (text: st
       }
       stopSpeaker();
     } catch (failure) {
+      if (
+        !controller.signal.aborted &&
+        canUseLocalTts &&
+        text?.trim() &&
+        !(failure instanceof DOMException && failure.name === "NotAllowedError")
+      ) {
+        try {
+          setPreparingSpeech(false);
+          await speakLocalTts(text, controller);
+          if (!controller.signal.aborted) stopSpeaker();
+          return;
+        } catch {
+          // Fall through to surface the original speech error.
+        }
+      }
       if (!controller.signal.aborted) {
         stopSpeaker();
         setError(
@@ -238,6 +296,7 @@ export function useChatVoice(userId: string | undefined, onTranscript: (text: st
   }
   return {
     configured,
+    ttsAvailable,
     supported,
     recording,
     transcribing,
