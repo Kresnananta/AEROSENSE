@@ -43,7 +43,21 @@ function termasukGempaAtauLongsor(kabar: DisasterItem) {
   return kabar.type === "Gempa" || kabar.type === "Longsor";
 }
 
-export function DisasterNews({ compact = false }: { compact?: boolean }) {
+type DisasterLockedFilter = "Karhutla" | "Banjir" | "gempa-longsor";
+
+const LOCKED_HEADINGS: Record<DisasterLockedFilter, string> = {
+  Karhutla: "Kabar kebakaran hutan & lahan",
+  Banjir: "Kabar banjir Indonesia",
+  "gempa-longsor": "Kabar gempa & longsor Indonesia",
+};
+
+export function DisasterNews({
+  compact = false,
+  lockedFilter,
+}: {
+  compact?: boolean;
+  lockedFilter?: DisasterLockedFilter;
+}) {
   const { data, error, loading, refresh } = useLiveData<DisasterResponse>(
     "/v1/disasters",
     300000,
@@ -51,20 +65,23 @@ export function DisasterNews({ compact = false }: { compact?: boolean }) {
   );
   const [jenisFilter, setJenisFilter] = useState("Semua");
   const [tampilkanSemua, setTampilkanSemua] = useState(false);
+  const activeFilter = lockedFilter ?? jenisFilter;
+  const headingText = lockedFilter ? LOCKED_HEADINGS[lockedFilter] : "Kabar bencana Indonesia";
+  const showBmkgLink = !lockedFilter || lockedFilter === "gempa-longsor";
   const kabarTerkait = (data?.items ?? []).filter((kabar) =>
     !termasukGempaAtauLongsor(kabar) || (kabar.kind === "news" && kabar.source === "ANTARA"),
   );
   const kabarTersaring = kabarTerkait.filter((kabar) =>
-    jenisFilter === "Semua" ||
-    kabar.type === jenisFilter ||
-    (jenisFilter === "gempa-longsor" && termasukGempaAtauLongsor(kabar)),
+    activeFilter === "Semua" ||
+    kabar.type === activeFilter ||
+    (activeFilter === "gempa-longsor" && termasukGempaAtauLongsor(kabar)),
   );
   const kabarDitampilkan = kabarTersaring.slice(0, tampilkanSemua ? 24 : compact ? 2 : 3);
   return (
     <section className="disaster-section" id="kabar-bencana" aria-labelledby="disaster-heading">
       <header className="disaster-heading">
         <div>
-          <h2 id="disaster-heading">Kabar bencana Indonesia</h2>
+          <h2 id="disaster-heading">{headingText}</h2>
           <p>7 hari terakhir · Sumber publik</p>
         </div>
         <button
@@ -77,28 +94,32 @@ export function DisasterNews({ compact = false }: { compact?: boolean }) {
         </button>
       </header>
       <div className="disaster-toolbar">
-        <div className="disaster-filters" role="group" aria-label="Filter kabar bencana">
-          {pilihanFilter.map(({ value, label }) => (
-            <button
-              type="button"
-              key={value}
-              aria-pressed={jenisFilter === value}
-              onClick={() => {
-                setJenisFilter(value);
-                setTampilkanSemua(false);
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        {!lockedFilter && (
+          <div className="disaster-filters" role="group" aria-label="Filter kabar bencana">
+            {pilihanFilter.map(({ value, label }) => (
+              <button
+                type="button"
+                key={value}
+                aria-pressed={jenisFilter === value}
+                onClick={() => {
+                  setJenisFilter(value);
+                  setTampilkanSemua(false);
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="disaster-toolbar-meta">
           {data && data.status !== "unavailable" && (
             <span className="disaster-result-count" role="status">{kabarTersaring.length} kabar</span>
           )}
-          <a className="insight-text-link" href={BMKG_EARTHQUAKES_URL} target="_blank" rel="noreferrer">
-            Data gempa BMKG <ArrowUpRight size={15} aria-hidden="true" />
-          </a>
+          {showBmkgLink && (
+            <a className="insight-text-link" href={BMKG_EARTHQUAKES_URL} target="_blank" rel="noreferrer">
+              Data gempa BMKG <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+          )}
         </div>
       </div>
       {loading && !data ? (
@@ -219,11 +240,11 @@ export function DisasterNews({ compact = false }: { compact?: boolean }) {
             <p className="disaster-empty">
               {data.status === "unavailable"
                 ? "Sumber berita belum berhasil diperbarui. Coba lagi nanti."
-                : jenisFilter === "Semua"
+                : activeFilter === "Semua"
                   ? "Belum ada kabar dari sumber yang dipantau."
-                  : jenisFilter === "gempa-longsor"
+                  : activeFilter === "gempa-longsor"
                     ? "Belum ada kabar gempa atau longsor dalam 7 hari terakhir."
-                    : `Belum ada kabar ${pilihanFilter.find(({ value }) => value === jenisFilter)?.label.toLowerCase()} dalam 7 hari terakhir.`}
+                    : `Belum ada kabar ${pilihanFilter.find(({ value }) => value === activeFilter)?.label.toLowerCase()} dalam 7 hari terakhir.`}
             </p>
           )}
           {kabarTersaring.length > kabarDitampilkan.length && (

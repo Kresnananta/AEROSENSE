@@ -203,9 +203,13 @@ export function SensorOverview() {
           >
             <div className="sensor-hero-copy">
               <span className={`insight-status ${overallTone === "pending" ? "status-pending" : ""}`}>
-                {overallTone === "pending"
-                  ? "Status lingkungan"
-                  : `Status keseluruhan: ${TONE_BADGE[overallTone]}`}
+                {overallTone === "pending" ? (
+                  "Status lingkungan"
+                ) : (
+                  <>
+                    Status: <strong>{TONE_BADGE[overallTone]}</strong>
+                  </>
+                )}
               </span>
               <h2 className="sensor-status-title">{judulUtama}</h2>
               <p className="sensor-recommendation">

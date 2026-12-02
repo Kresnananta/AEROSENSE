@@ -8,6 +8,7 @@ import { robotFaceDocument } from "@/lib/robot-face-document";
 import { apiRequest } from "@/services/api";
 import { clockOffset } from "../../../robot-display/screen/timeline.js";
 import { ROBOT_SLOTS, useRobotSlot } from "@/hooks/useRobotSlot";
+import { MonitoringSelect } from "@/components/shared/MonitoringSelect";
 
 interface FaceWindow extends Window {
   aerobotDisplay?: {
@@ -175,13 +176,12 @@ export function RobotScreenPage() {
         <div className="robot-screen-controls">
           <label>
             Pilih robot
-            <select value={robot} onChange={(e) => setRobot(e.target.value)}>
-              {ROBOT_SLOTS.map((id, i) => (
-                <option key={id} value={id}>
-                  Robot {i + 1}
-                </option>
-              ))}
-            </select>
+            <MonitoringSelect
+              label="Pilih robot"
+              value={robot}
+              onValueChange={setRobot}
+              options={ROBOT_SLOTS.map((id, i) => ({ value: id, label: `Robot ${i + 1}` }))}
+            />
           </label>
           <button
             disabled={!ready}

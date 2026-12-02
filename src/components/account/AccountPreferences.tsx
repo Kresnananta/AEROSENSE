@@ -3,6 +3,7 @@ import { useLiveData } from "@/hooks/useLiveData";
 import { ROLE_LABELS, type AccessRole } from "@/hooks/useAccess";
 import { api, apiRequest } from "@/services/api";
 import { DataState } from "@/components/shared/DataState";
+import { MonitoringSelect } from "@/components/shared/MonitoringSelect";
 
 type Profile = { full_name: string | null; organization: string | null; phone: string | null; address: string | null };
 type Me = { profile: Profile | null; is_staff: boolean; memberships: { role: AccessRole }[] };
@@ -85,14 +86,20 @@ function LocationMembers() {
       <h2 id="members-title">Akses kawasan</h2>
       <div className="settings-form">
         <label>Kawasan
-          <select value={location} disabled={busy} onChange={(event) => {
-            setLocation(event.target.value);
-            setError("");
-            setStatus("");
-          }}>
-            <option value="">Pilih kawasan</option>
-            {list.data?.locations.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.id}</option>)}
-          </select>
+          <MonitoringSelect
+            label="Kawasan"
+            value={location}
+            disabled={busy}
+            options={[
+              { value: "", label: "Pilih kawasan" },
+              ...(list.data?.locations.map((item) => ({ value: item.id, label: `${item.name} · ${item.id}` })) ?? []),
+            ]}
+            onValueChange={(value) => {
+              setLocation(value);
+              setError("");
+              setStatus("");
+            }}
+          />
         </label>
         {status && <p role="status">{status}</p>}
         {error && <p role="alert">{error}</p>}
@@ -105,10 +112,17 @@ function LocationMembers() {
                 {member.editable ? (
                   <form key={member.role} onSubmit={(event) => void save(event, member)}>
                     <label className="sr-only" htmlFor={"member-" + member.user_id}>Akses {member.name}</label>
-                    <select id={"member-" + member.user_id} name="role" defaultValue={member.role} disabled={busy}>
-                      {roles.map((role) => <option key={role} value={role}>{ROLE_LABELS[role]}</option>)}
-                      <option value="">Cabut akses kawasan</option>
-                    </select>
+                    <MonitoringSelect
+                      id={"member-" + member.user_id}
+                      name="role"
+                      label={`Akses ${member.name}`}
+                      defaultValue={member.role}
+                      disabled={busy}
+                      options={[
+                        ...roles.map((role) => ({ value: role, label: ROLE_LABELS[role] })),
+                        { value: "", label: "Cabut akses kawasan" },
+                      ]}
+                    />
                     <button className="live-button secondary" disabled={busy}>Simpan akses</button>
                   </form>
                 ) : <span>{ROLE_LABELS[member.role]}</span>}

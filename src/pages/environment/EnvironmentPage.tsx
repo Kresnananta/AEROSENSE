@@ -16,10 +16,11 @@ import {
   ShieldCheck,
   ChevronDown,
   Clock3,
+  TriangleAlert,
 } from "@/components/ui/aero-icons";
 import { useLiveData } from "@/hooks/useLiveData";
 import { useGsapReveal } from "@/hooks/useGsapReveal";
-import { WeatherOutlook } from "@/components/weather/WeatherOutlook";
+import { WeatherOutlook, QuakeHazardPanel } from "@/components/weather/WeatherOutlook";
 import { useScrollEdges } from "@/hooks/useScrollEdges";
 import { useDayPeriod } from "@/hooks/useDayPeriod";
 import { useAuth } from "@/hooks/useAuth";
@@ -51,6 +52,7 @@ const categories = [
   { id: "fire", label: "Titik panas", icon: Flame },
   { id: "flood", label: "Sungai", icon: Waves },
   { id: "earthquake", label: "Gempa", icon: Activity },
+  { id: "disasters", label: "Bencana", icon: TriangleAlert },
 ];
 const periodLabel: Record<string, string> = {
   current: "Estimasi wilayah",
@@ -301,7 +303,12 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
           </div>
         </div>
       )}
-      {compact && !selected ? null : pageLoading && !data ? (
+      {!compact && category === "disasters" ? (
+        <>
+          <DisasterNews />
+          <QuakeHazardPanel />
+        </>
+      ) : compact && !selected ? null : pageLoading && !data ? (
         <DataState loading />
       ) : (dashboard.error || error) && !data ? (
         <DataState
@@ -679,7 +686,14 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
           point={locationMode === "device" && userPoint ? userPoint : node && validPoint(node) ? node : undefined}
         />
       )}
-      {!compact && ["fire", "flood", "earthquake"].includes(category) && <DisasterNews />}
+      {!compact && category === "fire" && <DisasterNews lockedFilter="Karhutla" />}
+      {!compact && category === "flood" && <DisasterNews lockedFilter="Banjir" />}
+      {!compact && category === "earthquake" && (
+        <>
+          <QuakeHazardPanel />
+          <DisasterNews lockedFilter="gempa-longsor" />
+        </>
+      )}
     </section>
   );
 }

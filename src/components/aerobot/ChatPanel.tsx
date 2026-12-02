@@ -538,18 +538,14 @@ export function ChatPanel() {
         {canUseRobotScreen && (
           <div className="chat-scope">
             <label htmlFor="chat-robot-slot">Layar robot</label>
-            <select
+            <MonitoringSelect
               id="chat-robot-slot"
+              label="Layar robot"
               value={slot}
-              onChange={(e) => setSlot(e.target.value)}
+              onValueChange={setSlot}
               disabled={busy || !!pending || !!voice.speaking || handsFree.phase === "speaking"}
-            >
-              {ROBOT_SLOTS.map((id, i) => (
-                <option key={id} value={id}>
-                  Robot {i + 1}
-                </option>
-              ))}
-            </select>
+              options={ROBOT_SLOTS.map((id, i) => ({ value: id, label: `Robot ${i + 1}` }))}
+            />
             <Link
               to="/robot-screen"
               className="chat-inline-action"

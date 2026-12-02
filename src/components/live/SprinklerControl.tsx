@@ -364,21 +364,16 @@ function SprinklerSettings({
       {actuators.length > 1 && (
         <label className="sprinkler-settings-picker">
           Pilih perangkat
-          <select
-            aria-label="Perangkat"
+          <MonitoringSelect
+            label="Perangkat"
             value={actuator.id}
             disabled={busy}
-            onChange={(event) => {
-              setSelected(event.target.value);
+            options={actuators.map((item) => ({ value: item.id, label: `${item.name} · ${item.id}` }))}
+            onValueChange={(value) => {
+              setSelected(value);
               setMessage("");
             }}
-          >
-            {actuators.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name} · {item.id}
-              </option>
-            ))}
-          </select>
+          />
         </label>
       )}
       <form key={actuator.id} onSubmit={(event) => void save(event)}>
@@ -389,11 +384,16 @@ function SprinklerSettings({
           </label>
           <label>
             Aktivasi otomatis
-            <select name="auto_metric" defaultValue={actuator.auto_metric ?? ""}>
-              <option value="">Nonaktif</option>
-              <option value="dust_ug_m3">Ambang debu optik</option>
-              {pm25 && <option value="pm25_ug_m3">Ambang PM2.5 estimasi</option>}
-            </select>
+            <MonitoringSelect
+              name="auto_metric"
+              label="Aktivasi otomatis"
+              defaultValue={actuator.auto_metric ?? ""}
+              options={[
+                { value: "", label: "Nonaktif" },
+                { value: "dust_ug_m3", label: "Ambang debu optik" },
+                ...(pm25 ? [{ value: "pm25_ug_m3", label: "Ambang PM2.5 estimasi" }] : []),
+              ]}
+            />
           </label>
         </div>
         <label className="sprinkler-settings-switch">
@@ -417,11 +417,16 @@ function SprinklerSettings({
             </label>
             <label>
               Durasi otomatis ESP-NOW
-              <select name="espnow_duration_ms" defaultValue={actuator.espnow_duration_ms ?? 1800000}>
-                <option value={1800000}>30 menit</option>
-                <option value={2700000}>45 menit</option>
-                <option value={3600000}>1 jam</option>
-              </select>
+              <MonitoringSelect
+                name="espnow_duration_ms"
+                label="Durasi otomatis ESP-NOW"
+                defaultValue={String(actuator.espnow_duration_ms ?? 1800000)}
+                options={[
+                  { value: "1800000", label: "30 menit" },
+                  { value: "2700000", label: "45 menit" },
+                  { value: "3600000", label: "1 jam" },
+                ]}
+              />
             </label>
             {actuator.espnow_policy && (
               <div className="sprinkler-settings-picker">

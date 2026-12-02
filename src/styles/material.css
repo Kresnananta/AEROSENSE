@@ -1880,7 +1880,7 @@ dialog.role-dialog,
   text-wrap: balance;
 }
 .app-shell :is(.page-heading, .insights-heading, .disaster-heading, .live-heading) h1 {
-  font-size: clamp(1.35rem, 1.9vw, 1.55rem) !important;
+  font-size: clamp(1.35rem, 1.9vw, 1.55rem);
 }
 .app-shell :is(.page-heading, .insights-heading, .disaster-heading, .live-heading) h2 {
   font-size: clamp(1.15rem, 1.5vw, 1.3rem) !important;
@@ -2042,21 +2042,10 @@ dialog.role-dialog,
   }
 }
 
-/* Uniform button system, select icon clearance, night select contrast, disclosure consistency & disabled stop state */
+/* Uniform button system, select icon clearance, disclosure consistency & disabled stop state */
 .app-shell .sensor-select .monitoring-select[data-slot="select-trigger"] {
-  padding-inline-start: 38px !important;
-  padding-inline-end: 14px !important;
-  min-height: 40px;
-}
-
-.app-shell .sensor-hero[data-day-period="night"] .sensor-select .monitoring-select[data-slot="select-trigger"] {
-  background: rgba(255, 255, 255, 0.14) !important;
-  border: 1px solid rgba(255, 255, 255, 0.34) !important;
-  color: #ffffff !important;
-}
-.app-shell .sensor-hero[data-day-period="night"] .sensor-select > svg,
-.app-shell .sensor-hero[data-day-period="night"] .sensor-select .monitoring-select[data-slot="select-trigger"] svg {
-  color: #ffffff !important;
+  padding-inline-start: 42px;
+  padding-inline-end: 18px;
 }
 .app-shell :is(.wx-today, .sensor-hero, .insight-lead)[data-day-period="night"] :is(
   .wx-unit,

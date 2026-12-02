@@ -343,30 +343,36 @@ export function WeatherOutlook({
               <h3>7 hari ke depan</h3>
               <div className="scroll-vignette" {...dailyEdges}>
                 <ol ref={dailyRail} className="wx-days" aria-label="Prakiraan tujuh hari">
-                  {o.daily.map((d, i) => (
-                    <li key={d.date}>
-                      <button type="button" className={`wx-card tone-${d.icon}`}
-                        data-day-period="day" aria-haspopup="dialog" aria-label={`Rincian ${dayName(d.date, i)}, ${d.label}`} onClick={(e) => openDetail(d.date, e.currentTarget)}>
-                        <span className="wx-day-name">{dayName(d.date, i)}</span>
-                        <WeatherArt weather={d} size={208} card />
-                        <span className="wx-day-label">{d.label}</span>
-                        <span className="wx-day-temp">
-                          <strong>{unit(d.max, "°")}</strong> {unit(d.min, "°")}
-                        </span>
-                        <span className={`wx-chip ${(d.rain_chance ?? 0) >= 50 ? "is-wet" : ""}`}>
-                          <Droplets size={12} aria-hidden="true" /> {unit(d.rain_chance, "%")}
-                        </span>
-                        <ChevronRight size={13} className="wx-card-arrow" aria-hidden="true" />
-                      </button>
-                    </li>
-                  ))}
+                  {o.daily.map((d, i) => {
+                    const isRainChip =
+                      (d.rain ?? 0) > 0 ||
+                      ["drizzle", "rain", "heavy-rain", "thunder"].includes(d.icon) ||
+                      (d.rain_chance ?? 0) >= 50;
+                    return (
+                      <li key={d.date}>
+                        <button type="button" className={`wx-card tone-${d.icon}`}
+                          data-day-period="day" aria-haspopup="dialog" aria-label={`Rincian ${dayName(d.date, i)}, ${d.label}`} onClick={(e) => openDetail(d.date, e.currentTarget)}>
+                          <span className="wx-day-name">{dayName(d.date, i)}</span>
+                          <WeatherArt weather={d} size={208} card />
+                          <span className="wx-day-label">{d.label}</span>
+                          <span className="wx-day-temp">
+                            <strong>{unit(d.max, "°")}</strong> {unit(d.min, "°")}
+                          </span>
+                          <span className={`wx-chip ${isRainChip ? "is-wet" : ""}`}>
+                            <Droplets size={12} aria-hidden="true" /> {unit(d.rain_chance, "%")}
+                          </span>
+                          <ChevronRight size={13} className="wx-card-arrow" aria-hidden="true" />
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ol>
               </div>
             </div>
           )}
         </div>
       )}
-      {!compact && <HazardList hazards={hz.data} />}
+      {!compact && <CyclonePanel hazards={hz.data} />}
       <Dialog open={Boolean(detail)} onOpenChange={(open) => { if (!open) setSelection(null); }}>
         {detail && (
           <DialogContent className="wx-detail" showCloseButton={false} onCloseAutoFocus={(event) => {
@@ -408,29 +414,32 @@ function HourCards({ hours, onSelect }: {
   return (
     <div className="scroll-vignette" {...edges}>
       <ol ref={rail} className="wx-hours" aria-label="Prakiraan per jam dalam WIB">
-        {hours.map((h, i) => (
-          <li key={h.time}>
-            <button type="button" className={`wx-card tone-${h.icon}`}
-              data-day-period={weatherPeriod(h, "day")} aria-haspopup="dialog"
-              aria-label={`${dateLabel(h.time)}, pukul ${clock(h.time)} WIB, ${h.label}`}
-              onClick={(e) => onSelect(h.time, e.currentTarget)}>
-              <span className="wx-card-when">
-                <span className="wx-day-name">{clock(h.time)}</span>
-                {(i === 0 || h.time.slice(0, 10) !== hours[i - 1].time.slice(0, 10)) && (
-                  <span className="wx-hour-date">{h.time.slice(8, 10)}/{h.time.slice(5, 7)}</span>
-                )}
-              </span>
-              <WeatherArt weather={h} size={208} card />
-              <span className="wx-day-label">{h.label}</span>
-              <span className="wx-day-temp"><strong>{unit(h.temperature, "°")}</strong></span>
-              <span className={`wx-chip ${(h.rain_chance ?? 0) >= 50 || (h.rain ?? 0) > 0 ? "is-wet" : ""}`}>
-                <Droplets size={12} aria-hidden="true" /> {unit(h.rain_chance, "%")}
-                {h.rain != null && h.rain > 0 && ` · ${num(h.rain)} mm`}
-              </span>
-              <ChevronRight size={13} className="wx-card-arrow" aria-hidden="true" />
-            </button>
-          </li>
-        ))}
+        {hours.map((h, i) => {
+          const isRainChip = (h.rain != null && h.rain > 0) || isWet(h);
+          return (
+            <li key={h.time}>
+              <button type="button" className={`wx-card tone-${h.icon}`}
+                data-day-period={weatherPeriod(h, "day")} aria-haspopup="dialog"
+                aria-label={`${dateLabel(h.time)}, pukul ${clock(h.time)} WIB, ${h.label}`}
+                onClick={(e) => onSelect(h.time, e.currentTarget)}>
+                <span className="wx-card-when">
+                  <span className="wx-day-name">{clock(h.time)}</span>
+                  {(i === 0 || h.time.slice(0, 10) !== hours[i - 1].time.slice(0, 10)) && (
+                    <span className="wx-hour-date">{h.time.slice(8, 10)}/{h.time.slice(5, 7)}</span>
+                  )}
+                </span>
+                <WeatherArt weather={h} size={208} card />
+                <span className="wx-day-label">{h.label}</span>
+                <span className="wx-day-temp"><strong>{unit(h.temperature, "°")}</strong></span>
+                <span className={`wx-chip ${isRainChip ? "is-wet" : ""}`}>
+                  <Droplets size={12} aria-hidden="true" /> {unit(h.rain_chance, "%")}
+                  {h.rain != null && h.rain > 0 && ` · ${num(h.rain)} mm`}
+                </span>
+                <ChevronRight size={13} className="wx-card-arrow" aria-hidden="true" />
+              </button>
+            </li>
+          );
+        })}
       </ol>
     </div>
   );
@@ -472,10 +481,50 @@ function RainTimes({ hours }: { hours: WeatherHour[] }) {
   );
 }
 
-function HazardList({ hazards }: { hazards: Hazards | null }) {
+function CyclonePanel({ hazards }: { hazards: Hazards | null }) {
+  const cyclones = hazards?.cyclones ?? null;
+  return (
+    <div className="wx-panel wx-hazard-panel">
+      <div className="wx-cyclone-section">
+        <h4>Siklon tropis dari GDACS</h4>
+        <ul className="wx-hazards">
+          {cyclones === null ? (
+            <li className="is-muted">
+              <Tornado size={18} aria-hidden="true" /> <span>Data siklon belum tersedia.</span>
+            </li>
+          ) : cyclones.length === 0 ? (
+            <li className="is-muted">
+              <Tornado size={18} aria-hidden="true" /> <span>Tidak ada siklon aktif.</span>
+            </li>
+          ) : (
+            cyclones.map((c) => (
+              <li key={c.id} className={`wx-cyclone is-${c.level}`}>
+                <Tornado size={18} aria-hidden="true" />
+                <div>
+                  <strong>Siklon tropis {c.name}</strong>
+                  <p>
+                    Status {c.level} · {Math.abs(c.latitude).toFixed(1)}°
+                    {c.latitude < 0 ? "LS" : "LU"} {c.longitude.toFixed(1)}°BT
+                    {c.severity ? ` · ${c.severity}` : ""}
+                  </p>
+                </div>
+              </li>
+            ))
+          )}
+        </ul>
+        <Link className="insight-text-link" to="/sensor-map?overlay=rain&event_type=all">
+          <MapIcon size={15} aria-hidden="true" /> Peta cuaca <ArrowUpRight size={15} aria-hidden="true" />
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+export function QuakeHazardPanel() {
+  const hz = useLiveData<Hazards>("/v1/hazards", 600000, false);
+  const hazards = hz.data;
   const [quakesOpen, setQuakesOpen] = useState(false);
   const quakes = hazards?.national_quakes ?? hazards?.quakes ?? [];
-  const cyclones = hazards?.cyclones ?? null;
   const hasQuakeData = Array.isArray(hazards?.national_quakes ?? hazards?.quakes);
   const scope = hazards?.quake_feed === "bmkg_web"
     ? "Daftar nasional"
@@ -550,37 +599,6 @@ function HazardList({ hazards }: { hazards: Hazards | null }) {
             </a>
           </div>
         </div>
-      </div>
-      <div className="wx-cyclone-section">
-        <h4>Siklon tropis dari GDACS</h4>
-        <ul className="wx-hazards">
-          {cyclones === null ? (
-            <li className="is-muted">
-              <Tornado size={18} aria-hidden="true" /> <span>Data siklon belum tersedia.</span>
-            </li>
-          ) : cyclones.length === 0 ? (
-            <li className="is-muted">
-              <Tornado size={18} aria-hidden="true" /> <span>Tidak ada siklon aktif.</span>
-            </li>
-          ) : (
-            cyclones.map((c) => (
-              <li key={c.id} className={`wx-cyclone is-${c.level}`}>
-                <Tornado size={18} aria-hidden="true" />
-                <div>
-                  <strong>Siklon tropis {c.name}</strong>
-                  <p>
-                    Status {c.level} · {Math.abs(c.latitude).toFixed(1)}°
-                    {c.latitude < 0 ? "LS" : "LU"} {c.longitude.toFixed(1)}°BT
-                    {c.severity ? ` · ${c.severity}` : ""}
-                  </p>
-                </div>
-              </li>
-            ))
-          )}
-        </ul>
-        <Link className="insight-text-link" to="/sensor-map?overlay=rain&event_type=all">
-          <MapIcon size={15} aria-hidden="true" /> Peta cuaca <ArrowUpRight size={15} aria-hidden="true" />
-        </Link>
       </div>
     </div>
   );

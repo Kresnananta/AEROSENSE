@@ -8,6 +8,7 @@ import { ROUTES } from "@/lib/constants";
 import { authService, type SignUpProfile } from "@/services/auth.service";
 import { apiRequest } from "@/services/api";
 import { DEMO_MODE } from "@/lib/demo-mode";
+import { MonitoringSelect } from "@/components/shared/MonitoringSelect";
 
 type Place = { label: string; latitude: number; longitude: number };
 const ROLES = [
@@ -158,14 +159,14 @@ export function RegisterPage() {
                 <fieldset>
                   <legend>Peran</legend>
                   <label htmlFor="reg-role">Daftar sebagai</label>
-                  <select id="reg-role" className="register-select" value={form.requested_role}
-                    onChange={ubahKolom("requested_role")}>
-                    {ROLES.map((pilihan) => (
-                      <option key={pilihan.value} value={pilihan.value}>
-                        {pilihan.label}
-                      </option>
-                    ))}
-                  </select>
+                  <MonitoringSelect
+                    id="reg-role"
+                    className="register-select"
+                    label="Daftar sebagai"
+                    value={form.requested_role}
+                    options={ROLES.map((pilihan) => ({ value: pilihan.value, label: pilihan.label }))}
+                    onValueChange={(value) => setForm((prev) => ({ ...prev, requested_role: value }))}
+                  />
                   <p className="register-hint">{peranTerpilih.hint}</p>
                   {form.requested_role && (
                     <>

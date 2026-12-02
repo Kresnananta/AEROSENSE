@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLiveData } from "@/hooks/useLiveData";
 import { api } from "@/services/api";
+import { MonitoringSelect } from "@/components/shared/MonitoringSelect";
 
 type Request = {
   id: string;
@@ -75,9 +76,12 @@ export function RoleRequestsPanel() {
             </label>
             <label>
               Peran yang diberikan
-              <select name="role" defaultValue={permintaan.requested_role}>
-                {ROLES.map(([v, l]) => (<option key={v} value={v}>{l}</option>))}
-              </select>
+              <MonitoringSelect
+                name="role"
+                label="Peran yang diberikan"
+                defaultValue={permintaan.requested_role}
+                options={ROLES.map(([v, l]) => ({ value: v, label: l }))}
+              />
             </label>
             <label>
               Catatan untuk pemohon

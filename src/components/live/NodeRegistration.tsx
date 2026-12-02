@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { ChevronDown, Plus, Loader2 } from "@/components/ui/aero-icons";
 import { useLiveData } from "@/hooks/useLiveData";
 import { api } from "@/services/api";
+import { MonitoringSelect } from "@/components/shared/MonitoringSelect";
 import "./node-registration.css";
 
 type Registration = {
@@ -278,13 +279,17 @@ function SensorEditor({ nodes, locations, onSaved }: {
       <summary><span>Pengaturan sensor</span><ChevronDown size={16} aria-hidden="true" /></summary>
       <div className="settings-form">
         <label>Perangkat
-          <select value={node.id} disabled={busy} onChange={(event) => {
-            setSelected(event.target.value);
-            setStatus("");
-            setError("");
-          }}>
-            {nodes.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.id}</option>)}
-          </select>
+          <MonitoringSelect
+            label="Perangkat"
+            value={node.id}
+            disabled={busy}
+            options={nodes.map((item) => ({ value: item.id, label: `${item.name} · ${item.id}` }))}
+            onValueChange={(value) => {
+              setSelected(value);
+              setStatus("");
+              setError("");
+            }}
+          />
         </label>
         <form key={node.id} className="settings-form" onSubmit={save}>
           <fieldset disabled={busy}>
