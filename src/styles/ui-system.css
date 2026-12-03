@@ -421,7 +421,7 @@ body:has(.login-page) {
   align-items: center;
   padding: 2px 0 2px var(--space-3);
   border: 0;
-  border-left: 2px solid var(--ui-blue);
+  border-left: 2px solid #0a0f18;
   border-radius: 0;
   background: transparent;
   color: var(--ui-ink-body);
@@ -952,6 +952,75 @@ dialog.role-dialog {
 
 .app-shell :is(.sprinkler-add-panel, .sprinkler-advanced, .disaster-help, .disaster-empty, .wa-start-preview, .live-panel > .live-state) {
   background: var(--ui-surface-subtle);
+}
+
+.app-shell .live-table-wrap {
+  border-radius: var(--radius-card);
+  border: 1px solid var(--ui-border);
+  background: var(--ui-surface);
+  box-shadow: none;
+  overflow-x: auto;
+}
+
+.app-shell .live-table-wrap .live-table {
+  border-collapse: collapse;
+}
+
+.app-shell .live-table-wrap .live-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.app-shell .sprinkler-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+@media (min-width: 640px) {
+  .app-shell .sprinkler-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.app-shell .sprinkler-facts > div {
+  border-radius: var(--radius-card);
+  border: 1px solid var(--ui-border);
+  background: var(--ui-surface-subtle);
+  padding: var(--space-3) var(--space-4);
+}
+
+.app-shell .management-parameters button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.app-shell .rule-active-check {
+  flex-shrink: 0;
+}
+
+.app-shell .threshold-inputs {
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.app-shell .threshold-inputs label {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.app-shell .threshold-inputs small {
+  margin-top: var(--space-1);
+  line-height: 1.5;
+}
+
+.app-shell .threshold-scale {
+  margin-block: var(--space-5);
+  gap: var(--space-3);
 }
 
 .app-shell .weather-outlook .wx-today[data-day-period="night"] .wx-today-stats > div {
@@ -1859,12 +1928,26 @@ dialog.role-dialog {
   line-height: 1.12;
 }
 
+.app-shell :is(.sensor-hero, .insight-lead, .env-actual-card) .panel-metrics dt,
+.app-shell .wx-today-stats dt {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  margin-bottom: var(--space-1);
+}
+
 .app-shell :is(.sensor-hero, .insight-lead, .env-actual-card) .panel-metrics dd,
 .app-shell .wx-today-stats dd {
   font-family: var(--font-display);
-  font-size: clamp(1.45rem, 2vw, 1.8rem);
+  font-size: clamp(1.85rem, 2.8vw, 2.35rem);
   font-weight: 700;
   letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+
+.app-shell :is(.sensor-hero, .insight-lead, .env-actual-card) .panel-metrics dd small,
+.app-shell .wx-today-stats dd .wx-unit {
+  font-size: 0.95rem;
+  font-weight: 600;
 }
 
 .app-shell .wx-chip {

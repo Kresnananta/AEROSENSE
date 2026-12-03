@@ -104,24 +104,33 @@ export function heatmapRoutes({ send, rate, request, now = Date.now }) {
 
   async function load(url, points) {
     const reservation = reserve(points.length);
-    const latitudes = points.map((point) => point.lat).join(",");
-    const longitudes = points.map((point) => point.lng).join(",");
     const fields = url.includes("/air-quality") ? AIR_FIELDS : WEATHER_FIELDS;
-    const data = await request(
-      `${url}?latitude=${latitudes}&longitude=${longitudes}&current=${fields}&timezone=UTC`,
-      { timeout: 15000 },
-    ).catch((error) => {
+    const MAX_BATCH = 81;
+    const allItems = [];
+    try {
+      for (let offset = 0; offset < points.length; offset += MAX_BATCH) {
+        const chunk = points.slice(offset, offset + MAX_BATCH);
+        const latitudes = chunk.map((point) => point.lat).join(",");
+        const longitudes = chunk.map((point) => point.lng).join(",");
+        const data = await request(
+          `${url}?latitude=${latitudes}&longitude=${longitudes}&current=${fields}&timezone=UTC`,
+          { timeout: 12000 },
+        );
+        const list = Array.isArray(data) ? data : [data];
+        if (list.length !== chunk.length || list.some((item) => !item?.current))
+          throw fail("Data peta tidak lengkap.", 502);
+        allItems.push(...list);
+      }
+    } catch (error) {
       const i = reservations.indexOf(reservation);
       if (error.code === "open_meteo_cooldown" && i !== -1) reservations.splice(i, 1);
-      throw error;
-    });
-    const list = Array.isArray(data) ? data : [data];
-    if (list.length !== points.length || list.some((item) => !item?.current))
-      throw fail("Data peta tidak lengkap.", 502);
+      if (typeof error.publicMessage === "string" || error.status === 429) throw error;
+      throw fail("Data model peta sementara belum tersedia. Coba lagi sesaat.", 503);
+    }
     const receivedAt = now();
     points.forEach((point, i) => {
       cache.delete(point.key);
-      cache.set(point.key, { current: list[i].current, receivedAt });
+      cache.set(point.key, { current: allItems[i].current, receivedAt });
     });
     while (cache.size > 12_000) cache.delete(cache.keys().next().value);
   }

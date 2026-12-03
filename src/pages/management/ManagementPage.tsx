@@ -2,6 +2,7 @@ import { SprinklerControl } from "@/components/live/SprinklerControl";
 import { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import {
+  CheckIcon,
   FileSpreadsheet,
   LockKeyhole,
   MapPin,
@@ -309,7 +310,7 @@ export function ManagementPage() {
                         >
                           {metricLabels[key][0]}
                           {rules.data?.rules.some((r) => r.metric === key && r.enabled) && (
-                            <span className="rule-active-dot" aria-label="Aturan aktif" />
+                            <CheckIcon size={14} className="rule-active-check" aria-label="Aturan aktif" />
                           )}
                         </button>
                       ))}
