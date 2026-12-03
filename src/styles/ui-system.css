@@ -43,7 +43,7 @@
   --ui-bot-sky: url("../assets/images/aerobot-sky.svg") right bottom / cover no-repeat, var(--ui-sky-hero);
   --ui-panel-skyline: linear-gradient(112deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.86) 46%, rgba(226, 241, 255, 0.58) 100%), url("../assets/images/skyline.svg") right bottom / cover no-repeat;
   --ui-panel-skyline-soft: linear-gradient(115deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.92) 56%, rgba(235, 245, 255, 0.72) 100%), url("../assets/images/skyline.svg") right bottom / cover no-repeat;
-  --ui-art-fade: linear-gradient(125deg, transparent 10%, rgba(0, 0, 0, 0.26) 46%, rgba(0, 0, 0, 0.9) 100%);
+  --ui-art-fade: linear-gradient(125deg, transparent 6%, rgba(0, 0, 0, 0.45) 40%, #000 84%);
   --ui-hero-glow: radial-gradient(ellipse at 50% 47%, rgba(225, 240, 255, 0.85), rgba(147, 200, 255, 0.35) 35%, transparent 68%);
   --ui-chip-ring: rgba(255, 255, 255, 0.78);
   --ui-chip-shadow: rgba(11, 35, 66, 0.6);
@@ -1257,7 +1257,7 @@ dialog.role-dialog {
   color: var(--ui-accent-ink);
 }
 
-/* EnvironmentPage frosted-glass sticky nav bar */
+/* EnvironmentPage single unified frosted-glass sticky nav bar */
 .app-shell .environment-hub > .environment-nav {
   position: sticky;
   top: 72px;
@@ -1265,12 +1265,12 @@ dialog.role-dialog {
   background: var(--ui-glass);
   border: 1px solid var(--ui-glass-border);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 12px 28px -16px rgba(11, 35, 66, 0.18);
-  padding: var(--space-3);
+  padding: var(--space-2);
   border-radius: var(--radius-panel);
   -webkit-backdrop-filter: blur(20px) saturate(170%);
   backdrop-filter: blur(20px) saturate(170%);
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-2);
   margin-bottom: var(--space-5);
 }
 
@@ -1287,7 +1287,7 @@ dialog.role-dialog {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
   width: 100%;
 }
 
@@ -1298,19 +1298,49 @@ dialog.role-dialog {
 
 .app-shell .environment-hub > .environment-nav .topic-vignette {
   display: block;
+  min-width: 0;
 }
 
 .app-shell .environment-hub > .environment-nav .insight-topics {
   display: flex;
   flex-wrap: nowrap;
   overflow-x: auto;
-  gap: var(--space-2);
-  padding: var(--space-1);
+  gap: var(--space-1);
+  padding: 0;
   margin-bottom: 0;
-  background: var(--ui-glass-inner);
-  border: 1px solid var(--ui-border);
-  border-radius: var(--radius-card);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
   scrollbar-width: none;
+}
+
+.app-shell .environment-hub > .environment-nav .insight-topics button {
+  padding: var(--space-2) var(--space-3);
+}
+
+@media (min-width: 760px) {
+  .app-shell .environment-hub > .environment-nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .app-shell .environment-hub > .environment-nav .live-actions {
+    display: inline-flex;
+    flex: 0 0 auto;
+    width: auto;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .app-shell .environment-hub > .environment-nav .sensor-select--light {
+    width: clamp(156px, 18vw, 196px);
+  }
+
+  .app-shell .environment-hub > .environment-nav .topic-vignette {
+    flex: 1 1 0%;
+    min-width: 0;
+  }
 }
 
 .app-shell .environment-hub > .environment-nav .insight-topics::-webkit-scrollbar {
@@ -1491,7 +1521,7 @@ dialog.role-dialog {
   object-fit: contain;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.82;
+  opacity: 0.96;
   -webkit-mask-image: var(--ui-art-fade);
   mask-image: var(--ui-art-fade);
   transition: opacity 180ms ease, transform 200ms ease;

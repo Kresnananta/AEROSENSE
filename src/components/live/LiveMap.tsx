@@ -124,10 +124,10 @@ function HazardMarkers({
             center={[c.latitude, c.longitude]}
             radius={250000}
             pathOptions={{
-              color: c.level === "red" ? "#0b2342" : c.level === "orange" ? "#0868dc" : "#5c9ce6",
+              color: c.level === "red" ? "#dc2626" : c.level === "orange" ? "#ea580c" : "#0868dc",
               weight: 2,
               dashArray: "6 6",
-              fillOpacity: 0.08,
+              fillOpacity: 0.12,
             }}
           >
             <Tooltip direction="top">
@@ -380,15 +380,39 @@ export function LiveMap({
           <DeviceLocation point={devicePoint} onPoint={setDevicePoint} autoLocate={autoLocate} />
         )}
         {heat === "off" ? (
-          <TileLayer
-            key="street-base"
-            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-            noWrap
-            updateWhenZooming={false}
-            keepBuffer={3}
-            className="live-map-tiles"
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-          />
+          <>
+            <TileLayer
+              key="satellite-base"
+              url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+              maxNativeZoom={17}
+              noWrap
+              updateWhenZooming={false}
+              keepBuffer={3}
+              className="live-map-tiles"
+              attribution='Tiles &copy; <a href="https://www.esri.com/">Esri</a> &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'
+            />
+            <TileLayer
+              key="satellite-relief"
+              url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}"
+              maxNativeZoom={13}
+              opacity={0.28}
+              noWrap
+              updateWhenZooming={false}
+              keepBuffer={3}
+              className="live-map-relief"
+            />
+            <Pane name="baseLabelsPane" style={{ zIndex: 450, pointerEvents: "none" }}>
+              <TileLayer
+                key="satellite-labels"
+                url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
+                maxNativeZoom={16}
+                noWrap
+                updateWhenZooming={false}
+                keepBuffer={3}
+                pane="baseLabelsPane"
+              />
+            </Pane>
+          </>
         ) : (
           <>
             <TileLayer

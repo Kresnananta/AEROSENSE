@@ -3,11 +3,15 @@
   border: 1px solid #cddfec;
 }
 .live-map .leaflet-container {
-  background: #e2ecf2;
+  background: #0c233a;
   font-family: var(--font-sans);
 }
 .live-map-tiles {
-  filter: saturate(0.58) contrast(0.87) brightness(1.07);
+  filter: saturate(1.12) contrast(1.04) brightness(0.98);
+}
+.live-map-relief {
+  mix-blend-mode: multiply;
+  pointer-events: none;
 }
 .heat-basemap { filter: brightness(0.93) contrast(1.15); }
 .live-map .leaflet-control-attribution {
@@ -31,7 +35,7 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-  filter: drop-shadow(0 2px 3px rgb(21 44 66 / 0.25));
+  filter: drop-shadow(0 5px 7px rgb(10 20 35 / 0.45));
 }
 .map-pin-shape {
   fill: var(--pin-color);
@@ -41,19 +45,30 @@
 .map-pin.is-active .map-pin-shape { stroke-width: 2.3; }
 .sensor-pin-mark { filter: brightness(0) invert(1); }
 .map-pin.pin-watersense { --pin-color: #064ea8; }
-.map-pin.pin-fire { --pin-color: #0b2342; }
-.map-pin.pin-earthquake { --pin-color: #0b2342; }
+.map-pin.pin-fire { --pin-color: #ea580c; }
+.map-pin.pin-earthquake { --pin-color: #dc2626; }
 .map-quake-group {
+  position: relative;
   display: grid;
   place-items: center;
   height: 36px;
   border: 2px solid white;
   border-radius: 50%;
   background: var(--pin-color);
-  box-shadow: 0 2px 4px rgb(21 44 66 / .24);
+  box-shadow: 0 4px 10px rgb(10 20 35 / 0.4);
   font-size: .875rem;
   font-weight: 750;
   font-variant-numeric: tabular-nums;
+}
+.map-quake-group::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border: 2px solid var(--pin-color);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.65);
+  opacity: 0;
+  pointer-events: none;
 }
 .quake-group-dialog[data-slot="dialog-content"] {
   max-inline-size: 450px;
@@ -123,11 +138,18 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .quake-marker .map-quake-ripple::before,
+  .quake-marker .map-quake-ripple::after {
+    animation: quake-ripple 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+  .quake-marker .map-quake-ripple::after { animation-delay: 1.2s; }
   .quake-selected .map-quake-ripple::before,
   .quake-selected .map-quake-ripple::after {
-    animation: quake-ripple 1s ease-out both;
+    animation-duration: 1.2s;
   }
-  .quake-selected .map-quake-ripple::after { animation-delay: 140ms; }
+  .map-quake-group::after {
+    animation: quake-ripple 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
 }
 @keyframes quake-ripple {
   from { transform: scale(0.22); opacity: 0.9; }
@@ -253,8 +275,8 @@
   flex: none;
   padding: 3px 6px;
   border-radius: 6px;
-  background: #faeaf0;
-  color: #84213e;
+  background: #fef2f2;
+  color: #b91c1c;
   font-size: 13px;
   font-weight: 750;
   font-variant-numeric: tabular-nums;
