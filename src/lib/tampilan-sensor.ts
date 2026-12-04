@@ -19,16 +19,33 @@ function tanpaMetrikTersembunyi<T>(values: Record<string, T>): Record<string, T>
   return terlihat;
 }
 
+function denganAliasPm25<T>(values: Record<string, T>): Record<string, T> {
+  if (
+    !Object.prototype.hasOwnProperty.call(values, "dust_ug_m3") ||
+    Object.prototype.hasOwnProperty.call(values, "pm25_ug_m3")
+  ) {
+    return values;
+  }
+  return { ...values, pm25_ug_m3: values.dust_ug_m3 };
+}
+
 function modelTerlihat(gru: GruResult | null) {
   if (!gru || (gru.target && HIDDEN_METRICS.has(gru.target) && gru.task !== "fault_detection")) {
     return null;
   }
+  const aliasDustToPm25 =
+    gru.estimates &&
+    Object.prototype.hasOwnProperty.call(gru.estimates, "dust_ug_m3") &&
+    !Object.prototype.hasOwnProperty.call(gru.estimates, "pm25_ug_m3");
+  const suspectAlias = aliasDustToPm25
+    ? gru.suspect?.map((key) => (key === "dust_ug_m3" ? "pm25_ug_m3" : key))
+    : gru.suspect;
   return {
     ...gru,
-    ...(gru.estimates && { estimates: tanpaMetrikTersembunyi(gru.estimates) }),
-    ...(gru.fault_scores && { fault_scores: tanpaMetrikTersembunyi(gru.fault_scores) }),
-    ...(gru.thresholds && { thresholds: tanpaMetrikTersembunyi(gru.thresholds) }),
-    ...(gru.suspect && { suspect: gru.suspect.filter((key) => !HIDDEN_METRICS.has(key)) }),
+    ...(gru.estimates && { estimates: tanpaMetrikTersembunyi(denganAliasPm25(gru.estimates)) }),
+    ...(gru.fault_scores && { fault_scores: tanpaMetrikTersembunyi(denganAliasPm25(gru.fault_scores)) }),
+    ...(gru.thresholds && { thresholds: tanpaMetrikTersembunyi(denganAliasPm25(gru.thresholds)) }),
+    ...(suspectAlias && { suspect: suspectAlias.filter((key) => !HIDDEN_METRICS.has(key)) }),
     ...(gru.target && HIDDEN_METRICS.has(gru.target) && { target: undefined, value: undefined }),
   };
 }

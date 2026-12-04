@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Droplets, Square, Radio, Loader2 } from "@/components/ui/aero-icons";
+import { Droplets, Square, Radio, Loader2, MapPin, ArrowUpRight } from "@/components/ui/aero-icons";
 import { Link } from "react-router-dom";
 import { useLiveData } from "@/hooks/useLiveData";
 import { api } from "@/services/api";
@@ -144,13 +144,19 @@ function SprinklerCard({ actuator: a, canManage, nodeId }: {
             <dd>{!a.online ? "Belum terpantau dari web" : a.status.espnow_fresh ? "Data diterima" : a.status.espnow_paired ? "Menunggu data" : "Belum dipasangkan"}</dd>
           </div>
         )}
-        {a.latitude != null && a.longitude != null && (
-          <div>
-            <dt>Posisi WATERSENSE</dt>
-            <dd><Link to={`/sensor-map?node_id=${encodeURIComponent(nodeId)}&watersense=${encodeURIComponent(a.id)}`}>Lihat di peta</Link></dd>
-          </div>
-        )}
       </dl>
+      {a.latitude != null && a.longitude != null && (
+        <div className="sprinkler-map-action">
+          <Link
+            className="live-button secondary rounded-pill sprinkler-map-pill"
+            to={`/sensor-map?node_id=${encodeURIComponent(nodeId)}&watersense=${encodeURIComponent(a.id)}`}
+          >
+            <MapPin size={15} aria-hidden="true" />
+            <span>Lihat di peta</span>
+            <ArrowUpRight size={14} aria-hidden="true" />
+          </Link>
+        </div>
+      )}
       <div className="sprinkler-command-status" role="status" aria-live="polite">
         <strong>
           {a.online && a.status.session_active

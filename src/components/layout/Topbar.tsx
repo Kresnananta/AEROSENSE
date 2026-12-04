@@ -80,7 +80,7 @@ export function Topbar({
           title="Peringatan sensor"
           className={`topbar-icon topbar-alert-link${location.pathname === ROUTES.ALERTS ? " is-active" : ""}`}
         >
-          <Bell size={18} aria-hidden="true" />
+          <Bell size={16} aria-hidden="true" />
           {unreadCount > 0 && (
             <span className="topbar-alert-badge" aria-hidden="true">
               {unreadCount > 9 ? "9+" : unreadCount}

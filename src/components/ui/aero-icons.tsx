@@ -38,7 +38,7 @@ export function ArrowUp(props: IconProps) { return renderIcon(props, "M12 20V4m-
 export function ArrowUpRight(props: IconProps) { return renderIcon(props, "M5.5 18.5 18.5 5.5m-8 0h8v8"); }
 export function Bell(props: IconProps) {
   return renderIcon(props,
-    "M4.5 17.5h15a8.5 8.5 0 0 1-2-5.8V9a5.5 5.5 0 0 0-11 0v2.7a8.5 8.5 0 0 1-2 5.8Z M9.8 20.5a2.5 2.5 0 0 0 4.4 0 M12 2v1.5", "M12 4c-3.4 0-5 2.1-5 5v4h5Z",
+    "M4.5 17.5h15a8.5 8.5 0 0 1-2-5.8V9a5.5 5.5 0 0 0-11 0v2.7a8.5 8.5 0 0 1-2 5.8Z M9.8 20.5a2.5 2.5 0 0 0 4.4 0 M12 2v1.5",
   );
 }
 export function Building2(props: IconProps) { return renderIcon(props, "M4 21V8l9-4v17M2.5 21h19M13 10h6.5v11M7.5 10.5h2m-2 4h2m-2 4h2m6.5-5h.8m-.8 4h.8", "M4 8l9-4v4L4 12Z"); }

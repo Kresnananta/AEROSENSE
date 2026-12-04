@@ -130,7 +130,7 @@ export function EsgReportPanel({
       {preview && c ? (
         <>
           <div className="esg-report-tiles">
-            <div>
+            <div data-tone="info">
               <span>Pembacaan</span>
               <strong>{formatNumber(c.reading_count, 0)}</strong>
               <small>pengamatan tercatat</small>
@@ -140,12 +140,12 @@ export function EsgReportPanel({
               <strong>{formatNumber(valid, 0)}%</strong>
               <small>{formatNumber(c.invalid_count, 0)} ditandai tidak valid</small>
             </div>
-            <div data-tone={above ? "warn" : "ok"}>
+            <div data-tone={above ? "warn" : "neutral"}>
               <span>Pelampauan</span>
               <strong>{formatNumber(above, 0)}</strong>
               <small>jumlah pembacaan</small>
             </div>
-            <div>
+            <div data-tone={preview.alerts.total > 0 ? "danger" : "neutral"}>
               <span>Peringatan</span>
               <strong>{formatNumber(preview.alerts.total, 0)}</strong>
               <small>{formatNumber(preview.alerts.acknowledged, 0)} sudah ditinjau</small>

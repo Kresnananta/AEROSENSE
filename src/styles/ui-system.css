@@ -419,9 +419,8 @@ body:has(.login-page) {
 .app-shell .topbar-page-title {
   display: inline-flex;
   align-items: center;
-  padding: 2px 0 2px var(--space-3);
+  padding: 2px 0;
   border: 0;
-  border-left: 2px solid #0a0f18;
   border-radius: 0;
   background: transparent;
   color: var(--ui-ink-body);
@@ -433,9 +432,19 @@ body:has(.login-page) {
   text-overflow: ellipsis;
 }
 
-@media (max-width: 520px) {
+@media (max-width: 719px) {
+  .app-shell .app-topbar {
+    padding-inline: var(--space-3);
+    gap: var(--space-2);
+  }
+
   .app-shell .topbar-brand-word {
     display: none;
+  }
+
+  .app-shell .topbar-page-title {
+    font-size: 0.78rem;
+    max-width: 116px;
   }
 }
 
@@ -444,26 +453,24 @@ body:has(.login-page) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
   border-radius: var(--radius-pill);
-  background: var(--ui-surface);
-  border: 1px solid var(--ui-border-strong);
+  background: transparent;
+  border: 1px solid transparent;
   color: var(--ui-ink-strong);
   transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
 }
 
-.app-shell .topbar-actions .topbar-alert-link:hover,
-.app-shell .topbar-actions .topbar-alert-link.is-active {
+.app-shell .topbar-actions .topbar-alert-link:hover {
+  color: var(--ui-blue);
+}
+
+.app-shell .topbar-actions .topbar-alert-link.is-active,
+.app-shell .topbar-actions .topbar-alert-link:active:not(:disabled) {
   background: var(--ui-blue);
   border-color: var(--ui-blue);
   color: var(--ui-white);
-}
-
-.app-shell .topbar-actions .topbar-alert-link:active:not(:disabled) {
-  background: var(--ui-accent);
-  border-color: var(--ui-accent);
-  color: var(--ui-accent-ink);
 }
 
 .app-shell .topbar-alert-badge {
@@ -960,6 +967,11 @@ dialog.role-dialog {
   background: var(--ui-surface);
   box-shadow: none;
   overflow-x: auto;
+}
+
+.app-shell .insight-disclosure[open] > .live-table-wrap {
+  padding: 0;
+  margin-inline: 18px;
 }
 
 .app-shell .live-table-wrap .live-table {
@@ -1774,17 +1786,29 @@ dialog.role-dialog {
   background: var(--ui-ink-muted);
 }
 
-.app-shell .esg-report-tiles [data-tone="ok"] strong,
+.app-shell .esg-report-tiles [data-tone="info"] strong,
 .app-shell .esg-report-status,
 .app-shell .nearby-summary {
-  color: var(--ui-blue-hover);
+  color: var(--ui-blue);
+}
+
+.app-shell .esg-report-tiles [data-tone="ok"] strong {
+  color: #15803d;
 }
 
 .app-shell .esg-report-tiles [data-tone="warn"] strong,
 .app-shell .esg-report-table td[data-tone="warn"],
 .app-shell .nearby-summary.has-alerts,
 .app-shell .nearby-summary strong {
-  color: var(--ui-blue-deep);
+  color: #b45309;
+}
+
+.app-shell .esg-report-tiles [data-tone="danger"] strong {
+  color: #dc2626;
+}
+
+.app-shell .esg-report-tiles [data-tone="neutral"] strong {
+  color: var(--ui-ink-muted);
 }
 
 .app-shell .threshold-success,
@@ -1908,7 +1932,96 @@ dialog.role-dialog {
 
 /* EnvironmentPage actual node card & visual hierarchy */
 .app-shell :is(.sensor-overview, .environment-hub, .sensor-workspace, .app-section-stack) {
-  gap: var(--space-7);
+  gap: var(--space-5);
+}
+
+.app-shell .sprinkler-map-action {
+  display: flex;
+  margin-top: var(--space-3);
+}
+
+.app-shell .sprinkler-map-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 8px var(--space-4);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--ui-blue);
+  background: var(--ui-surface-subtle);
+  color: var(--ui-blue-hover);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.app-shell .sprinkler-map-pill:hover {
+  background: var(--ui-blue);
+  color: var(--ui-white);
+}
+
+.app-shell .role-requests-disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+
+.app-shell .role-requests-list {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+}
+
+@media (max-width: 719px) {
+  .app-shell :is(.sensor-overview, .environment-hub, .sensor-workspace, .app-section-stack) {
+    gap: var(--space-4);
+  }
+
+  .app-shell .insight-fact-list > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .app-shell .insight-disclosure[open] > .live-table-wrap {
+    margin-inline: 14px;
+  }
+
+  .app-shell .env-pillar-card {
+    padding: var(--space-3);
+    min-height: 132px;
+    gap: var(--space-2);
+  }
+
+  .app-shell .env-pillar-bg {
+    width: 78px;
+    height: 78px;
+    right: -8px;
+    bottom: -8px;
+    opacity: 0.62;
+  }
+
+  .app-shell .env-pillar-top {
+    min-width: 0;
+    gap: var(--space-1);
+  }
+
+  .app-shell .env-pillar-title {
+    min-width: 0;
+    gap: 6px;
+    font-size: 0.75rem;
+  }
+
+  .app-shell .env-pillar-state {
+    flex-shrink: 0;
+    padding: 2px 8px;
+    font-size: 0.6875rem;
+  }
+
+  .app-shell :is(.topbar-menu-btn, .topbar-alert-link, .live-button, .insight-text-link, .sprinkler-map-pill) svg {
+    display: block;
+    flex-shrink: 0;
+  }
 }
 
 .app-shell :is(.page-heading, .insights-heading, .live-heading, .disaster-heading) h1 {

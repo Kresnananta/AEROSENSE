@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ChevronDown } from "@/components/ui/aero-icons";
 import { useLiveData } from "@/hooks/useLiveData";
 import { api } from "@/services/api";
 import { MonitoringSelect } from "@/components/shared/MonitoringSelect";
@@ -54,7 +55,13 @@ export function RoleRequestsPanel() {
       {!antreanPermintaan.data.requests.length ? (
         <p>Tidak ada permintaan peran yang menunggu.</p>
       ) : (
-        antreanPermintaan.data.requests.map((permintaan) => (
+        <details className="insight-disclosure role-requests-disclosure">
+          <summary>
+            <span>Lihat daftar permintaan peran ({antreanPermintaan.data.requests.length} menunggu)</span>
+            <ChevronDown size={15} aria-hidden="true" />
+          </summary>
+          <div className="role-requests-list">
+            {antreanPermintaan.data.requests.map((permintaan) => (
           <form
             key={permintaan.id}
             className="role-request"
@@ -98,7 +105,9 @@ export function RoleRequestsPanel() {
               </button>
             </div>
           </form>
-        ))
+            ))}
+          </div>
+        </details>
       )}
       <datalist id="role-locations">
         {antreanPermintaan.data.locations.map((lokasi) => (
