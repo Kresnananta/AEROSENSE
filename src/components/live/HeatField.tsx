@@ -569,7 +569,12 @@ function fieldLabels(map: LeafletMap, field: Field, layer: HeatLayerKey, scope: 
       });
       if (overlaps) continue;
 
-      const tone = cloud === false ? [64, 122, 168] : colorAt(HEAT_LAYERS[layer].stops, value);
+      const tone =
+        layer === "rain" && value < HEAT_LAYERS.rain.quiet
+          ? ([100, 116, 139] as [number, number, number])
+          : cloud === false
+            ? ([64, 122, 168] as [number, number, number])
+            : colorAt(HEAT_LAYERS[layer].stops, value);
       placed.push({ ...candidate, point: target });
       labels.push({
         key: position.map((coordinate) => coordinate.toFixed(6)).join(","),
