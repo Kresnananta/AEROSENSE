@@ -306,10 +306,7 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
         </div>
       )}
       {!compact && category === "disasters" ? (
-        <>
-          <DisasterNews />
-          <QuakeHazardPanel />
-        </>
+        <DisasterNews />
       ) : compact && !selected ? null : pageLoading && !data ? (
         <DataState loading />
       ) : (dashboard.error || error) && !data ? (

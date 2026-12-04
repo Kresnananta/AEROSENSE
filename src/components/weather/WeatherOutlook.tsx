@@ -185,16 +185,11 @@ export function WeatherOutlook({
             {o?.valid_at && !o.stale ? ` · ${clock(o.valid_at)} WIB` : ""}
           </p>
         </div>
-        <Link
-          className="insight-text-link"
-          to={
-            compact
-              ? "/environment#cuaca"
-              : `/aerobot?question=${encodeURIComponent(`Bagaimana prakiraan cuaca dan peluang hujan ${place ? "di sekitar " + place : "di sekitarku"} hari ini dan besok? Apa yang perlu saya siapkan?`)}`
-          }
-        >
-          {compact ? "Prakiraan lengkap" : "Tanya AERO-BOT"} <ArrowUpRight size={15} />
-        </Link>
+        {compact && (
+          <Link className="insight-text-link" to="/environment#cuaca">
+            Prakiraan lengkap <ArrowUpRight size={15} />
+          </Link>
+        )}
       </header>
       {wx.error && !o && (
         <div className="wx-forecast-notice" role="status">
