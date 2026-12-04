@@ -2343,7 +2343,7 @@ dialog.role-dialog {
 }
 
 .app-shell .chat-workspace .live-chat>header {
-  background: linear-gradient(135deg, rgba(240, 247, 255, 0.92), rgba(244, 253, 212, 0.55));
+  background: var(--ui-surface);
   border-bottom: 1px solid var(--ui-border);
 }
 
@@ -2354,10 +2354,9 @@ dialog.role-dialog {
 }
 
 .app-shell .chat-workspace .live-message:not(.user) {
-  background: linear-gradient(135deg, var(--ui-surface-subtle), rgba(244, 253, 212, 0.35));
+  background: var(--ui-surface-subtle);
   color: var(--ui-ink-strong);
   border: 1px solid var(--ui-border);
-  border-left: 3px solid var(--ui-accent-hover);
 }
 
 .app-shell .chat-workspace .live-message:not(.user) button {
