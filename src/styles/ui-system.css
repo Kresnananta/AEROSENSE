@@ -2355,6 +2355,13 @@ dialog.role-dialog {
 
 .app-shell .chat-workspace .live-message {
   position: relative;
+  max-width: min(74%, 580px);
+}
+
+@media (max-width: 719px) {
+  .app-shell .chat-workspace .live-message {
+    max-width: 82%;
+  }
 }
 
 .app-shell .chat-workspace .live-message.user {
