@@ -2348,26 +2348,27 @@ dialog.role-dialog {
 }
 
 .app-shell .chat-workspace .live-message.user {
+  background: var(--ui-accent);
+  color: var(--ui-accent-ink);
+  border: 1px solid var(--ui-accent-hover);
+}
+
+.app-shell .chat-workspace .live-message:not(.user) {
   background: var(--ui-blue);
   color: var(--ui-white);
   border: 1px solid var(--ui-blue);
 }
 
-.app-shell .chat-workspace .live-message:not(.user) {
-  background: var(--ui-surface-subtle);
-  color: var(--ui-ink-strong);
-  border: 1px solid var(--ui-border);
-}
-
 .app-shell .chat-workspace .live-message:not(.user) button {
-  background: var(--ui-accent);
-  border: 1px solid var(--ui-accent-hover);
-  color: var(--ui-accent-ink);
+  background: var(--ui-white);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  color: var(--ui-blue-hover);
   font-weight: 700;
 }
 
 .app-shell .chat-workspace .live-message:not(.user) button:hover:not(:disabled) {
-  background: var(--ui-accent-hover);
+  background: var(--ui-accent);
+  border-color: var(--ui-accent);
   color: var(--ui-accent-ink);
 }
 
