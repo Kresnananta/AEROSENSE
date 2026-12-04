@@ -2092,7 +2092,7 @@ dialog.role-dialog {
 .app-shell .chat-workspace .live-chat .chat-location-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 8px;
 }
 
@@ -2134,6 +2134,10 @@ dialog.role-dialog {
   background: var(--ui-surface-subtle);
   border: 1px solid var(--ui-border);
   color: var(--ui-blue-hover);
+}
+
+.app-shell .chat-workspace .live-chat .chat-location-row .chat-inline-action.is-icon svg {
+  color: currentColor;
 }
 
 .app-shell .chat-workspace .live-chat .chat-node-picker {
