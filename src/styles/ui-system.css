@@ -2343,7 +2343,7 @@ dialog.role-dialog {
 }
 
 .app-shell .chat-workspace .live-chat>header {
-  background: var(--ui-surface);
+  background: linear-gradient(135deg, rgba(240, 247, 255, 0.92), rgba(244, 253, 212, 0.55));
   border-bottom: 1px solid var(--ui-border);
 }
 
@@ -2354,15 +2354,43 @@ dialog.role-dialog {
 }
 
 .app-shell .chat-workspace .live-message:not(.user) {
-  background: var(--ui-surface-subtle);
+  background: linear-gradient(135deg, var(--ui-surface-subtle), rgba(244, 253, 212, 0.35));
   color: var(--ui-ink-strong);
   border: 1px solid var(--ui-border);
+  border-left: 3px solid var(--ui-accent-hover);
+}
+
+.app-shell .chat-workspace .live-message:not(.user) button {
+  background: var(--ui-accent);
+  border: 1px solid var(--ui-accent-hover);
+  color: var(--ui-accent-ink);
+  font-weight: 700;
+}
+
+.app-shell .chat-workspace .live-message:not(.user) button:hover:not(:disabled) {
+  background: var(--ui-accent-hover);
+  color: var(--ui-accent-ink);
+}
+
+.app-shell .chat-workspace .live-chat .chat-action-btn.is-send:not(:disabled) {
+  background: var(--ui-accent);
+  color: var(--ui-accent-ink);
+  border: 1px solid var(--ui-accent-hover);
+}
+
+.app-shell .chat-workspace .live-chat .chat-action-btn.is-send:not(:disabled) svg {
+  color: var(--ui-accent-ink);
 }
 
 .app-shell .chat-workspace .live-chat .chat-action-btn.is-mic {
   background: var(--ui-blue);
   color: var(--ui-white);
   box-shadow: none;
+}
+
+.app-shell .chat-workspace .live-chat .chat-action-btn.is-mic.is-recording {
+  background: var(--ui-accent);
+  color: var(--ui-accent-ink);
 }
 
 .app-shell .chat-workspace .live-chat .chat-action-btn.is-idle,
@@ -2372,7 +2400,7 @@ dialog.role-dialog {
 }
 
 .app-shell .chat-workspace .chat-welcome .chat-suggestions button:hover:not(:disabled) {
-  background: var(--ui-surface-subtle);
+  background: var(--ui-accent-soft);
   border-color: var(--ui-blue);
   color: var(--ui-ink-strong);
 }
