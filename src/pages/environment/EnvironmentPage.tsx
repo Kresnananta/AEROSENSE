@@ -523,18 +523,6 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
                 Tanya AERO-BOT
                 <ArrowUpRight size={16} aria-hidden="true" />
               </Link>
-              <a
-                href="#rincian-lingkungan"
-                className="insight-text-link"
-                onClick={() => {
-                  const details = document.getElementById(
-                    "rincian-lingkungan",
-                  ) as HTMLDetailsElement | null;
-                  if (details) details.open = true;
-                }}
-              >
-                Lihat rincian data <ChevronDown size={16} />
-              </a>
             </div>
           )}
           {!compact && (
