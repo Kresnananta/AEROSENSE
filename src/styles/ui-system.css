@@ -193,11 +193,11 @@ body:has(.login-page) {
   background-image: var(--ui-select-chevron-white);
 }
 
-.app-shell .sensor-select > svg,
-.app-shell .environment-nav .sensor-select > svg,
-.app-shell .sensor-node-controls .sensor-select > svg,
-.app-shell .sensor-hero[data-day-period="night"] .sensor-select > svg,
-.app-shell .sensor-hero[data-day-period="night"] .sensor-node-controls .sensor-select > svg {
+.app-shell .sensor-select>svg,
+.app-shell .environment-nav .sensor-select>svg,
+.app-shell .sensor-node-controls .sensor-select>svg,
+.app-shell .sensor-hero[data-day-period="night"] .sensor-select>svg,
+.app-shell .sensor-hero[data-day-period="night"] .sensor-node-controls .sensor-select>svg {
   left: 14px;
   color: var(--ui-blue);
 }
@@ -385,10 +385,10 @@ body:has(.login-page) {
   display: block;
 }
 
-.landing-brand > span,
-.login-brand > span,
+.landing-brand>span,
+.login-brand>span,
 .app-shell .topbar-brand-word,
-.app-drawer-panel .app-brand > span {
+.app-drawer-panel .app-brand>span {
   display: inline-flex;
   align-items: baseline;
   font-family: var(--font-display);
@@ -412,10 +412,10 @@ body:has(.login-page) {
 }
 
 .landing-page .landing-hero-stage .landing-brand,
-.landing-page .landing-hero-stage .landing-brand > span,
+.landing-page .landing-hero-stage .landing-brand>span,
 .landing-page .landing-hero-stage .landing-brand strong,
 .login-page .login-story .login-brand,
-.login-page .login-story .login-brand > span,
+.login-page .login-story .login-brand>span,
 .login-page .login-story .login-brand strong {
   color: var(--ui-white);
 }
@@ -442,7 +442,7 @@ body:has(.login-page) {
     gap: var(--space-2);
   }
 
-  .app-shell .app-topbar > div:first-child {
+  .app-shell .app-topbar>div:first-child {
     gap: 10px;
   }
 
@@ -556,7 +556,7 @@ body:has(.login-page) {
   padding: 0;
 }
 
-.app-drawer-panel .sidebar-head .app-brand > span,
+.app-drawer-panel .sidebar-head .app-brand>span,
 .app-drawer-panel .sidebar-brand-copy {
   display: grid;
   gap: 3px;
@@ -824,15 +824,13 @@ body:has(.login-page) {
   --panel-alert: var(--ui-accent);
 }
 
-.app-shell :is(.sensor-hero, .insight-lead, .wx-today)[data-day-period="night"]
-  :is(h1, h2, h3, strong, .wx-today-range strong, .wx-today-stats dd, .panel-metrics dd) {
+.app-shell :is(.sensor-hero, .insight-lead, .wx-today)[data-day-period="night"] :is(h1, h2, h3, strong, .wx-today-range strong, .wx-today-stats dd, .panel-metrics dd) {
   color: var(--ui-white);
 }
 
-.app-shell :is(.sensor-hero, .insight-lead, .wx-today)[data-day-period="night"]
-  :is(p, .wx-dateline, .wx-today-range, .wx-today-tip, .wx-next-rain, .sensor-recommendation,
-    .sensor-reading-time, .insight-date, .wx-today-stats dt, .panel-metrics dt,
-    .panel-metrics dd small) {
+.app-shell :is(.sensor-hero, .insight-lead, .wx-today)[data-day-period="night"] :is(p, .wx-dateline, .wx-today-range, .wx-today-tip, .wx-next-rain, .sensor-recommendation,
+  .sensor-reading-time, .insight-date, .wx-today-stats dt, .panel-metrics dt,
+  .panel-metrics dd small) {
   color: var(--ui-night-muted);
 }
 
@@ -894,8 +892,7 @@ body:has(.login-page) {
 }
 
 /* Uniform top-level panels with clear edge-light & tinted cast shadow */
-.app-shell :is(
-  .wx-panel,
+.app-shell :is(.wx-panel,
   .live-panel,
   .live-table-wrap,
   .disaster-card,
@@ -913,8 +910,7 @@ body:has(.login-page) {
   .sensor-toolbar,
   .live-map,
   .aero-assist-bar,
-  .insight-disclosure
-),
+  .insight-disclosure),
 .login-page .login-form-panel,
 .landing-page .landing-features,
 :is(.wx-detail, .wa-start-dialog, .role-dialog, .quake-group-dialog)[data-slot="dialog-content"],
@@ -926,22 +922,19 @@ dialog.role-dialog {
 }
 
 /* Subtle fading 2D skyline illustration backdrop on content panels (chart panels stay solid crisp white) */
-.app-shell :is(
-  .wx-panel,
+.app-shell :is(.wx-panel,
   .live-panel:not(:has(.recharts-wrapper)):not(:has(table)),
   .disaster-card,
   .nearby-node,
   .management-location,
   .management-access,
   .management-side > section,
-  .wa-alert-entry
-) {
+  .wa-alert-entry) {
   background: var(--ui-panel-skyline-soft);
 }
 
 /* Uniform nested sub-cards */
-.app-shell :is(
-  .wx-today-stats > div,
+.app-shell :is(.wx-today-stats > div,
   .insight-glance,
   .sensor-values article,
   .esg-report-tiles > div,
@@ -955,8 +948,7 @@ dialog.role-dialog {
   .wx-hour-card,
   .wx-day-card,
   .live-panel > .live-state,
-  .wx-skeleton
-) {
+  .wx-skeleton) {
   border-radius: var(--radius-card);
   border: 1px solid var(--ui-border);
   box-shadow: none;
@@ -978,7 +970,7 @@ dialog.role-dialog {
   overflow-x: auto;
 }
 
-.app-shell .insight-disclosure[open] > .live-table-wrap {
+.app-shell .insight-disclosure[open]>.live-table-wrap {
   padding: 0;
   margin-inline: 18px;
 }
@@ -1007,7 +999,7 @@ dialog.role-dialog {
   }
 }
 
-.app-shell .sprinkler-facts > div {
+.app-shell .sprinkler-facts>div {
   border-radius: var(--radius-card);
   border: 1px solid var(--ui-border);
   background: var(--ui-surface-subtle);
@@ -1044,23 +1036,23 @@ dialog.role-dialog {
   gap: var(--space-3);
 }
 
-.app-shell .weather-outlook .wx-today[data-day-period="night"] .wx-today-stats > div {
+.app-shell .weather-outlook .wx-today[data-day-period="night"] .wx-today-stats>div {
   background: var(--ui-blue-deep-hover);
   border-color: var(--ui-divider-night);
 }
 
-.app-shell .sensor-overview .sensor-panel-footer > span,
-.app-shell .sensor-overview .sensor-hero[data-day-period="night"] .sensor-panel-footer > span {
+.app-shell .sensor-overview .sensor-panel-footer>span,
+.app-shell .sensor-overview .sensor-hero[data-day-period="night"] .sensor-panel-footer>span {
   border-radius: var(--radius-control);
 }
 
-.app-shell .sensor-overview .sensor-hero[data-day-period="night"] .sensor-panel-footer > span {
+.app-shell .sensor-overview .sensor-hero[data-day-period="night"] .sensor-panel-footer>span {
   background: var(--ui-blue-deep-hover);
   border-color: var(--ui-divider-night);
   color: var(--ui-white);
 }
 
-.landing-page .landing-feature-list > li {
+.landing-page .landing-feature-list>li {
   border: 0;
 }
 
@@ -1086,8 +1078,7 @@ dialog.role-dialog {
 }
 
 /* Uniform 3-role button system + dark critical role */
-.app-shell :is(
-  .live-button,
+.app-shell :is(.live-button,
   .insight-text-link,
   .chat-inline-action,
   .chat-reset-btn,
@@ -1097,8 +1088,7 @@ dialog.role-dialog {
   .sprinkler-cancel-btn,
   .esg-data-export,
   .topbar-actions .account-link,
-  .nearby-location .nearby-locate
-),
+  .nearby-location .nearby-locate),
 .landing-page .landing-button,
 .login-page .login-submit {
   display: inline-flex;
@@ -1117,79 +1107,68 @@ dialog.role-dialog {
 }
 
 /* 1. Primary Blue CTA (lime directional arrows; turns lime accent on hover & press) */
-.app-shell :is(
-  .live-button:not(.secondary):not(.danger):not(.sprinkler-stop),
+.app-shell :is(.live-button:not(.secondary):not(.danger):not(.sprinkler-stop),
   .insight-text-link,
   .insights-compact > .insights-heading .insight-text-link,
   .chat-inline-action,
   .nearby-location .nearby-locate,
   .wa-start-primary,
   .assist-link,
-  .topbar-actions .account-link
-) {
+  .topbar-actions .account-link) {
   background: var(--ui-blue);
   border: 1px solid var(--ui-blue);
   color: var(--ui-white);
 }
 
-.app-shell :is(
-  .live-button:not(.secondary):not(.danger):not(.sprinkler-stop),
+.app-shell :is(.live-button:not(.secondary):not(.danger):not(.sprinkler-stop),
   .insight-text-link,
   .insights-compact > .insights-heading .insight-text-link,
   .chat-inline-action,
   .nearby-location .nearby-locate,
   .wa-start-primary,
   .assist-link,
-  .topbar-actions .account-link
-) svg {
+  .topbar-actions .account-link) svg {
   color: var(--ui-accent);
   transition: transform 160ms ease, color 140ms ease;
 }
 
-.app-shell :is(
-  .live-button:not(.secondary):not(.danger):not(.sprinkler-stop),
+.app-shell :is(.live-button:not(.secondary):not(.danger):not(.sprinkler-stop),
   .insight-text-link,
   .insights-compact > .insights-heading .insight-text-link,
   .chat-inline-action,
   .nearby-location .nearby-locate,
   .wa-start-primary,
   .assist-link,
-  .topbar-actions .account-link
-):hover:not(:disabled) svg {
+  .topbar-actions .account-link):hover:not(:disabled) svg {
   transform: translate(2px, -2px);
 }
 
-.app-shell :is(
-  .live-button:not(.secondary):not(.danger):not(.sprinkler-stop),
+.app-shell :is(.live-button:not(.secondary):not(.danger):not(.sprinkler-stop),
   .insight-text-link,
   .insights-compact > .insights-heading .insight-text-link,
   .chat-inline-action,
   .nearby-location .nearby-locate,
   .wa-start-primary,
   .assist-link,
-  .topbar-actions .account-link
-):is(:hover, :active):not(:disabled) {
+  .topbar-actions .account-link):is(:hover, :active):not(:disabled) {
   background: var(--ui-accent);
   border-color: var(--ui-accent);
   color: var(--ui-accent-ink);
 }
 
-.app-shell :is(
-  .live-button:not(.secondary):not(.danger):not(.sprinkler-stop),
+.app-shell :is(.live-button:not(.secondary):not(.danger):not(.sprinkler-stop),
   .insight-text-link,
   .insights-compact > .insights-heading .insight-text-link,
   .chat-inline-action,
   .nearby-location .nearby-locate,
   .wa-start-primary,
   .assist-link,
-  .topbar-actions .account-link
-):is(:hover, :active):not(:disabled) svg {
+  .topbar-actions .account-link):is(:hover, :active):not(:disabled) svg {
   color: var(--ui-accent-ink);
 }
 
 /* 2. Secondary White + Blue Outline CTA (turns lime accent on press) */
-.app-shell :is(
-  .live-button.secondary,
+.app-shell :is(.live-button.secondary,
   .insight-secondary .insight-text-link,
   .insight-disclosure > summary.insight-text-link,
   button.insight-text-link[aria-expanded],
@@ -1197,15 +1176,13 @@ dialog.role-dialog {
   .wx-quake-toggle-action,
   .wa-entry-button,
   .sprinkler-cancel-btn,
-  .esg-data-export
-) {
+  .esg-data-export) {
   background: var(--ui-surface);
   border: 1px solid var(--ui-border-strong);
   color: var(--ui-blue-hover);
 }
 
-.app-shell :is(
-  .live-button.secondary,
+.app-shell :is(.live-button.secondary,
   .insight-secondary .insight-text-link,
   .insight-disclosure > summary.insight-text-link,
   button.insight-text-link[aria-expanded],
@@ -1213,53 +1190,46 @@ dialog.role-dialog {
   .wx-quake-toggle-action,
   .wa-entry-button,
   .sprinkler-cancel-btn,
-  .esg-data-export
-) svg {
+  .esg-data-export) svg {
   color: var(--ui-blue);
 }
 
-.app-shell :is(
-  .live-button.secondary,
+.app-shell :is(.live-button.secondary,
   .insight-secondary .insight-text-link,
   .insight-disclosure > summary.insight-text-link,
   button.insight-text-link[aria-expanded],
   .chat-reset-btn,
   .wa-entry-button,
   .sprinkler-cancel-btn,
-  .esg-data-export
-):hover:not(:disabled),
+  .esg-data-export):hover:not(:disabled),
 .app-shell .wx-quake-toggle:hover .wx-quake-toggle-action {
   background: var(--ui-surface-subtle);
   border-color: var(--ui-blue);
   color: var(--ui-blue-hover);
 }
 
-.app-shell :is(
-  .live-button.secondary,
+.app-shell :is(.live-button.secondary,
   .insight-secondary .insight-text-link,
   .insight-disclosure > summary.insight-text-link,
   button.insight-text-link[aria-expanded],
   .chat-reset-btn,
   .wa-entry-button,
   .sprinkler-cancel-btn,
-  .esg-data-export
-):active:not(:disabled),
+  .esg-data-export):active:not(:disabled),
 .app-shell .wx-quake-toggle:active .wx-quake-toggle-action {
   background: var(--ui-accent);
   border-color: var(--ui-accent);
   color: var(--ui-accent-ink);
 }
 
-.app-shell :is(
-  .live-button.secondary,
+.app-shell :is(.live-button.secondary,
   .insight-secondary .insight-text-link,
   .insight-disclosure > summary.insight-text-link,
   button.insight-text-link[aria-expanded],
   .chat-reset-btn,
   .wa-entry-button,
   .sprinkler-cancel-btn,
-  .esg-data-export
-):active:not(:disabled) svg {
+  .esg-data-export):active:not(:disabled) svg {
   color: var(--ui-accent-ink);
 }
 
@@ -1348,7 +1318,7 @@ dialog.role-dialog {
 }
 
 /* EnvironmentPage single unified frosted-glass sticky nav bar */
-.app-shell .environment-hub > .environment-nav {
+.app-shell .environment-hub>.environment-nav {
   position: sticky;
   top: 72px;
   z-index: 15;
@@ -1373,7 +1343,7 @@ dialog.role-dialog {
   color: var(--ui-blue-hover);
 }
 
-.app-shell .environment-hub > .environment-nav .live-actions {
+.app-shell .environment-hub>.environment-nav .live-actions {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
@@ -1381,17 +1351,17 @@ dialog.role-dialog {
   width: 100%;
 }
 
-.app-shell .environment-hub > .environment-nav .sensor-select--light {
+.app-shell .environment-hub>.environment-nav .sensor-select--light {
   width: 100%;
   margin: 0;
 }
 
-.app-shell .environment-hub > .environment-nav .topic-vignette {
+.app-shell .environment-hub>.environment-nav .topic-vignette {
   display: block;
   min-width: 0;
 }
 
-.app-shell .environment-hub > .environment-nav .insight-topics {
+.app-shell .environment-hub>.environment-nav .insight-topics {
   display: flex;
   flex-wrap: nowrap;
   overflow-x: auto;
@@ -1404,18 +1374,18 @@ dialog.role-dialog {
   scrollbar-width: none;
 }
 
-.app-shell .environment-hub > .environment-nav .insight-topics button {
+.app-shell .environment-hub>.environment-nav .insight-topics button {
   padding: var(--space-2) var(--space-3);
 }
 
 @media (min-width: 760px) {
-  .app-shell .environment-hub > .environment-nav {
+  .app-shell .environment-hub>.environment-nav {
     display: flex;
     align-items: center;
     gap: var(--space-2);
   }
 
-  .app-shell .environment-hub > .environment-nav .live-actions {
+  .app-shell .environment-hub>.environment-nav .live-actions {
     display: inline-flex;
     flex: 0 0 auto;
     width: auto;
@@ -1423,17 +1393,17 @@ dialog.role-dialog {
     gap: var(--space-2);
   }
 
-  .app-shell .environment-hub > .environment-nav .sensor-select--light {
+  .app-shell .environment-hub>.environment-nav .sensor-select--light {
     width: clamp(156px, 18vw, 196px);
   }
 
-  .app-shell .environment-hub > .environment-nav .topic-vignette {
+  .app-shell .environment-hub>.environment-nav .topic-vignette {
     flex: 1 1 0%;
     min-width: 0;
   }
 }
 
-.app-shell .environment-hub > .environment-nav .insight-topics::-webkit-scrollbar {
+.app-shell .environment-hub>.environment-nav .insight-topics::-webkit-scrollbar {
   display: none;
 }
 
@@ -1473,15 +1443,13 @@ dialog.role-dialog {
   color: var(--ui-accent-ink);
 }
 
-.app-shell :is(.insight-topics, .disaster-filters, .nearby-radius > div, .management-parameters)
-  button:is([aria-pressed="true"], .is-active) {
+.app-shell :is(.insight-topics, .disaster-filters, .nearby-radius > div, .management-parameters) button:is([aria-pressed="true"], .is-active) {
   background: var(--ui-blue);
   color: var(--ui-white);
   box-shadow: none;
 }
 
-.app-shell :is(.insight-topics, .disaster-filters, .nearby-radius > div, .management-parameters)
-  button:is([aria-pressed="true"], .is-active):active:not(:disabled) {
+.app-shell :is(.insight-topics, .disaster-filters, .nearby-radius > div, .management-parameters) button:is([aria-pressed="true"], .is-active):active:not(:disabled) {
   background: var(--ui-accent);
   color: var(--ui-accent-ink);
 }
@@ -1500,10 +1468,10 @@ dialog.role-dialog {
   box-shadow: none;
 }
 
-.app-shell :is(.sensor-hero, .insight-lead, .env-actual-card) .panel-metrics > div,
-.app-shell :is(.sensor-hero, .insight-lead, .env-actual-card) .panel-metrics > div + div,
-:is(.app-shell .sensor-overview .sensor-hero, .app-shell .environment-hub .insight-lead)[data-day-period="night"] .panel-metrics > div,
-:is(.app-shell .sensor-overview .sensor-hero, .app-shell .environment-hub .insight-lead)[data-day-period="night"] .panel-metrics > div + div {
+.app-shell :is(.sensor-hero, .insight-lead, .env-actual-card) .panel-metrics>div,
+.app-shell :is(.sensor-hero, .insight-lead, .env-actual-card) .panel-metrics>div+div,
+:is(.app-shell .sensor-overview .sensor-hero, .app-shell .environment-hub .insight-lead)[data-day-period="night"] .panel-metrics>div,
+:is(.app-shell .sensor-overview .sensor-hero, .app-shell .environment-hub .insight-lead)[data-day-period="night"] .panel-metrics>div+div {
   background: transparent;
   border: 0;
   border-inline-start: 0;
@@ -1597,7 +1565,7 @@ dialog.role-dialog {
   transition: border-color 150ms ease, transform 160ms ease, box-shadow 180ms ease;
 }
 
-.app-shell .env-pillar-card > :not(.env-pillar-bg) {
+.app-shell .env-pillar-card> :not(.env-pillar-bg) {
   position: relative;
   z-index: 1;
 }
@@ -1835,7 +1803,7 @@ dialog.role-dialog {
 .app-shell .wx-alerts li,
 .app-shell .wx-hazards li.is-orange,
 .app-shell .nearby-location-error,
-.app-shell .threshold-scale > span:nth-child(2) {
+.app-shell .threshold-scale>span:nth-child(2) {
   background: var(--ui-accent-soft);
   color: var(--ui-accent-ink);
   border: 1px solid var(--ui-border-strong);
@@ -1848,7 +1816,7 @@ dialog.role-dialog {
 .app-shell .wx-alerts li.is-danger,
 .app-shell .wx-hazards li.is-red,
 .app-shell .threshold-error,
-.app-shell .threshold-scale > span:nth-child(3) {
+.app-shell .threshold-scale>span:nth-child(3) {
   background: var(--ui-blue-deep);
   color: var(--ui-white);
   border: 1px solid var(--ui-blue-deep);
@@ -1869,7 +1837,7 @@ dialog.role-dialog {
 
 .app-shell .wx-today-stats dd small,
 .app-shell .disaster-notice,
-.app-shell .disaster-fire .disaster-card-top > span {
+.app-shell .disaster-fire .disaster-card-top>span {
   color: var(--ui-blue-hover);
 }
 
@@ -1968,7 +1936,7 @@ dialog.role-dialog {
   color: var(--ui-white);
 }
 
-.app-shell .role-requests-disclosure > summary {
+.app-shell .role-requests-disclosure>summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1989,25 +1957,27 @@ dialog.role-dialog {
   width: 100%;
 }
 
-.app-shell .management-select-row > svg {
+.app-shell .management-select-row>svg {
   flex-shrink: 0;
   display: block;
   color: var(--ui-blue);
 }
 
-.app-shell .management-select-row > :not(svg) {
+.app-shell .management-select-row> :not(svg) {
   flex: 1 1 0;
   min-width: 0;
 }
 
-.app-shell .sensor-location {
+.app-shell .sensor-location,
+.app-shell .sensor-workspace .sensor-location {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 10px;
+  padding-inline: 0;
 }
 
-.app-shell .sensor-location > svg,
+.app-shell .sensor-location>svg,
 .app-shell .sensor-location .node-status svg {
   flex-shrink: 0;
   display: block;
@@ -2018,6 +1988,7 @@ dialog.role-dialog {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  padding: 4px 10px 4px 8px;
 }
 
 .app-shell .chat-workspace .live-chat .chat-scope-stack {
@@ -2043,7 +2014,7 @@ dialog.role-dialog {
   gap: 8px 10px;
 }
 
-.app-shell .chat-workspace .live-chat .chat-scope--robot > label {
+.app-shell .chat-workspace .live-chat .chat-scope--robot>label {
   font-size: 0.75rem;
   font-weight: 700;
   color: var(--ui-ink-muted);
@@ -2110,12 +2081,12 @@ dialog.role-dialog {
   min-width: 0;
 }
 
-.app-shell .chat-workspace .live-chat .chat-location-pill > svg {
+.app-shell .chat-workspace .live-chat .chat-location-pill>svg {
   flex-shrink: 0;
   color: var(--ui-blue);
 }
 
-.app-shell .chat-workspace .live-chat .chat-location-pill > span {
+.app-shell .chat-workspace .live-chat .chat-location-pill>span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2150,30 +2121,33 @@ dialog.role-dialog {
     gap: var(--space-4);
   }
 
-  .app-shell .environment-hub > .environment-nav .insight-topics {
+  .app-shell .environment-hub>.environment-nav .insight-topics {
     justify-content: space-between;
     gap: 4px;
   }
 
-  .app-shell .environment-hub > .environment-nav .insight-topics button {
+  .app-shell .environment-hub>.environment-nav .insight-topics button {
     flex: 1 1 0;
     min-width: 0;
     justify-content: center;
     padding: 8px 6px;
   }
 
-  .app-shell .environment-hub > .environment-nav .insight-topic-label {
+  .app-shell .environment-hub>.environment-nav .insight-topic-label {
     display: none;
   }
 
-  .app-shell :is(.sensor-hero, .insight-lead, .env-actual-card) .panel-metrics {
+  .app-shell :is(.sensor-hero, .insight-lead, .env-actual-card) .panel-metrics,
+  .app-shell .environment-hub .insight-lead[data-category="weather"] .panel-metrics {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     padding-top: var(--space-3);
   }
 
-  .app-shell :is(.sensor-hero, .insight-lead, .env-actual-card) .panel-metrics > div,
-  .app-shell :is(.sensor-hero, .insight-lead, .env-actual-card) .panel-metrics > div + div {
+  .app-shell :is(.sensor-hero, .insight-lead, .env-actual-card) .panel-metrics>div,
+  .app-shell :is(.sensor-hero, .insight-lead, .env-actual-card) .panel-metrics>div+div,
+  .app-shell .environment-hub .insight-lead[data-category="weather"] .panel-metrics>div,
+  .app-shell .environment-hub .insight-lead[data-category="weather"] .panel-metrics>div+div {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
@@ -2184,12 +2158,14 @@ dialog.role-dialog {
     min-width: 0;
   }
 
-  .app-shell :is(.sensor-hero, .insight-lead, .env-actual-card) .panel-metrics dt {
+  .app-shell :is(.sensor-hero, .insight-lead, .env-actual-card) .panel-metrics dt,
+  .app-shell .environment-hub .insight-lead[data-category="weather"] .panel-metrics dt {
     margin: 0;
     text-align: left;
   }
 
-  .app-shell :is(.sensor-hero, .insight-lead, .env-actual-card) .panel-metrics dd {
+  .app-shell :is(.sensor-hero, .insight-lead, .env-actual-card) .panel-metrics dd,
+  .app-shell .environment-hub .insight-lead[data-category="weather"] .panel-metrics dd {
     margin: 0;
     display: inline-flex;
     align-items: baseline;
@@ -2198,12 +2174,33 @@ dialog.role-dialog {
     white-space: nowrap;
   }
 
-  .app-shell .insight-fact-list > div {
+  .app-shell .sprinkler-section>header {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+  }
+
+  .app-shell .sprinkler-header-actions {
+    width: 100%;
+  }
+
+  .app-shell .sprinkler-header-actions .live-button,
+  .app-shell .sprinkler-map-pill {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .app-shell .sprinkler-facts>div:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .app-shell .insight-fact-list>div {
     grid-template-columns: minmax(0, 1fr);
     gap: 4px;
   }
 
-  .app-shell .insight-disclosure[open] > .live-table-wrap {
+  .app-shell .insight-disclosure[open]>.live-table-wrap {
     margin-inline: 14px;
   }
 
@@ -2286,6 +2283,13 @@ dialog.role-dialog {
 .app-shell .wx-chip {
   background: var(--ui-accent);
   color: var(--ui-accent-ink);
+  white-space: nowrap;
+  max-width: 100%;
+  justify-content: center;
+}
+
+.app-shell .wx-card .wx-card-arrow {
+  inset: 10px 10px auto auto;
 }
 
 .app-shell .wx-chip svg {
@@ -2338,7 +2342,7 @@ dialog.role-dialog {
   position: relative;
 }
 
-.app-shell .chat-workspace .live-chat > header {
+.app-shell .chat-workspace .live-chat>header {
   background: var(--ui-surface);
   border-bottom: 1px solid var(--ui-border);
 }
@@ -2442,6 +2446,7 @@ dialog.role-dialog {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .app-shell .env-pillar-card,
   .app-shell .env-pillar-bg,
   .app-drawer-backdrop,
