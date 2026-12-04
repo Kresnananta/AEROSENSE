@@ -597,69 +597,83 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
                 Data wilayah mengikuti titik sensor. Jika memakai lokasi perangkat, browser memilih
                 sensor terdekat tanpa menyimpan koordinat atau mengirimkannya ke server.
               </p>
-              <p>
-                Estimasi ISPU PM2.5 memakai rata-rata 24 jam dari model Open-Meteo / CAMS dan
-                rumus{" "}
-                <a
-                  href="https://peraturan.bpk.go.id/Details/163466/permen-lhk-no-14-tahun-2020"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Permen LHK No. 14 Tahun 2020
-                </a>
-                . Nilai ini hanya mencakup partikel halus PM2.5. US AQI memakai standar Amerika
-                Serikat dan ditampilkan sebagai pembanding.
-              </p>
-              <p>
-                Jadwal sumber: cuaca dan titik panas tiap jam, udara tiap 3 jam, debit sungai harian.
-              </p>
+              {category === "air_quality" && (
+                <p>
+                  Estimasi ISPU PM2.5 memakai rata-rata 24 jam dari model Open-Meteo / CAMS dan
+                  rumus{" "}
+                  <a
+                    href="https://peraturan.bpk.go.id/Details/163466/permen-lhk-no-14-tahun-2020"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Permen LHK No. 14 Tahun 2020
+                  </a>
+                  . Nilai ini hanya mencakup partikel halus PM2.5. US AQI memakai standar Amerika
+                  Serikat dan ditampilkan sebagai pembanding.
+                </p>
+              )}
               <ul className="insight-source-list">
-                {data?.providers.map((p) => {
-                  const f = p.facts[0];
-                  return (
-                    <li key={p.provider}>
-                      <div>
-                        {f && /^https:\/\//.test(f.source_url) ? (
-                          <a href={f.source_url} target="_blank" rel="noreferrer">
-                            {f.source}
-                            <ArrowUpRight size={13} />
-                          </a>
-                        ) : (
-                          <strong>{p.provider.replace(/_/g, " ")}</strong>
-                        )}
-                        <small>
-                          {p.last_error ||
-                            (p.facts.length ? "Terhubung ke sumber" : "Belum ada data yang sesuai")}
-                        </small>
-                        <small>
-                          {p.facts.some((f) => f.stale)
-                            ? "Sebagian data melewati masa berlaku"
-                            : p.facts.length
-                              ? "Data masih dalam masa berlaku sumber"
-                              : "Belum ada fakta yang tersedia"}
-                        </small>
-                      </div>
-                      <span>
-                        Terakhir dicoba {dateLabel(p.last_attempt_at)}
-                        <small>Jadwal berikutnya {dateLabel(p.refresh_after)}</small>
-                      </span>
-                    </li>
+                {(() => {
+                  const categoryProviders = (data?.providers || []).filter((p) =>
+                    p.facts.some((f) => f.category === category),
                   );
-                })}
+                  const visibleProviders = categoryProviders.length
+                    ? categoryProviders
+                    : data?.providers || [];
+                  return visibleProviders.map((p) => {
+                    const f = p.facts.find((fact) => fact.category === category) || p.facts[0];
+                    return (
+                      <li key={p.provider}>
+                        <div>
+                          {f && /^https:\/\//.test(f.source_url) ? (
+                            <a href={f.source_url} target="_blank" rel="noreferrer">
+                              {f.source}
+                              <ArrowUpRight size={13} />
+                            </a>
+                          ) : (
+                            <strong>{p.provider.replace(/_/g, " ")}</strong>
+                          )}
+                          <small>
+                            {p.last_error ||
+                              (p.facts.length ? "Terhubung ke sumber" : "Belum ada data yang sesuai")}
+                          </small>
+                          <small>
+                            {p.facts.some((fact) => fact.stale)
+                              ? "Sebagian data melewati masa berlaku"
+                              : p.facts.length
+                                ? "Data masih dalam masa berlaku sumber"
+                                : "Belum ada fakta yang tersedia"}
+                          </small>
+                        </div>
+                        <span>
+                          Terakhir dicoba {dateLabel(p.last_attempt_at)}
+                          <small>Jadwal berikutnya {dateLabel(p.refresh_after)}</small>
+                        </span>
+                      </li>
+                    );
+                  });
+                })()}
               </ul>
-              <p>
-                Titik panas belum memastikan kebakaran. Debit sungai bukan peringatan banjir.
-                Cakupan titik panas 50 km dan gempa 300 km dari titik node.
-              </p>
+              {category === "fire" && (
+                <p>
+                  Titik panas belum memastikan kebakaran. Cakupan pemantauan titik panas 50 km dari titik node.
+                </p>
+              )}
+              {category === "flood" && <p>Debit sungai bukan peringatan banjir.</p>}
+              {category === "earthquake" && <p>Cakupan gempa 300 km dari titik node.</p>}
               <p>
                 Lokasi acuan data: {data?.area.latitude}, {data?.area.longitude}
                 {locationMode === "device" && nearest
                   ? ` · ${nearest.node.name}, ${distanceLabel(nearest.distance)} dari lokasi perangkat`
                   : ""}
-                .{" "}
-                <a href="https://www.airnow.gov/aqi/aqi-basics/" target="_blank" rel="noreferrer">
-                  Tentang kategori US AQI
-                </a>
+                {category === "air_quality" && (
+                  <>
+                    .{" "}
+                    <a href="https://www.airnow.gov/aqi/aqi-basics/" target="_blank" rel="noreferrer">
+                      Tentang kategori US AQI
+                    </a>
+                  </>
+                )}
                 .
               </p>
             </div>
