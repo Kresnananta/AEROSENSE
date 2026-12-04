@@ -379,6 +379,33 @@ export function LiveMap({
         {locateUser && (
           <DeviceLocation point={devicePoint} onPoint={setDevicePoint} autoLocate={autoLocate} />
         )}
+        <Pane name="heatPane" style={{ zIndex: 350 }} />
+        <Pane name="baseLabelsPane" style={{ zIndex: 450, pointerEvents: "none" }}>
+          {heat === "off" && (
+            <TileLayer
+              key="satellite-labels"
+              url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
+              maxNativeZoom={16}
+              noWrap
+              updateWhenZooming={false}
+              keepBuffer={3}
+              pane="baseLabelsPane"
+            />
+          )}
+        </Pane>
+        <Pane name="heatLabelsPane" style={{ zIndex: 450, pointerEvents: "none" }}>
+          {heat !== "off" && (
+            <TileLayer
+              key="heat-labels"
+              url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
+              maxNativeZoom={16}
+              noWrap
+              updateWhenZooming={false}
+              keepBuffer={3}
+              pane="heatLabelsPane"
+            />
+          )}
+        </Pane>
         {heat === "off" ? (
           <>
             <TileLayer
@@ -401,43 +428,18 @@ export function LiveMap({
               keepBuffer={3}
               className="live-map-relief"
             />
-            <Pane name="baseLabelsPane" style={{ zIndex: 450, pointerEvents: "none" }}>
-              <TileLayer
-                key="satellite-labels"
-                url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
-                maxNativeZoom={16}
-                noWrap
-                updateWhenZooming={false}
-                keepBuffer={3}
-                pane="baseLabelsPane"
-              />
-            </Pane>
           </>
         ) : (
-          <>
-            <TileLayer
-              key="heat-base"
-              url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
-              maxNativeZoom={12}
-              noWrap
-              updateWhenZooming={false}
-              keepBuffer={3}
-              className="heat-basemap"
-              attribution='Tiles &copy; <a href="https://www.esri.com/">Esri</a> &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors'
-            />
-            <Pane name="heatPane" style={{ zIndex: 350 }} />
-            <Pane name="heatLabelsPane" style={{ zIndex: 450, pointerEvents: "none" }}>
-              <TileLayer
-                key="heat-labels"
-                url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
-                maxNativeZoom={16}
-                noWrap
-                updateWhenZooming={false}
-                keepBuffer={3}
-                pane="heatLabelsPane"
-              />
-            </Pane>
-          </>
+          <TileLayer
+            key="heat-base"
+            url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+            maxNativeZoom={12}
+            noWrap
+            updateWhenZooming={false}
+            keepBuffer={3}
+            className="heat-basemap"
+            attribution='Tiles &copy; <a href="https://www.esri.com/">Esri</a> &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors'
+          />
         )}
         {locationPoint && (
           <>
