@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { apiRequest } from "@/services/api";
 import { answerChunks } from "@/lib/handsfree";
+import { fetchTemplateVoice, isVoiceTemplateText } from "@/lib/voice-cache";
 import { DEMO_MODE } from "@/lib/demo-mode";
 import { prepareRobotFaceSpeech, publishRobotFace } from "@/lib/robot-face-bus";
 
@@ -209,20 +210,37 @@ export function useChatVoice(userId: string | undefined, onTranscript: (text: st
       return;
     }
     try {
-      const parts = jobId && text ? answerChunks(text) : [text || ""];
+      const useTemplate = isVoiceTemplateText(text) || !!jobId?.startsWith("greeting-");
+      const parts = useTemplate ? [text!] : jobId && text ? answerChunks(text) : [text || ""];
       const fetchPart = (part: number) =>
-        apiRequest<Blob>(
-          "/v1/voice/speak",
-          {
-            method: "POST",
-            body: JSON.stringify(
-              jobId ? { job_id: jobId, ...(text ? { part } : {}) } : { test: true },
-            ),
-            signal: AbortSignal.any([controller.signal, AbortSignal.timeout(25000)]),
-          },
-          true,
-          "blob",
-        );
+        useTemplate
+          ? fetchTemplateVoice(
+              text!,
+              (templateText, fetchSignal) =>
+                apiRequest<Blob>(
+                  "/v1/voice/speak",
+                  {
+                    method: "POST",
+                    body: JSON.stringify({ template_text: templateText }),
+                    signal: fetchSignal,
+                  },
+                  true,
+                  "blob",
+                ),
+              AbortSignal.any([controller.signal, AbortSignal.timeout(25000)]),
+            )
+          : apiRequest<Blob>(
+              "/v1/voice/speak",
+              {
+                method: "POST",
+                body: JSON.stringify(
+                  jobId ? { job_id: jobId, ...(text ? { part } : {}) } : { test: true },
+                ),
+                signal: AbortSignal.any([controller.signal, AbortSignal.timeout(25000)]),
+              },
+              true,
+              "blob",
+            );
       setPreparingSpeech(true);
 
       const pending = new Map<number, Promise<Blob>>();

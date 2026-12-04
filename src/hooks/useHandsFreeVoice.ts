@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { apiRequest } from "@/services/api";
+import { fetchTemplateVoice } from "@/lib/voice-cache";
 import { prepareRobotFaceSpeech, publishRobotFace } from "@/lib/robot-face-bus";
 import {
   createHandsFreeEngine,
@@ -68,15 +69,20 @@ export function useHandsFreeVoice(options: {
       beforePlayback: (audio, text, signal, emotion) =>
         prepareRobotFaceSpeech(faceOwner.current, audio, text, signal, emotion),
       fetchAnnouncement: (text, signal) =>
-        apiRequest<Blob>(
-          "/v1/voice/speak",
-          {
-            method: "POST",
-            body: JSON.stringify({ template_text: text }),
-            signal,
-          },
-          true,
-          "blob",
+        fetchTemplateVoice(
+          text,
+          (templateText, fetchSignal) =>
+            apiRequest<Blob>(
+              "/v1/voice/speak",
+              {
+                method: "POST",
+                body: JSON.stringify({ template_text: templateText }),
+                signal: fetchSignal,
+              },
+              true,
+              "blob",
+            ),
+          signal,
         ),
       onQuestion: (text) => onQuestion.current(text),
       async transcribe(mimeType, base64, signal) {
