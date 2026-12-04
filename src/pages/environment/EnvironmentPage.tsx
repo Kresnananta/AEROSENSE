@@ -293,10 +293,12 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
                   key={c.id}
                   data-topic={c.id}
                   aria-pressed={category === c.id}
+                  aria-label={c.label}
+                  title={c.label}
                   onClick={() => selectTopic(c.id)}
                 >
                   <c.icon size={17} aria-hidden="true" />
-                  {c.label}
+                  <span className="insight-topic-label">{c.label}</span>
                 </button>
               ))}
             </div>

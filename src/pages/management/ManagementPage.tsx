@@ -264,23 +264,25 @@ export function ManagementPage() {
       ) : (
         <>
           <div className="management-location">
-            <MapPin size={20} />
             <label>
-              Perangkat pemantauan
-              <MonitoringSelect
-                label="Perangkat untuk pengelolaan"
-                value={node.id}
-                onValueChange={(value) => {
-                  setSelected(value);
-                  setMetric(fallbackMetric);
-                  setExportNotice("");
-                  setSavedNotice("");
-                }}
-                options={nodes.map((n) => ({ value: n.id, label: n.name }))}
-              />
+              <span>Perangkat pemantauan</span>
+              <div className="management-select-row">
+                <MapPin size={18} aria-hidden="true" />
+                <MonitoringSelect
+                  label="Perangkat untuk pengelolaan"
+                  value={node.id}
+                  onValueChange={(value) => {
+                    setSelected(value);
+                    setMetric(fallbackMetric);
+                    setExportNotice("");
+                    setSavedNotice("");
+                  }}
+                  options={nodes.map((n) => ({ value: n.id, label: n.name }))}
+                />
+              </div>
             </label>
             <span className="management-role">
-              <LockKeyhole size={14} />
+              <LockKeyhole size={14} aria-hidden="true" />
               {canManage ? "Akses pengelola lokasi" : "Akses lihat saja"}
             </span>
           </div>

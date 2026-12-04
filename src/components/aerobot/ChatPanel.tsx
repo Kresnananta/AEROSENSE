@@ -522,68 +522,78 @@ export function ChatPanel() {
             {authError}
           </p>
         )}
-        {canUseRobotScreen && (
-          <div className="chat-scope">
-            <label htmlFor="chat-robot-slot">Layar robot</label>
-            <MonitoringSelect
-              id="chat-robot-slot"
-              label="Layar robot"
-              value={slot}
-              onValueChange={setSlot}
-              disabled={busy || !!pending || !!voice.speaking || handsFree.phase === "speaking"}
-              options={ROBOT_SLOTS.map((id, i) => ({ value: id, label: `Robot ${i + 1}` }))}
-            />
-            <Link
-              to="/robot-screen"
-              className="chat-inline-action"
-            >
-              Buka layar
-            </Link>
-          </div>
-        )}
-        {!robotId && availableNodes.length > 0 && (
-          <div className="chat-scope">
-            <span aria-live="polite">
-              <MapPin size={14} aria-hidden="true" />
-              {locationStatus === "locating"
-                ? "Mencari titik terdekat…"
-                : contextNode
-                  ? `Acuan: ${contextNode.name}${!manual && nearest ? ` · ${distanceLabel(nearest.distance)}` : ""}`
-                  : point
-                    ? "Tidak ada node dalam 5 km"
-                    : "Tanpa acuan lokasi"}
-              {locationStatus === "unavailable" && " · Lokasi perangkat tidak tersedia"}
-            </span>
-            {typeof navigator !== "undefined" && navigator.geolocation && (
-              <button
-                type="button"
-                className="chat-inline-action is-icon"
-                disabled={busy || !!pending || locationStatus === "locating"}
-                onClick={locate}
-                aria-label={point ? "Perbarui lokasi" : "Gunakan lokasi saya"}
-                title={point ? "Perbarui lokasi" : "Gunakan lokasi saya"}
-              >
-                <RefreshCw
-                  size={15}
-                  className={locationStatus === "locating" ? "animate-spin" : undefined}
-                  aria-hidden="true"
-                />
-              </button>
+        {(canUseRobotScreen || (!robotId && availableNodes.length > 0)) && (
+          <div className="chat-scope-stack">
+            {canUseRobotScreen && (
+              <div className="chat-scope chat-scope--robot">
+                <label htmlFor="chat-robot-slot">Layar robot</label>
+                <div className="chat-robot-controls">
+                  <MonitoringSelect
+                    id="chat-robot-slot"
+                    label="Layar robot"
+                    value={slot}
+                    onValueChange={setSlot}
+                    disabled={busy || !!pending || !!voice.speaking || handsFree.phase === "speaking"}
+                    options={ROBOT_SLOTS.map((id, i) => ({ value: id, label: `Robot ${i + 1}` }))}
+                  />
+                  <Link
+                    to="/robot-screen"
+                    className="chat-inline-action"
+                  >
+                    Buka layar
+                  </Link>
+                </div>
+              </div>
             )}
-            {availableNodes.length > 1 && (
-              <details className="w-full">
-                <summary className="cursor-pointer">Pilih titik pantau</summary>
-                <MonitoringSelect
-                  label="Acuan percakapan"
-                  value={nodeId || "__auto__"}
-                  onValueChange={(value) => setNodeId(value === "__auto__" ? "" : value)}
-                  disabled={busy || !!pending || locationStatus === "locating"}
-                  options={[
-                    { value: "__auto__", label: "Otomatis" },
-                    ...availableNodes.map((n) => ({ value: n.id, label: n.name })),
-                  ]}
-                />
-              </details>
+            {!robotId && availableNodes.length > 0 && (
+              <div className="chat-scope chat-scope--location">
+                <div className="chat-location-row">
+                  <span className="chat-location-pill" aria-live="polite">
+                    <MapPin size={14} aria-hidden="true" />
+                    <span>
+                      {locationStatus === "locating"
+                        ? "Mencari titik terdekat…"
+                        : contextNode
+                          ? `Acuan: ${contextNode.name}${!manual && nearest ? ` · ${distanceLabel(nearest.distance)}` : ""}`
+                          : point
+                            ? "Tidak ada node dalam 5 km"
+                            : "Tanpa acuan lokasi"}
+                      {locationStatus === "unavailable" && " · Lokasi perangkat tidak tersedia"}
+                    </span>
+                  </span>
+                  {typeof navigator !== "undefined" && navigator.geolocation && (
+                    <button
+                      type="button"
+                      className="chat-inline-action is-icon"
+                      disabled={busy || !!pending || locationStatus === "locating"}
+                      onClick={locate}
+                      aria-label={point ? "Perbarui lokasi" : "Gunakan lokasi saya"}
+                      title={point ? "Perbarui lokasi" : "Gunakan lokasi saya"}
+                    >
+                      <RefreshCw
+                        size={15}
+                        className={locationStatus === "locating" ? "animate-spin" : undefined}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  )}
+                </div>
+                {availableNodes.length > 1 && (
+                  <details className="chat-node-picker">
+                    <summary className="cursor-pointer">Pilih titik pantau</summary>
+                    <MonitoringSelect
+                      label="Acuan percakapan"
+                      value={nodeId || "__auto__"}
+                      onValueChange={(value) => setNodeId(value === "__auto__" ? "" : value)}
+                      disabled={busy || !!pending || locationStatus === "locating"}
+                      options={[
+                        { value: "__auto__", label: "Otomatis" },
+                        ...availableNodes.map((n) => ({ value: n.id, label: n.name })),
+                      ]}
+                    />
+                  </details>
+                )}
+              </div>
             )}
           </div>
         )}
