@@ -2349,16 +2349,50 @@ dialog.role-dialog {
   border-bottom: 1px solid var(--ui-border);
 }
 
+.app-shell .chat-workspace .live-messages {
+  padding-inline: 22px;
+}
+
+.app-shell .chat-workspace .live-message {
+  position: relative;
+}
+
 .app-shell .chat-workspace .live-message.user {
   background: var(--ui-accent);
   color: var(--ui-accent-ink);
   border: 1px solid var(--ui-accent-hover);
+  border-bottom-right-radius: 4px;
+}
+
+.app-shell .chat-workspace .live-message.user::after {
+  content: "";
+  position: absolute;
+  right: -7px;
+  bottom: -1px;
+  width: 10px;
+  height: 11px;
+  background: var(--ui-accent);
+  clip-path: polygon(0 0, 0 100%, 100% 100%);
+  pointer-events: none;
 }
 
 .app-shell .chat-workspace .live-message:not(.user) {
   background: var(--ui-blue);
   color: var(--ui-white);
   border: 1px solid var(--ui-blue);
+  border-bottom-left-radius: 4px;
+}
+
+.app-shell .chat-workspace .live-message:not(.user)::after {
+  content: "";
+  position: absolute;
+  left: -7px;
+  bottom: -1px;
+  width: 10px;
+  height: 11px;
+  background: var(--ui-blue);
+  clip-path: polygon(100% 0, 0 100%, 100% 100%);
+  pointer-events: none;
 }
 
 .app-shell .chat-workspace .live-message:not(.user) button {
