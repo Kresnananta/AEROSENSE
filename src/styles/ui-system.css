@@ -1972,8 +1972,8 @@ dialog.role-dialog {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 8px;
-  margin-block: -4px 4px;
+  gap: 4px 6px;
+  margin-block: -10px -6px;
   padding-inline: 0;
 }
 
