@@ -522,6 +522,25 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
               </Link>
             </div>
           )}
+        </>
+      )}
+      {!compact && category === "weather" && (
+        <WeatherOutlook
+          fallbackFacts={locationMode === "node" ? facts : undefined}
+          place={locationMode === "device" && userPoint ? "lokasi Anda" : node?.name}
+          point={locationMode === "device" && userPoint ? userPoint : node && validPoint(node) ? node : undefined}
+        />
+      )}
+      {!compact && category === "fire" && <DisasterNews lockedFilter="Karhutla" />}
+      {!compact && category === "flood" && <DisasterNews lockedFilter="Banjir" />}
+      {!compact && category === "earthquake" && (
+        <>
+          <QuakeHazardPanel />
+          <DisasterNews lockedFilter="gempa-longsor" />
+        </>
+      )}
+      {selected && (
+        <>
           {!compact && (
             <details id="rincian-lingkungan" className="insight-disclosure">
               <summary>
@@ -678,21 +697,6 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
               </p>
             </div>
           </details>
-        </>
-      )}
-      {!compact && category === "weather" && (
-        <WeatherOutlook
-          fallbackFacts={locationMode === "node" ? facts : undefined}
-          place={locationMode === "device" && userPoint ? "lokasi Anda" : node?.name}
-          point={locationMode === "device" && userPoint ? userPoint : node && validPoint(node) ? node : undefined}
-        />
-      )}
-      {!compact && category === "fire" && <DisasterNews lockedFilter="Karhutla" />}
-      {!compact && category === "flood" && <DisasterNews lockedFilter="Banjir" />}
-      {!compact && category === "earthquake" && (
-        <>
-          <QuakeHazardPanel />
-          <DisasterNews lockedFilter="gempa-longsor" />
         </>
       )}
     </section>

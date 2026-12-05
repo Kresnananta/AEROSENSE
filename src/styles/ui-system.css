@@ -165,7 +165,6 @@ body:has(.login-page) {
   cursor: not-allowed;
 }
 
-/* Uniform inputs & native selects */
 .login-page .register-select,
 .app-shell select,
 .app-shell .esg-recipient input,
@@ -2239,6 +2238,26 @@ dialog.role-dialog {
     display: block;
     flex-shrink: 0;
   }
+
+  .app-shell .sensor-workspace .sensor-location {
+    flex-wrap: nowrap;
+    gap: 6px;
+    font-size: 0.72rem;
+  }
+
+  .app-shell .sensor-workspace .sensor-location>span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .app-shell .sensor-workspace .sensor-location .node-status {
+    flex-shrink: 0;
+    font-size: 0.6875rem;
+    padding: 2px 8px 2px 6px;
+    white-space: nowrap;
+  }
 }
 
 .app-shell :is(.page-heading, .insights-heading, .live-heading, .disaster-heading) h1 {
@@ -2333,6 +2352,7 @@ dialog.role-dialog {
 }
 
 @media (min-width: 640px) {
+
   .app-shell .env-actual-metrics,
   .app-shell .sensor-values {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2362,6 +2382,14 @@ dialog.role-dialog {
   .app-shell .chat-workspace .live-message {
     max-width: 82%;
   }
+}
+
+.app-shell .chat-workspace .live-messages {
+  padding-inline: 22px;
+}
+
+.app-shell .chat-workspace .live-message {
+  position: relative;
 }
 
 .app-shell .chat-workspace .live-message.user {
