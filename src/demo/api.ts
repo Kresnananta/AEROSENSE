@@ -341,7 +341,7 @@ export async function demoRequest(
         "Pada skenario ini, kadar air tanah permukaan diperkirakan 29% volume dan suhu tanah 30,6 °C. Periksa tanah di lokasi sebelum menyiram. Data ini simulasi model wilayah, bukan hasil pengujian tanah.";
     else if (/karhutla|kebakaran|bencana/.test(text))
       answer =
-        "Buka Hub lingkungan atau Peta sensor untuk melihat feed publik terbaru beserta waktu dan sumbernya. Titik panas satelit belum berarti kebakaran terkonfirmasi. Bantuan dapat disalurkan lewat kanal resmi PMI. Lihat pembaruan kejadian beserta waktu dan sumbernya di Hub lingkungan.";
+        "Buka Hub lingkungan atau Peta lingkungan untuk melihat feed publik terbaru beserta waktu dan sumbernya. Titik panas satelit belum berarti kebakaran terkonfirmasi. Bantuan dapat disalurkan lewat kanal resmi PMI. Lihat pembaruan kejadian beserta waktu dan sumbernya di Hub lingkungan.";
     else if (/esg|emisi|industri|karbon/.test(text))
       answer =
         "Pembacaan di sekitar industri membantu pemeriksaan kondisi udara. Data ini belum menetapkan asal pencemar, jumlah emisi, atau kepatuhan ESG. Gunakan laporan pemantauan sebagai bahan koordinasi dengan pengelola lingkungan.";

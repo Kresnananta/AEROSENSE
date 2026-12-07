@@ -74,10 +74,10 @@ export function Topbar({
           to={ROUTES.ALERTS}
           aria-label={
             unreadCount > 0
-              ? `Peringatan sensor (${unreadCount} belum ditinjau)`
-              : "Peringatan sensor"
+              ? `Peringatan (${unreadCount} belum ditinjau)`
+              : "Peringatan"
           }
-          title="Peringatan sensor"
+          title="Peringatan"
           className={`topbar-icon topbar-alert-link${location.pathname === ROUTES.ALERTS ? " is-active" : ""}`}
         >
           <Bell size={16} aria-hidden="true" />

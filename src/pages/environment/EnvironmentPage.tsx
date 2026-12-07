@@ -485,7 +485,7 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
                     ? `${Math.round(Math.max(0, mapPm25))} µg/m³ · ${dateLabel(grid?.valid_at)}${grid?.stale ? " · Data tersimpan" : ""}`
                     : mapAir.loading
                       ? "Memuat estimasi peta wilayah…"
-                      : "Estimasi peta wilayah dapat dibuka langsung di halaman Peta sensor."}
+                      : "Estimasi peta wilayah dapat dibuka langsung di halaman Peta lingkungan."}
                 </p>
               </div>
               <Link className="insight-text-link" to={`/sensor-map?overlay=pm25&node_id=${encodeURIComponent(mapPoint.id)}`}>

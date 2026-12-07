@@ -208,11 +208,11 @@ export function SensorWorkspace({
   );
   const title = {
     overview: "Kondisi sensor",
-    map: "Peta sensor",
+    map: "Peta lingkungan",
     nodes: "Perangkat sensor",
     detail: node?.name || "Detail node",
     analytics: "Riwayat udara",
-    alerts: "Peringatan sensor",
+    alerts: "Peringatan",
     report: "Laporan lingkungan",
   }[mode];
   function exportReadings() {

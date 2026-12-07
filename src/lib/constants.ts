@@ -45,7 +45,7 @@ export const NAV_ITEMS: readonly NavItemConfig[] = [
   },
   { label: "Kelola kawasan", path: ROUTES.MANAGEMENT, icon: "Settings2" },
   {
-    label: "Peta sensor",
+    label: "Peta lingkungan",
     path: ROUTES.SENSOR_MAP,
     icon: "Map",
   },
@@ -60,7 +60,7 @@ export const NAV_ITEMS: readonly NavItemConfig[] = [
     icon: "FileText",
   },
   {
-    label: "Peringatan sensor",
+    label: "Peringatan",
     path: ROUTES.ALERTS,
     icon: "Bell",
   },
