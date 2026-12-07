@@ -4,13 +4,12 @@ import { nodeRoutes } from "./nodes.mjs";
 import http from "node:http";
 import { webRoutes } from "./web.mjs";
 import { canViewModel, nodeAccess, PUBLIC_NODE_FIELDS, simpleReading } from "./access.mjs";
-import { browserVoiceRoutes, defaultStyle, speechText } from "./browser-voice.mjs";
+import { browserVoiceRoutes, defaultStyle } from "./browser-voice.mjs";
 import { accountRoutes } from "./accounts.mjs";
 import { heatmapRoutes } from "./heatmap.mjs";
 import { guestChatRoutes, publicNode } from "./guest-chat.mjs";
 import { openMeteoRequest, weatherService, weatherRoutes, weatherFacts } from "./weather.mjs";
 import { startRobotMood } from "./robot-mood.mjs";
-import { useWibowo, wibowoSpeech } from "./wibowo.mjs";
 import { disasterNews } from "./disaster-news.mjs";
 import { normalizeGowa, sendGowa, gowaChoiceIds } from "./gowa.mjs";
 import { randomUUID, randomBytes } from "node:crypto";
@@ -232,8 +231,6 @@ async function answer(j) {
   return stage(j, { answer: text });
 }
 async function speech(text) {
-
-  if (useWibowo(e)) return wibowoSpeech(e, speechText(text));
   if (!e.GEMINI_TTS_MODEL) throw new Error("TTS model not configured");
   const response = await gemini(
     "",
@@ -273,7 +270,7 @@ async function robotSpeak(robot, key, { text, face, severity = null, nativeAudio
     try {
 
       const wav =
-        useWibowo(e) || !nativeAudio || !Object.keys(nativeAudio).length
+        !nativeAudio || !Object.keys(nativeAudio).length
           ? await speech(text)
           : wavAudio(nativeAudio);
       path = "commands/" + key.replace(/[^a-zA-Z0-9_-]/g, "_") + ".wav";

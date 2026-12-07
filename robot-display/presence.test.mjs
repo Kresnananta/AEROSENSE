@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createPresence } from "./presence.mjs";
-import { parseIrLine } from "./ir-protocol.mjs";
 
 test("wake only once; repeated clear readings sleep after 30 seconds", () => {
   const p = createPresence();
@@ -31,21 +30,4 @@ test("camera keeps both displays awake until five minutes after the last sightin
   assert.equal(p.update(false, 539_999), null);
   assert.equal(p.update(false, 540_000), "sleep");
   assert.equal(p.update(true, 540_001), "wake");
-});
-test("serial decoding handles chunk boundaries, boot text and invalid data", () => {
-  const x = {
-    type: "ir",
-    seq: 1,
-    uptime_ms: 250,
-    pin: 4,
-    active_low: true,
-    raw: 0,
-    ready: true,
-    detected: true,
-  };
-  assert.deepEqual(parseIrLine(JSON.stringify(x)), x);
-  assert.equal(parseIrLine("ESP-ROM:esp32s3"), null);
-  assert.equal(parseIrLine(JSON.stringify({ ...x, detected: "true" })), null);
-  assert.equal(parseIrLine(JSON.stringify({ ...x, raw: 42 })), null);
-  assert.equal(parseIrLine(JSON.stringify({ ...x, uptime_ms: -1 })), null);
 });

@@ -6,9 +6,7 @@ import readline from "node:readline";
 import { launchLiveBrowser } from "./live-browser.mjs";
 import { expressionFor } from "./screen/expression.js";
 import { createPresence } from "./presence.mjs";
-import { readIr, listIrPorts } from "./ir-serial.mjs";
 import { randomUUID } from "node:crypto";
-import { spawn } from "node:child_process";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, "screen");
 try {
@@ -24,10 +22,6 @@ if (!Number.isSafeInteger(sleepAfterMs) || sleepAfterMs < 1000)
 const dashboardUrl = new URL(process.env.AEROBOT_DASHBOARD_URL || "https://aerosense.me/dashboard");
 if (!["http:", "https:"].includes(dashboardUrl.protocol) || dashboardUrl.username || dashboardUrl.password)
   throw new Error("AEROBOT_DASHBOARD_URL must be an HTTP(S) URL without credentials");
-const ttsPython = offline ? "" : process.env.AEROBOT_TTS_PYTHON;
-const ttsUrl = offline ? "" : process.env.AEROBOT_LOCAL_TTS_URL || (ttsPython ? "http://127.0.0.1:4220/speak" : "");
-const ttsKey = process.env.AEROBOT_LOCAL_TTS_KEY || (ttsPython ? randomUUID() : "");
-let ttsProcess;
 const port = Number(process.env.AEROBOT_DISPLAY_PORT || 4210),
   host = "127.0.0.1",
   origin = `http://${host}:${port}`,
@@ -70,10 +64,7 @@ function syncChest(greet) {
   console.log(`[chest] ${awake ? "robot_wake" + (greet ? " (greet)" : "") : "robot_sleep"}`);
 }
 let voiceBusyUntil = 0;
-let irReader = null,
-  lastIrSample = null,
-  lastIrAt = 0,
-  presenceEvent = null;
+let presenceEvent = null;
 function screenState() {
   return {
     awake: cameraMode ? presence.state(performance.now()).awake : state.action !== "sleep",
@@ -103,32 +94,7 @@ function updatePresence(detected, source) {
   emit({ action });
   if (action === "wake") queuePresence(source);
 }
-function connectIr(portName) {
-  irReader?.kill();
-  const reader = readIr(
-    portName,
-    (sample) => {
-      lastIrAt = Date.now();
-      if (!sample.ready) return;
-      if (lastIrSample !== sample.detected)
-        console.log(
-          `[IR] OUT=${sample.raw} ${sample.detected ? "objek terdeteksi" : "tidak ada objek"}`,
-        );
-      lastIrSample = sample.detected;
-      updatePresence(sample.detected, "ir");
-    },
-    () => {
-      if (irReader === reader) {
-        irReader = null;
-        lastIrSample = null;
-        console.log("[IR] Koneksi terputus; status tidak diketahui.");
-      }
-    },
-  );
-  irReader = reader;
-  console.log("[IR] Membaca " + portName + " pada 115200 baud.");
-}
-function queuePresence(source = "ir") {
+function queuePresence(source = "camera") {
   if (chestClients.size) return; // the chest page greets with the web voice
   if (device && key)
     presenceEvent = { event_id: source + "-" + randomUUID(), type: "presence", created: Date.now() };
@@ -171,31 +137,6 @@ async function remote(endpoint, options = {}) {
   });
   if (!r.ok) throw new Error(`AEROSENSE returned ${r.status}`);
   return r;
-}
-async function localSpeech(text) {
-  const target = new URL(ttsUrl);
-  if (target.protocol !== "http:" || !["127.0.0.1", "localhost"].includes(target.hostname))
-    throw new Error("Local TTS must run on this mini PC");
-  if (typeof text !== "string" || !text.trim() || text.length > 2000)
-    throw new Error("Invalid local speech text");
-  const reply = await fetch(target, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Local-TTS-Key": ttsKey,
-    },
-    body: JSON.stringify({ text }),
-    signal: AbortSignal.timeout(45000),
-  });
-  if (!reply.ok) throw new Error("Local speech unavailable");
-  const audio = Buffer.from(await reply.arrayBuffer());
-  if (
-    audio.length > 12000000 ||
-    audio.toString("ascii", 0, 4) !== "RIFF" ||
-    audio.toString("ascii", 8, 12) !== "WAVE"
-  )
-    throw new Error("Invalid local WAV");
-  return audio;
 }
 async function flushAcks() {
   for (const [id, result] of queuedAcks) {
@@ -465,17 +406,11 @@ async function poll() {
       pending = command;
       pendingAt = Date.now();
       emit({ action: "thinking" });
-      let bytes;
-      try {
-        if (!body.audio_path) throw new Error("Cloud audio is missing");
-        const reply = await remote("/v1/robot/audio/" + encodeURIComponent(command.id));
-        if (!reply.headers.get("content-type")?.startsWith("audio/"))
-          throw new Error("Audio response was invalid");
-        bytes = Buffer.from(await reply.arrayBuffer());
-      } catch (error) {
-        if (!ttsUrl || !ttsKey) throw error;
-        bytes = await localSpeech(body.text);
-      }
+      if (!body.audio_path) throw new Error("Cloud audio is missing");
+      const reply = await remote("/v1/robot/audio/" + encodeURIComponent(command.id));
+      if (!reply.headers.get("content-type")?.startsWith("audio/"))
+        throw new Error("Audio response was invalid");
+      const bytes = Buffer.from(await reply.arrayBuffer());
       if (bytes.length > 12000000) throw new Error("Audio exceeds local limit");
       emit({
         action: "speak",
@@ -502,14 +437,6 @@ async function poll() {
   }
 }
 server.listen(port, host, async () => {
-  if (ttsPython && !process.env.AEROBOT_LOCAL_TTS_URL) {
-    ttsProcess = spawn(ttsPython, [path.join(here, "tts-wibowo.py"), "--managed"], {
-      env: { ...process.env, AEROBOT_LOCAL_TTS_KEY: ttsKey },
-      stdio: ["pipe", "inherit", "inherit"],
-      windowsHide: true,
-    });
-    ttsProcess.on("error", (error) => console.error("[Wibowo]", error.message));
-  }
   console.log(`AERO-BOT physical face: ${origin}`);
   console.log(
     device && key
@@ -519,11 +446,10 @@ server.listen(port, host, async () => {
         : "Live web mode. Sign in to the AEROSENSE chat window opened by this app.",
   );
   console.log(
-    "Commands: wake | sleep | think | neutral | happy | concerned | warning | danger | surprised | say TEXT | play PATH | TEXT | ports | ir COM5",
+    "Commands: wake | sleep | think | neutral | happy | concerned | warning | danger | surprised | say TEXT | play PATH | TEXT",
   );
   if (cameraMode) console.log(`Camera presence: POST ${origin}/presence · sleep after ${sleepAfterMs / 1000}s`);
   console.log(`Chest screen stream: ${origin}/presence/events (allowed page origin ${chestOrigin})`);
-  if (!cameraMode && !offline && process.env.AEROBOT_IR_PORT) connectIr(process.env.AEROBOT_IR_PORT);
   if (!offline && !cameraMode && process.env.AEROBOT_OPEN_WINDOW !== "0") {
     const candidates =
       process.platform === "win32"
@@ -551,10 +477,6 @@ server.listen(port, host, async () => {
   }
 });
 const interval = setInterval(() => {
-  if (lastIrSample !== null && Date.now() - lastIrAt > 3000) {
-    lastIrSample = null;
-    console.log("[IR] Tidak ada data baru; status tidak diketahui.");
-  }
   void poll();
 }, 1400);
 const input = readline.createInterface({ input: process.stdin, output: process.stdout });
@@ -562,17 +484,8 @@ input.on("line", async (line) => {
   const value = line.trim();
   if (value === "presence") {
     if (pending) return;
-    console.log("[IR] Pemicu presence manual, bukan pembacaan sensor.");
     emit({ action: "wake" });
-    queuePresence();
-    return;
-  }
-  if (value === "ports") {
-    listIrPorts();
-    return;
-  }
-  if (!cameraMode && value.startsWith("ir ")) {
-    connectIr(value.slice(3).trim());
+    queuePresence("manual");
     return;
   }
   if (pending) {
@@ -605,23 +518,10 @@ input.on("line", async (line) => {
   }
   if (!value) return;
   const text = value.replace(/^say /, "");
-  if (ttsUrl && ttsKey) {
-    try {
-      const wav = await localSpeech(text);
-      if (!pending) {
-        emit({ action: "speak", text, audioBase64: wav.toString("base64"), mime: "audio/wav" });
-      }
-    } catch (error) {
-      console.error("[Wibowo]", error.message);
-    }
-  } else {
-    emit({ action: "speak", local: true, text });
-  }
+  emit({ action: "speak", local: true, text });
 });
 function close() {
   closed = true;
-  irReader?.kill();
-  ttsProcess?.stdin.end();
   browserSession?.close();
   clearInterval(interval);
   for (const client of clients) client.end();
