@@ -1,4 +1,4 @@
-import test from "node:test";
+﻿import test from "node:test";
 import assert from "node:assert/strict";
 import { heatGrid, heatmapRoutes } from "../api/heatmap.mjs";
 import { openMeteoRequest, weatherService } from "../api/weather.mjs";
@@ -56,8 +56,6 @@ test("cold map views cannot use more than the app's minute allowance", async () 
     return response;
   }, () => time);
 
-  // With TARGET_POINTS=81, a 1.5x1.5 degree view uses step=0.2 (9x9 = 81 pts).
-  // 11 non-overlapping cold views = 891 pts (<= 900/min); the 12th view exceeds the 900/min budget.
   for (let i = 0; i < 11; i++) {
     await map("rain", [-10, 95 + i * 3, -8.5, 96.5 + i * 3]);
   }

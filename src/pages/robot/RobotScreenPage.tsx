@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useLiveData } from "@/hooks/useLiveData";
@@ -107,8 +107,6 @@ export function RobotScreenPage() {
               if (Number.isFinite(event.start_at)) event.localStartAt = event.start_at - offset;
               clearTimeout(settle);
               if (event.replay && event.action === "sleep") {
-                // Nobody in front of the robot: after the start-up wake, sleep after 5 seconds
-                // and wait for the presence camera.
                 settle = setTimeout(() => screen()?.receive({ action: "sleep" }), 5000);
               } else screen()?.receive(event);
             }

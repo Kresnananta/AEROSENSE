@@ -1,4 +1,4 @@
-import { ROBOT_GREETING } from "./robot-presence";
+﻿import { ROBOT_GREETING } from "./robot-presence";
 
 const VOICE_CACHE_NAME = "aerobot-voice-templates-v1";
 const memoryCache = new Map<string, Blob>();
@@ -49,7 +49,6 @@ async function writePersistentCache(key: string, blob: Blob): Promise<void> {
     const cache = await caches.open(VOICE_CACHE_NAME);
     await cache.put(key, new Response(blob, { headers: { "Content-Type": blob.type } }));
   } catch {
-    // Ignore storage quota or private-mode cache errors.
   }
 }
 

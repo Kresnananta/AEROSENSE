@@ -1,4 +1,4 @@
-"""
+﻿"""
 Jalankan deteksi + tracking orang dari kamera dan kirim event sapaan.
 
     python -m aerobot_vision.detector --config config.yaml --show
@@ -62,7 +62,6 @@ def main():
     robot_display = RobotDisplayPresence(**rd_cfg) if rd_cfg.get("url") else None
     power = None
     if pw_cfg.mode == "hub" and robot_display:
-        # start.mjs memutuskan bangun/tidur; kamera hanya sensor + pengatur daya monitor.
         hub_events = rd_cfg["url"].rsplit("/presence", 1)[0] + "/presence/events"
         HubFollower(hub_events, display, pw_cfg.display_off_delay_s, pw_cfg.idle_sleep_s).start()
     else:
@@ -78,7 +77,6 @@ def main():
     simple = None
     onnx_det = model = person_cls = None
     if backend == "opencv":
-        # Tanpa PyTorch: OpenCV DNN + SimpleTracker
         from .onnx_detector import OnnxPersonDetector
         onnx_det = OnnxPersonDetector(model_path, imgsz=cfg.get("imgsz", 640),
                                       conf=cfg.get("conf", 0.5))
@@ -86,7 +84,6 @@ def main():
     else:
         from ultralytics import YOLO
         model = YOLO(model_path)
-        # COCO: class 0 = person. Model custom 1 kelas: class 0 juga person.
         person_cls = [k for k, v in model.names.items() if str(v).lower() == "person"] or [0]
 
     if simple is not None:
@@ -102,7 +99,6 @@ def main():
     emitter.emit({"type": "vision_started", "model": model_path, "ts": time.time()})
 
     fps_t, fps_n, fps = time.time(), 0, 0.0
-    # File video diputar dengan kecepatan aslinya agar timer (mis. tidur setelah 5 menit) realistis.
     frame_dt = 1.0 / (cap.get(cv2.CAP_PROP_FPS) or 30) if is_file else 0.0
     next_frame_at = time.time()
     while True:

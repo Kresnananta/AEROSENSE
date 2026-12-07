@@ -1,4 +1,4 @@
-"""
+﻿"""
 Mode hub: monitor dada mengikuti keputusan bangun/tidur dari robot-display (start.mjs).
 
 start.mjs (AEROBOT_PRESENCE=camera) menerima deteksi kamera lewat POST /presence dan
@@ -32,7 +32,6 @@ class HubFollower:
         print(f"[info] Monitor dada mengikuti hub: {self.url}", flush=True)
         return self
 
-    # ---- reaksi terhadap event dari hub ----
     def handle(self, kind: str, data: dict) -> None:
         with self._lock:
             if kind == "robot_state":
@@ -55,7 +54,6 @@ class HubFollower:
             if not getattr(self.display, "controls_power", True):
                 print("[robot] TIDUR (dari hub) -> animasi tidur, layar tetap menyala", flush=True)
                 return
-            # Saat program baru mulai, beri waktu menyiapkan robot sebelum layar mati.
             delay = self.grace if first else self.delay
             print(f"[robot] TIDUR (dari hub) -> monitor mati dalam {delay:.0f} detik", flush=True)
             self._timer = threading.Timer(delay, self._off)
@@ -72,7 +70,6 @@ class HubFollower:
             self._timer.cancel()
             self._timer = None
 
-    # ---- koneksi SSE ----
     def _loop(self):
         while True:
             try:

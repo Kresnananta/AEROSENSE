@@ -1,4 +1,4 @@
-"""
+﻿"""
 Status bangun/tidur robot + daya layar dada (mini PC Windows).
 
 - Ada orang di depan robot saat robot tidur -> robot bangun (wajah bangun, mode suara, sapaan).
@@ -46,8 +46,6 @@ class KeepOnDisplay:
         if windows:
             import ctypes
 
-            # ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED, dari thread utama:
-            # Windows tidak mematikan layar dan tidak menidurkan PC selama program berjalan.
             ctypes.windll.kernel32.SetThreadExecutionState(0x80000000 | 0x1 | 0x2)
         print("[layar] mode keep_on: layar dada dan PC selalu menyala", flush=True)
 
@@ -83,14 +81,11 @@ class WindowsDisplayControl:
         self.kernel32.SetThreadExecutionState(self.ES_CONTINUOUS | self.ES_SYSTEM_REQUIRED)
 
     def on(self) -> None:
-        # SC_MONITORPOWER -1 tidak andal di Windows 10/11; gerakan mouse 1 piksel membangunkan layar.
         self.user32.mouse_event(self.MOUSEEVENTF_MOVE, 0, 1, 0, 0)
         self.user32.mouse_event(self.MOUSEEVENTF_MOVE, 0, -1, 0, 0)
         print("[layar] monitor NYALA", flush=True)
 
     def off(self) -> None:
-        # Hanya layar yang standby; sistem tetap menyala (hold_system_awake).
-        # PostMessage (bukan SendMessage) agar tidak menggantung jika ada jendela yang tidak merespons.
         self.user32.PostMessageW(self.HWND_BROADCAST, self.WM_SYSCOMMAND, self.SC_MONITORPOWER, 2)
         print("[layar] monitor MATI (standby)", flush=True)
 
@@ -118,8 +113,6 @@ class RobotPower:
         self.display = display
         self.awake = False
         self.last_seen = start
-        # Saat program baru mulai: robot tidur, tapi monitor baru dimatikan setelah idle_sleep_s
-        # (beri waktu untuk menyiapkan robot / login).
         self.display_off_at = start + cfg.idle_sleep_s
 
     def state_event(self) -> dict:

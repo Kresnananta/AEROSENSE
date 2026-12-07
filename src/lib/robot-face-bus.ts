@@ -1,4 +1,4 @@
-import { apiRequest } from "@/services/api";
+﻿import { apiRequest } from "@/services/api";
 import { clockOffset, envelopeFor } from "../../robot-display/screen/timeline.js";
 
 let channel: BroadcastChannel | undefined;
@@ -48,8 +48,6 @@ export function publishRobotFace(
   queue = queue
     .then(async () => {
       if (cloudOwner !== userId || cloudRobot !== robot) return;
-      // wake/sleep are always sent: the server keeps the latest one for face screens that
-      // connect later. Other events only matter while a face screen is listening.
       const robotState = event.action === "wake" || event.action === "sleep";
       if (!robotState && (!cloudConnected || Date.now() - checkedAt > 5000)) {
         const status = await apiRequest<{ connected: boolean }>(

@@ -1,4 +1,4 @@
-"""
+﻿"""
 Server-Sent Events (SSE) kecil untuk menyiarkan event kamera ke web app AERO-BOT.
 
 Browser cukup:  new EventSource("http://127.0.0.1:8765/events")
@@ -17,7 +17,6 @@ class SSEBroadcaster:
         self._lock = threading.Lock()
         self._sticky = {}   # event terakhir per jenis yang dikirim ulang ke klien baru
 
-    # ---- dipanggil dari loop kamera ----
     def publish(self, event: dict) -> None:
         kind = event.get("type")
         if kind in ("presence", "robot_state"):
@@ -42,7 +41,6 @@ class SSEBroadcaster:
         class Handler(BaseHTTPRequestHandler):
             def _cors(self):
                 self.send_header("Access-Control-Allow-Origin", broadcaster.allow_origin)
-                # Chrome "Private/Local Network Access": izinkan halaman dari server lab
                 self.send_header("Access-Control-Allow-Private-Network", "true")
 
             def do_OPTIONS(self):  # noqa: N802

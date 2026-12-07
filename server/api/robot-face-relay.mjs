@@ -1,9 +1,7 @@
-import { canUseRobotScreen } from "./access.mjs";
+﻿import { canUseRobotScreen } from "./access.mjs";
 
 export function robotFaceRelay({ user, db, filter, rawBody, send, rate }) {
   const screens = new Map();
-  // Last wake/sleep per account and robot, so a face screen that connects later (tablet
-  // started after the chest page) shows the robot's current state instead of staying awake.
   const lastState = new Map();
   const fail = (message, status) => Object.assign(new Error(message), { status });
   async function authorize(req) {
@@ -34,7 +32,6 @@ export function robotFaceRelay({ user, db, filter, rawBody, send, rate }) {
     if (req.method === "POST") {
       const body = JSON.parse(await rawBody(req, 1600000));
       if (body.owner_id !== account.id) throw fail("Akun pengirim tidak sesuai.", 403);
-      // wake/sleep come from the robot's presence camera (chest screen) and only animate the face.
       if (!["thinking", "expression", "speak", "stop", "wake", "sleep"].includes(body.action))
         throw fail("Event wajah tidak valid.", 400);
       if (

@@ -1,4 +1,4 @@
-"""
+﻿"""
 Tracker sederhana berbasis IoU, murni Python/NumPy (tanpa DLL tambahan).
 Dipakai otomatis jika ByteTrack (butuh library `lap`) tidak bisa dimuat,
 mis. karena diblokir Windows Smart App Control / Application Control policy.
@@ -36,7 +36,6 @@ class SimpleTracker:
         ious = iou_matrix(np.array([self.tracks[i] for i in ids], dtype=float).reshape(-1, 4),
                           np.array(boxes, dtype=float).reshape(-1, 4))
         matched_t, matched_d, out = set(), set(), []
-        # pencocokan greedy: pasangan IoU tertinggi lebih dulu
         for flat in np.argsort(-ious, axis=None):
             ti, di = divmod(int(flat), ious.shape[1])
             if ious[ti, di] < self.iou_thresh:

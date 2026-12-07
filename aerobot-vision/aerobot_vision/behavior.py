@@ -1,4 +1,4 @@
-"""Logika kapan robot menyapa. Terpisah dari kamera/model agar mudah diuji."""
+﻿"""Logika kapan robot menyapa. Terpisah dari kamera/model agar mudah diuji."""
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 
@@ -41,8 +41,6 @@ class GreetingBehavior:
         self.tracks: Dict[int, _Track] = {}
         self.last_greet = float("-inf")
         self.last_presence = float("-inf")
-        # True selama ada orang dekat & di depan robot >= dwell_greet detik.
-        # Dipakai sebagai sinyal "presence" untuk robot-display (pengganti/pendamping sensor IR).
         self.present = False
         self._present_until = float("-inf")
 
@@ -74,8 +72,6 @@ class GreetingBehavior:
                 self.last_greet = now
                 events.append({"type": "person_greet", "track_id": d.track_id, "ts": now,
                                "people_visible": len(dets), "proximity": round(h_ratio, 2)})
-            # Tawaran info dihitung sejak disapa (bukan sejak datang), agar tidak
-            # langsung bertubi-tubi jika sapaan tertunda oleh cooldown.
             if (t.greeted and not t.engaged and dwell >= self.cfg.dwell_engage
                     and now - t.greeted_at >= self.cfg.dwell_engage - self.cfg.dwell_greet):
                 t.engaged = True
@@ -85,7 +81,6 @@ class GreetingBehavior:
             self._present_until = now + self.cfg.present_hold
         self.present = present or now < self._present_until
 
-        # Lupakan orang yang sudah pergi -> kalau kembali nanti boleh disapa lagi
         for tid in [k for k, v in self.tracks.items() if now - v.last_seen > self.cfg.track_timeout]:
             del self.tracks[tid]
 

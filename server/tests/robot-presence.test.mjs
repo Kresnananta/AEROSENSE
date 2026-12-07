@@ -1,4 +1,4 @@
-import test from "node:test";
+﻿import test from "node:test";
 import assert from "node:assert/strict";
 import { ROBOT_GREETING as SERVER_GREETING } from "../api/voice-templates.mjs";
 import {
@@ -12,7 +12,6 @@ test("camera presence events map to wake (with or without greeting) and sleep", 
   assert.deepEqual(presenceCommand("robot_wake", '{"greet":true}'), { kind: "wake", greet: true });
   assert.deepEqual(presenceCommand("robot_wake", "{}"), { kind: "wake", greet: true });
   assert.deepEqual(presenceCommand("robot_sleep", "{}"), { kind: "sleep" });
-  // A reloaded page resyncs without greeting the visitor a second time.
   assert.deepEqual(presenceCommand("robot_state", '{"awake":true}'), {
     kind: "wake",
     greet: false,

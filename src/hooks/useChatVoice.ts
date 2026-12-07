@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import { apiRequest } from "@/services/api";
 import { answerChunks } from "@/lib/handsfree";
 import { fetchTemplateVoice, isVoiceTemplateText } from "@/lib/voice-cache";
@@ -297,7 +297,6 @@ export function useChatVoice(userId: string | undefined, onTranscript: (text: st
           if (!controller.signal.aborted) stopSpeaker();
           return;
         } catch {
-          // Fall through to surface the original speech error.
         }
       }
       if (!controller.signal.aborted) {

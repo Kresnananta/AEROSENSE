@@ -1,4 +1,4 @@
-import { MonitoringSelect } from "@/components/shared/MonitoringSelect";
+﻿import { MonitoringSelect } from "@/components/shared/MonitoringSelect";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { createPortal } from "react-dom";
@@ -414,7 +414,6 @@ export function ChatPanel() {
     greetWhenReady.current = false;
     if (greetedThisWake.current) return;
     greetedThisWake.current = true;
-    // Someone is already chatting: do not interrupt with a greeting.
     if (!user || sending.current || pending) return;
     setMessages((prev) => [
       ...prev,

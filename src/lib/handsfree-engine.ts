@@ -1,4 +1,4 @@
-import {
+﻿import {
   answerChunks,
   concatFrames,
   createVad,
@@ -554,8 +554,6 @@ export function createHandsFreeEngine(callbacks: HandsFreeCallbacks): HandsFreeE
     clearTimeout(listenTimer);
     await say(text);
     if (token !== run) return;
-    // The presence camera already saw someone in front of the robot: it acts as the wake word
-    // for the first question. Silence after the greeting falls back to waiting for the wake phrase.
     wakeAuthorized = true;
     enterListening(GREETING_LISTEN_MS, true, "Silakan sampaikan pertanyaan Anda.");
   }

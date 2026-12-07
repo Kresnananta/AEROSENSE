@@ -1,4 +1,4 @@
-import test from "node:test";
+﻿import test from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
 import { robotFaceRelay } from "../api/robot-face-relay.mjs";
@@ -143,7 +143,6 @@ test("face relay isolates accounts, restricts roles and never replays or accepts
       400,
     );
     for (const action of ["wake", "sleep"]) {
-      // (state events are remembered for screens that connect later; see below)
       assert.equal((await request("/events", "owner", { owner_id: "owner", action })).status, 202);
       const face = JSON.parse(new TextDecoder().decode((await reader.read()).value).slice(6));
       assert.equal(face.action, action);
@@ -159,8 +158,6 @@ test("face relay isolates accounts, restricts roles and never replays or accepts
       ).status,
       400,
     );
-    // A face screen that connects later gets the robot's latest wake/sleep once, marked replay;
-    // speech and other events are never replayed.
     const late = await fetch(base + "/events", {
       headers: { Authorization: "owner" },
       signal: abort.signal,

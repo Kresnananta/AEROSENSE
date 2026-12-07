@@ -1,4 +1,4 @@
-import test from "node:test";
+﻿import test from "node:test";
 import assert from "node:assert/strict";
 import {
   conditionScene,
@@ -113,7 +113,6 @@ test("weather illustrations use both the condition and the reading's time in WIB
     });
     assert.equal(conditionScene({ ...insight, title }, [weather], checkedAt), scene);
   }
-  // When a cached daytime reading is viewed hours later at night, follow current WIB period
   const cachedAfternoon = fact({
     label: "Kode kondisi cuaca (WMO)",
     value: 0,
@@ -124,7 +123,6 @@ test("weather illustrations use both the condition and the reading's time in WIB
     conditionScene(insight, [cachedAfternoon], Date.parse("2026-11-06T13:00:00Z")),
     "sunny-night",
   );
-  // Unavailable weather at night uses cloudy-night
   assert.equal(
     conditionScene({ category: "weather", available: false }, [], Date.parse("2026-11-06T13:00:00Z")),
     "cloudy-night",
