@@ -68,9 +68,9 @@ function gdacsMapUrl(enclosures) {
   return null;
 }
 const domestic =
-  /\b(indonesia|aceh|sumat(?:e)?ra|sumut|sumbar|sumsel|riau|jambi|bengkulu|lampung|bangka|belitung|jakarta|banten|jawa|jatim|jateng|jabar|yogyakarta|kalimantan|kaltim|kalteng|kalbar|kalsel|kaltara|sulawesi|sulsel|sulteng|sulut|sultra|sulbar|gorontalo|bali|nusa tenggara|ntb|ntt|maluku|papua|surabaya|semarang|bandung|bogor|bekasi|depok|tangerang|medan|padang|palembang|pekanbaru|pontianak|palangkaraya|palangka raya|samarinda|balikpapan|banjarmasin|makassar|manado|palu|kendari|denpasar|mataram|kupang|ambon|ternate|jayapura|merauke|banda aceh|solok|agam|lumajang|malang|jember|banyuwangi|banyumas|cilacap|garut|sukabumi|cianjur|buleleng|lombok|sumbawa|flores|sikka|pesisir selatan|tanah datar|kapuas|ketapang|kubu raya|mempawah|sambas|sintang|sanggau|kotawaringin|seruyan|pulang pisau|barito|berau|kutai|penajam|bengkalis|pelalawan|siak|indragiri|rokan|dumai|hulu sungai selatan|hulu sungai tengah|hulu sungai utara|lawu|merapi|bromo)\b/i;
+  /\b(indonesia|bpbd|bnpb|bmkg|aceh|sumat(?:e)?ra|sumut|sumbar|sumsel|riau|jambi|lampung|jakarta|banten|jawa|jatim|jateng|jabar|yogyakarta|kalimantan|kaltim|kalteng|kalbar|kalsel|kaltara|sulawesi|sulsel|sulteng|sulut|sultra|bali|ntb|ntt|maluku|papua|surabaya|semarang|bandung|medan|palembang|makassar|manado|denpasar|jayapura)\b/i;
 const foreign =
-  /\b(amerika|china|tiongkok|filipina|thailand|vietnam|myanmar|jepang|australia|india|pakistan|nepal|bangladesh|turki|rusia|ukraina|portugal|spanyol|yunani|kanada|malaysia|singapura|kamboja|taiwan|korea|sri lanka)\b/i;
+  /\b(amerika|china|tiongkok|filipina|thailand|vietnam|myanmar|jepang|australia|india|pakistan|nepal|bangladesh|turki|rusia|ukraina|malaysia|singapura|taiwan|korea)\b/i;
 function typeOf(title) {
   if (/gempa|earthquake|tsunami/i.test(title)) return "Gempa";
   if (/karhutla|kebakaran hutan|kebakaran lahan|forest fire/i.test(title)) return "Karhutla";

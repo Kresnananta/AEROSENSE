@@ -1,4 +1,4 @@
-﻿import test from "node:test";
+import test from "node:test";
 import assert from "node:assert/strict";
 import {
   conditionScene,
@@ -6,7 +6,7 @@ import {
   formatQuakeRegion,
   sensorSummary as sensorSummaryDefault,
 } from "../../src/lib/environment-presentation.ts";
-import { visibleSensorResponse } from "../../src/lib/sensor-display.ts";
+import { visibleSensorResponse } from "../../src/lib/tampilan-sensor.ts";
 import { summarizeEnvironment } from "../api/environment-insights.mjs";
 
 const sensorSummary = (node, rules, pm25Only = false) => sensorSummaryDefault(node, rules, pm25Only);
