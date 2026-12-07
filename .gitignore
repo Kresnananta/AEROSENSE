@@ -26,7 +26,6 @@ dist-demo/
 
 .env
 .env.*
-!.env.example
 artifacts/
 reference-ui
 
