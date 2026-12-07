@@ -178,12 +178,6 @@ export function ChatPanel() {
     },
   });
   const handsFreeControls = handsFree.controls;
-  // Robot chest screen: the robot-display hub on the mini PC (fed by the presence camera) wakes
-  // the robot. The page publishes the face "wake" to the tablet, turns voice mode on and says a
-  // short friendly greeting (no data; the visitor asks for conditions) with the /aerobot voice,
-  // then listens without the wake phrase. One greeting per wake: the next one comes only after
-  // the robot has slept and woken again.
-  // Only the dedicated robot account uses it (operators/admins can test with ?camera=1).
   const cameraEnabled =
     onChat &&
     !!userId &&

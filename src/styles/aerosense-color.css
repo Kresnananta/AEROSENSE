@@ -1,4 +1,4 @@
-body {
+﻿body {
   --aero-canvas-soft: #eaf5ff;
   --aero-ink: #102a47;
   --aero-muted: #3f5f79;
@@ -15,7 +15,6 @@ body {
   --aero-illustration: var(--aero-landscape) right bottom / cover no-repeat, var(--aero-sky);
   --aero-sensor-landscape: url("../assets/images/skyline-sun.svg");
   --aero-sensor-illustration: var(--aero-sensor-landscape) right bottom / cover no-repeat, var(--aero-sky);
-  /* Sunless/moonless sky backdrops for cards whose foreground 2D art already has a sun or moon */
   --aero-sky-morning: url("../assets/images/skyline.svg") right bottom / cover no-repeat,
     linear-gradient(110deg, oklch(98% .024 234), oklch(96% .047 121) 46%, oklch(90% .072 231));
   --aero-sky-day: url("../assets/images/skyline.svg") right bottom / cover no-repeat,
@@ -24,7 +23,6 @@ body {
     linear-gradient(110deg, oklch(97% .022 230), oklch(94% .065 120) 48%, oklch(88% .075 239));
   --aero-sky-night: url("../assets/images/skyline-night.svg") right bottom / cover no-repeat,
     linear-gradient(118deg, #11243a 0%, #1b3656 58%, #25486e 100%);
-  /* Sky backdrops WITH sun/moon for sensor-hero and ground-only scenes (soil, flood, earthquake) */
   --aero-sensor-sky-morning: var(--aero-sensor-landscape) right 45% / cover no-repeat,
     linear-gradient(110deg, oklch(98% .024 234), oklch(96% .047 121) 46%, oklch(90% .072 231));
   --aero-sensor-sky-day: url("../assets/images/skyline-sun.svg") right bottom / cover no-repeat,
@@ -1010,8 +1008,6 @@ body:has(.login-page) {
   box-shadow: none;
 }
 
-/* Time-of-day 2D illustrated sky backdrops (WIB) */
-/* 1. Cards whose foreground 2D art already has a sun or moon (weather & air/fire scenes) */
 :is(.app-shell .environment-hub .insight-lead,
   .app-shell .weather-outlook .wx-today)[data-day-period="morning"] {
   background: var(--aero-sky-morning);
@@ -1032,7 +1028,6 @@ body:has(.login-page) {
   background: var(--aero-sky-night);
 }
 
-/* 2. Cards whose foreground art has NO sun or moon (sensor-hero, soil, flood, earthquake, storm-night) */
 :is(.app-shell .sensor-overview .sensor-hero,
   .app-shell .environment-hub .insight-lead:is(.panel-soil, .panel-flood, .panel-earthquake))[data-day-period="morning"] {
   background: var(--aero-sensor-sky-morning);
@@ -1053,7 +1048,6 @@ body:has(.login-page) {
   background: var(--aero-sensor-sky-night);
 }
 
-/* Night polarity for all hero sky panels */
 :is(.app-shell .sensor-overview .sensor-hero,
   .app-shell .environment-hub .insight-lead,
   .app-shell .weather-outlook .wx-today)[data-day-period="night"] {
@@ -1145,7 +1139,6 @@ body:has(.login-page) {
   font-variant-numeric: tabular-nums;
 }
 
-/* Mobile declutter & readability (<= 767px) */
 @media (max-width: 767px) {
   .app-shell .environment-hub > .environment-nav {
     position: static;

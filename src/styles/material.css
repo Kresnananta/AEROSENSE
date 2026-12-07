@@ -1,4 +1,4 @@
-:root {
+﻿:root {
   color-scheme: only light;
   --background: #f3f8ff;
   --foreground: #0d223d;
@@ -232,7 +232,6 @@ svg.aero-icon, .map-pin-glyph {
   stroke-linejoin: round;
 }
 
-/* Sleek modern action links (replaces static 1998 blue underlines) */
 .app-shell .insight-text-link,
 .app-shell .chat-inline-action {
   display: inline-flex;
@@ -279,7 +278,6 @@ svg.aero-icon, .map-pin-glyph {
   padding: 0;
 }
 
-/* Crisp editorial typography & tabular figures across dashboard */
 .app-shell :is(h1, h2, h3) {
   letter-spacing: -0.022em;
 }
@@ -287,7 +285,6 @@ svg.aero-icon, .map-pin-glyph {
   font-variant-numeric: tabular-nums;
 }
 
-/* Clean elevated cards on neutral-mist canvas */
 .app-shell :is(.wx-panel, .live-panel, .live-table-wrap, .insight-disclosure, .disaster-card,
   .nearby-location, .nearby-map-panel, .management-location, .management-access,
   .management-rules, .sprinkler-section, .management-side > section, .wa-alert-entry,
@@ -1114,7 +1111,6 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
 }
 
 
-/* Accent and pill buttons */
 .landing-page .landing-features {
   margin-block: clamp(20px, 3vw, 36px);
   padding: clamp(24px, 3.5vw, 44px);
@@ -1148,7 +1144,6 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
   font-weight: 800;
 }
 
-/* Solid Pill Buttons — High Contrast & Unified Shape */
 .app-shell .insight-text-link,
 .app-shell .chat-inline-action,
 .app-shell .app-topbar .account-link,
@@ -1175,7 +1170,6 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
   }
 }
 
-/* Active Sidebar & Environment Topic Tabs */
 .app-shell .nav-entry.active {
   background: linear-gradient(135deg, #1b82ff 0%, #0f56d8 100%);
   box-shadow: 0 8px 20px -8px rgba(22, 119, 255, 0.55);
@@ -1186,7 +1180,6 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
   color: #ffffff;
 }
 
-/* Clean, Cohesive AERO-BOT Chat Styling */
 .app-shell .chat-pro-header .chat-header-icon {
   background: transparent;
   border: none;
@@ -1228,12 +1221,10 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
 }
 
 
-/* Card layout, metric units, and skeletons */
 .app-shell :is(dd, td, time, .wx-today-stats dd, .wx-hour-temp, .wx-day-temp, .wx-magnitude, .panel-metrics dd, .sprinkler-facts dd) {
   font-variant-numeric: tabular-nums;
 }
 
-/* Smaller muted units beside bold focal metric values (matches 31,2 °C / 72 % / 5,5 km/jam) */
 .app-shell .wx-today-stats > div {
   display: grid;
   gap: 6px;
@@ -1279,7 +1270,6 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
   letter-spacing: 0;
 }
 
-/* Proximity & Hierarchy on Sensor / Environment / Management Panels */
 .app-shell .panel-metrics > div {
   display: grid;
   gap: 5px;
@@ -1296,7 +1286,6 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
   color: var(--aero-heading);
 }
 
-/* WaterSense Add Panel & Progressive Disclosure */
 .sprinkler-header-actions {
   display: flex;
   align-items: center;
@@ -1391,7 +1380,6 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
   margin-top: 12px;
 }
 
-/* Shimmering Skeleton Loaders */
 @keyframes aero-shimmer {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
@@ -1425,13 +1413,11 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
 }
 
 
-/* Panel border radius and spacing */
 .app-shell .app-content {
   padding: clamp(18px, 2.6vw, 32px);
   padding-bottom: max(32px, env(safe-area-inset-bottom));
 }
 
-/* Inter-panel vertical & grid spacing (clear separation between distinct panels) */
 .app-shell :is(.sensor-overview, .environment-hub, .sensor-workspace, .wx-body, .disaster-section) {
   display: grid;
   gap: clamp(18px, 2.2vw, 26px);
@@ -1444,7 +1430,6 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
   padding-inline: 2px;
 }
 
-/* 1. Hero Panels: R_outer = 26px, P = 22–28px -> R_inner = 16px */
 .app-shell :is(.sensor-hero, .insight-lead, .wx-today) {
   --panel-r: 26px;
   --panel-p: clamp(20px, 2.6vw, 28px);
@@ -1457,7 +1442,6 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
   padding: clamp(14px, 1.8vw, 20px);
 }
 
-/* 2. Standard Content Panels: R_outer = 22px, P = 18–26px -> R_inner = 12px */
 .app-shell :is(.wx-panel, .live-panel, .live-table-wrap, .insight-disclosure, .disaster-card,
   .nearby-location, .nearby-map-panel, .management-location, .management-access,
   .management-rules, .sprinkler-section, .management-side > section, .wa-alert-entry,
@@ -1473,7 +1457,6 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
   padding: var(--panel-p);
 }
 
-/* Concentric inner elements inside 22px panels -> 12px radius */
 .app-shell :is(.wx-panel, .live-panel, .management-rules, .sprinkler-section, .live-chat, .map-controls)
   :is(.wx-card, .wx-hour-card, .wx-day-card, .sprinkler-add-panel, .sprinkler-facts,
       .sprinkler-command-status, .sprinkler-advanced, .chat-suggestions button,
@@ -1481,7 +1464,6 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
   border-radius: max(8px, calc(var(--panel-r, 22px) - 10px));
 }
 
-/* 3. Compact Filter Bar: R_outer = 20px, P = 8px -> R_inner = 12px exact */
 .app-shell .environment-hub > .environment-nav {
   --panel-r: 20px;
   --panel-p: 8px;
@@ -1493,7 +1475,6 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
   border-radius: calc(var(--panel-r) - var(--panel-p));
 }
 
-/* 4. Dialogs & Popovers: R_outer = 22px -> R_inner = 12px */
 :is(.wx-detail, .wa-start-dialog, .role-dialog, .quake-group-dialog)[data-slot="dialog-content"],
 dialog.role-dialog,
 .monitoring-options[data-slot="select-content"] {
@@ -1507,7 +1488,6 @@ dialog.role-dialog,
   border-radius: calc(var(--panel-r) - 10px);
 }
 
-/* 5. Prevent text from crowding borders in tables, chat, disclosures, and lists */
 .app-shell .live-table-wrap {
   padding: 0;
   overflow: hidden;
@@ -1590,7 +1570,6 @@ dialog.role-dialog,
   overflow: hidden;
 }
 
-/* 6. Landing Page Concentric Cards (28px outer band, 28–40px pad -> 18px inner cards) */
 .landing-page .landing-features {
   --panel-r: 28px;
   border-radius: var(--panel-r);
@@ -1634,12 +1613,10 @@ dialog.role-dialog,
   }
 }
 
-/* Hide floating animation pause button on hero cards */
 .app-shell :is(.motion-toggle, .scene-motion-toggle, .insight-pause) {
   display: none !important;
 }
 
-/* Inline metric units and compact disclosures */
 .app-shell .node-readings dd,
 .app-shell .panel-metrics dd {
   display: inline-flex;
@@ -1658,7 +1635,6 @@ dialog.role-dialog,
   color: var(--muted-foreground);
 }
 
-/* Compact, industry-standard 48px disclosure rows (no double padding!) */
 .app-shell .insight-disclosure {
   padding: 0 !important;
   border-radius: 16px !important;
@@ -1677,14 +1653,12 @@ dialog.role-dialog,
   padding-bottom: 18px;
 }
 
-/* Consistent full-pill primary action buttons */
 .app-shell .live-button {
   border-radius: 999px !important;
   min-height: 40px;
   padding: 8px 18px;
 }
 
-/* Split-Pill Morphing Chat Composer (No Double Blue Outline, Mic -> Expanding Arrow) */
 .app-shell .chat-workspace .live-chat > form.chat-composer-bar,
 .app-shell .chat-workspace .live-chat > form.chat-composer-bar:focus-within,
 .app-shell .chat-workspace .live-chat > form.chat-composer-bar:has(input:focus-visible) {
@@ -1838,7 +1812,6 @@ dialog.role-dialog,
   }
 }
 
-/* Canvas, typography scale, and shadows */
 :root {
   --aero-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --aero-canvas-sky: #eaf5ff;
@@ -1852,7 +1825,6 @@ dialog.role-dialog,
     0 4px 12px -8px rgba(11, 53, 122, 0.1);
 }
 
-/* Transparent layout wrapper inside app-shell */
 .app-shell .app-content {
   background: transparent;
   width: 100%;
@@ -1871,7 +1843,6 @@ dialog.role-dialog,
   border-bottom: 1px solid rgba(11, 65, 148, 0.1);
 }
 
-/* 2. Strict Uniform Typography Scale & WCAG AAA Contrast Everywhere */
 .app-shell :is(.page-heading, .insights-heading, .disaster-heading, .live-heading) :is(h1, h2, h3) {
   color: var(--aero-ink-strong) !important;
   font-weight: 700 !important;
@@ -1901,7 +1872,6 @@ dialog.role-dialog,
   line-height: 1.28 !important;
 }
 
-/* Uniform high-contrast Azure pill for section action links */
 .app-shell :is(.insights-heading, .disaster-heading, .live-heading) .insight-text-link {
   display: inline-flex;
   align-items: center;
@@ -1922,7 +1892,6 @@ dialog.role-dialog,
   transform: translateY(-1px);
 }
 
-/* Tabular numerals across all telemetry, weather, and quake data */
 .app-shell :is(
   .panel-metrics dd,
   .wx-today-range,
@@ -1937,7 +1906,6 @@ dialog.role-dialog,
   font-variant-numeric: tabular-nums;
 }
 
-/* 3. Clean Spatial Rhythm & Soft Layered Elevation for Floating Panels */
 .app-shell .app-section-stack {
   gap: clamp(24px, 2.8vw, 32px);
 }
@@ -2001,7 +1969,6 @@ dialog.role-dialog,
   box-shadow: var(--aero-shadow-tile);
 }
 
-/* 4. Tactile Press Feedback, Quiet Hover Lift & Accessible Single Focus Rings */
 .app-shell :is(.live-button, .panel-link, .wx-today-link, .insight-topics button, .wx-card, .nav-entry) {
   transition:
     transform 150ms var(--aero-ease-out),
@@ -2042,7 +2009,6 @@ dialog.role-dialog,
   }
 }
 
-/* Uniform button system, select icon clearance, disclosure consistency & disabled stop state */
 .app-shell .sensor-select .monitoring-select[data-slot="select-trigger"] {
   padding-inline-start: 42px;
   padding-inline-end: 18px;
@@ -2058,9 +2024,7 @@ dialog.role-dialog,
   color: rgba(226, 240, 255, 0.88) !important;
 }
 
-/* Button sizing rules deferred to ui-system.css */
 
-/* Uniform disclosure summary color, weight, and size (matches Rincian & Sumber & catatan) */
 .app-shell .insight-disclosure > summary,
 .app-shell .credibility-section > summary {
   color: #0b2342 !important;
@@ -2074,7 +2038,6 @@ dialog.role-dialog,
   opacity: 1 !important;
 }
 
-/* Clean separated feature cards on Landing Page (replaces harsh solid blue slab) */
 .landing-page .landing-features {
   background: #ffffff !important;
   border: 1px solid rgba(11, 65, 148, 0.1) !important;
@@ -2107,7 +2070,6 @@ dialog.role-dialog,
   }
 }
 
-/* Compact, scannable key-value fact list inside disclosures */
 .app-shell .insight-fact-list {
   display: grid;
   gap: 0;
@@ -2179,7 +2141,6 @@ dialog.role-dialog,
   text-decoration: underline;
 }
 
-/* Fix stretched empty box on WaterSense Opsi lanjutan disclosure */
 .app-shell .sprinkler-advanced {
   align-self: start;
   height: fit-content;

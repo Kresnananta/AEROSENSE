@@ -1,4 +1,4 @@
-:root {
+﻿:root {
   --font-display: "Funnel Display", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Funnel Sans", "Public Sans", ui-sans-serif, system-ui, sans-serif;
 
@@ -139,7 +139,6 @@ body:has(.login-page) {
   font-variant-numeric: tabular-nums;
 }
 
-/* White labels on map heatmap chips */
 .app-shell .heat-chip,
 .app-shell .heat-chip.heat-place {
   color: var(--ui-white);
@@ -147,7 +146,6 @@ body:has(.login-page) {
   text-shadow: 0 1px 2px var(--ui-chip-shadow);
 }
 
-/* Focus, press, and disabled states */
 .app-shell :is(button, a, summary, select, input, textarea):focus-visible,
 .landing-page :is(button, a):focus-visible,
 .login-page :is(button, a, select, input, textarea):focus-visible {
@@ -306,7 +304,6 @@ body:has(.login-page) {
   color: var(--ui-blue-hover);
 }
 
-/* Route fallback skeletons */
 .app-route-fallback {
   max-width: 960px;
   margin-inline: auto;
@@ -325,7 +322,6 @@ body:has(.login-page) {
   border-radius: var(--radius-panel);
 }
 
-/* Topbar & expandable side drawer */
 .app-shell .app-topbar {
   min-height: 64px;
   padding: var(--space-2) var(--space-5);
@@ -498,7 +494,6 @@ body:has(.login-page) {
   text-align: center;
 }
 
-/* Expandable side drawer */
 .app-drawer-backdrop {
   position: fixed;
   inset: 0;
@@ -627,7 +622,6 @@ body:has(.login-page) {
   color: var(--ui-accent-ink);
 }
 
-/* Centered vertical container */
 .app-shell .app-vertical-main {
   width: 100%;
   max-width: 980px;
@@ -639,7 +633,6 @@ body:has(.login-page) {
   max-width: 1180px;
 }
 
-/* Floating BottomDock */
 .app-dock-wrap {
   position: fixed;
   left: 0;
@@ -765,7 +758,6 @@ body:has(.login-page) {
   color: var(--ui-blue-hover);
 }
 
-/* Hero & weather backdrops with clean sky illustrations */
 .app-shell .environment-hub .insight-lead,
 .app-shell .weather-outlook .wx-today,
 .app-shell .environment-hub .insight-lead[data-day-period]:not([data-day-period="night"]),
@@ -890,7 +882,6 @@ body:has(.login-page) {
   border-radius: var(--radius-panel);
 }
 
-/* Uniform top-level panels with clear edge-light & tinted cast shadow */
 .app-shell :is(.wx-panel,
   .live-panel,
   .live-table-wrap,
@@ -920,7 +911,6 @@ dialog.role-dialog {
   box-shadow: var(--ui-edge-light), var(--ui-shadow-panel);
 }
 
-/* Subtle fading 2D skyline illustration backdrop on content panels (chart panels stay solid crisp white) */
 .app-shell :is(.wx-panel,
   .live-panel:not(:has(.recharts-wrapper)):not(:has(table)),
   .disaster-card,
@@ -932,7 +922,6 @@ dialog.role-dialog {
   background: var(--ui-panel-skyline-soft);
 }
 
-/* Uniform nested sub-cards */
 .app-shell :is(.wx-today-stats > div,
   .insight-glance,
   .sensor-values article,
@@ -1076,7 +1065,6 @@ dialog.role-dialog {
   color: var(--ui-accent);
 }
 
-/* Uniform 3-role button system + dark critical role */
 .app-shell :is(.live-button,
   .insight-text-link,
   .chat-inline-action,
@@ -1105,7 +1093,6 @@ dialog.role-dialog {
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 140ms ease;
 }
 
-/* 1. Primary Blue CTA (lime directional arrows; turns lime accent on hover & press) */
 .app-shell :is(.live-button:not(.secondary):not(.danger):not(.sprinkler-stop),
   .insight-text-link,
   .insights-compact > .insights-heading .insight-text-link,
@@ -1166,7 +1153,6 @@ dialog.role-dialog {
   color: var(--ui-accent-ink);
 }
 
-/* 2. Secondary White + Blue Outline CTA (turns lime accent on press) */
 .app-shell :is(.live-button.secondary,
   .insight-secondary .insight-text-link,
   .insight-disclosure > summary.insight-text-link,
@@ -1232,7 +1218,6 @@ dialog.role-dialog {
   color: var(--ui-accent-ink);
 }
 
-/* 3. Accent Highlight CTA */
 .landing-page .landing-hero-stage .landing-button,
 .landing-page .landing-management .landing-button,
 .login-page .login-submit,
@@ -1267,7 +1252,6 @@ dialog.role-dialog {
   color: var(--ui-accent-ink);
 }
 
-/* 4. Critical / Stop / Active Recording */
 .app-shell .live-button.danger,
 .app-shell .sprinkler-stop:not(:disabled),
 .app-shell .chat-workspace .live-chat .chat-action-btn.is-mic.is-recording {
@@ -1316,7 +1300,6 @@ dialog.role-dialog {
   color: var(--ui-accent-ink);
 }
 
-/* EnvironmentPage single unified frosted-glass sticky nav bar */
 .app-shell .environment-hub>.environment-nav {
   position: sticky;
   top: 72px;
@@ -1406,7 +1389,6 @@ dialog.role-dialog {
   display: none;
 }
 
-/* Uniform segmented filters and topic tabs */
 .app-shell :is(.disaster-filters, .nearby-radius > div, .management-parameters) {
   display: inline-flex;
   flex-wrap: wrap;
@@ -1451,7 +1433,6 @@ dialog.role-dialog {
   color: var(--ui-accent-ink);
 }
 
-/* Flattened hairline metrics & dark-box fix for actual sensor panel */
 .app-shell :is(.sensor-hero, .insight-lead, .env-actual-card) .panel-metrics {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
@@ -1499,7 +1480,6 @@ dialog.role-dialog {
   color: var(--ui-white);
 }
 
-/* Refract-inspired Ringkasan pillar cards with fading 2D illustrations */
 .app-shell .env-pillar-section {
   display: grid;
   gap: var(--space-4);
@@ -1654,7 +1634,6 @@ dialog.role-dialog {
   max-width: 24ch;
 }
 
-/* Uniform Blue + Electric Lime Accent state grammar */
 .app-shell .env-pillar-state {
   display: inline-block;
   padding: 3px var(--space-3);
@@ -1696,7 +1675,6 @@ dialog.role-dialog {
   color: var(--ui-ink-muted);
 }
 
-/* Flatten routine metadata into muted inline text; reserve pills for critical status */
 .app-shell .live-tag,
 .app-shell .disaster-tag,
 .app-shell .nearby-chip,
@@ -1862,7 +1840,6 @@ dialog.role-dialog {
   color: var(--ui-accent);
 }
 
-/* Assistant bar */
 .app-shell .aero-assist-bar {
   display: flex;
   flex-wrap: wrap;
@@ -1918,7 +1895,6 @@ dialog.role-dialog {
   text-align: left;
 }
 
-/* EnvironmentPage actual node card & visual hierarchy */
 .app-shell :is(.sensor-overview, .environment-hub, .sensor-workspace, .app-section-stack) {
   gap: var(--space-5);
 }
@@ -2372,7 +2348,6 @@ dialog.role-dialog {
   }
 }
 
-/* Uniform chat bubbles & cardless standby overlay */
 .app-shell .chat-workspace {
   position: relative;
 }

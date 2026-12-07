@@ -53,11 +53,6 @@ async function writePersistentCache(key: string, blob: Blob): Promise<void> {
   }
 }
 
-/**
- * Resolves template speech (greeting & "suara belum terdengar jelas") from:
- * 1) in-memory cache, 2) optional static recording in public/assets/aerobot/voice/,
- * 3) browser CacheStorage, or 4) one-time API fetch stored in CacheStorage.
- */
 export async function fetchTemplateVoice(
   text: string,
   fetchFromApi: (templateText: string, signal: AbortSignal) => Promise<Blob>,
