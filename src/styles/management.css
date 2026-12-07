@@ -65,8 +65,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 22px 0;
-  margin-bottom: 22px;
+  padding: 20px 0;
+  margin: 14px 0 22px;
   border-bottom: 1px solid #e2edf7;
 }
 .management-parameters button {

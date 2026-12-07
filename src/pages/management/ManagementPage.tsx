@@ -23,8 +23,8 @@ import "@/styles/management.css";
 import { RoleRequestsPanel } from "@/components/account/RoleRequestsPanel";
 
 const ruleNote: Record<string, string> = {
-  dust_ug_m3: "Dari sensor debu optik di node. Ambang ini juga dipakai WATERSENSE untuk menyiram otomatis.",
-  pm25_ug_m3: "Estimasi PM2.5 dari tegangan sensor Sharp memakai rumus konversi dari studi literatur. Belum dipakai WATERSENSE.",
+  dust_ug_m3: "Dari sensor debu optik. Dipakai juga untuk semprotan otomatis WATERSENSE.",
+  pm25_ug_m3: "Dari pembacaan PM2.5 sensor. Belum dipakai untuk semprotan otomatis.",
 };
 
 interface Rule extends ExportRule {
@@ -107,10 +107,7 @@ function ThresholdEditor({
       <div className="threshold-form-heading">
         <div>
           <h3>Ambang {metricLabel}</h3>
-          <p>
-            {ruleNote[metric] ?? "Ambang ini untuk operasional di titik sensor."} ISPU wilayah dan baku mutu dinilai
-            terpisah.
-          </p>
+          <p>{ruleNote[metric] ?? "Ambang operasional di titik sensor."}</p>
         </div>
         <span>{unit}</span>
       </div>

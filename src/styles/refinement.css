@@ -26,9 +26,13 @@ summary,
 input {
   -webkit-tap-highlight-color: transparent;
 }
-:is(a, button, summary, input, select, textarea):focus-visible {
-  outline: 3px solid #4295ef;
-  outline-offset: 4px;
+:is(a, button, summary):focus-visible {
+  outline: 2px solid rgba(9, 108, 240, 0.45);
+  outline-offset: 2px;
+}
+:is(input, select, textarea):focus-visible {
+  outline: none;
+  border-color: #096cf0;
 }
 .app-shell {
   --section-gap: clamp(16px, 2.4vw, 24px);

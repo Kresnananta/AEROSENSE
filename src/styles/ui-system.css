@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   --font-display: "Funnel Display", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Funnel Sans", "Public Sans", ui-sans-serif, system-ui, sans-serif;
 
@@ -142,12 +142,17 @@ body:has(.login-page) {
   text-shadow: 0 1px 2px var(--ui-chip-shadow);
 }
 
-.app-shell :is(button, a, summary, select, input, textarea):focus-visible,
+.app-shell :is(button, a, summary):focus-visible,
 .landing-page :is(button, a):focus-visible,
-.login-page :is(button, a, select, input, textarea):focus-visible {
-  outline: 2px solid var(--ui-blue);
+.login-page :is(button, a):focus-visible {
+  outline: 2px solid rgba(9, 108, 240, 0.45);
   outline-offset: 2px;
   transition: none;
+}
+.app-shell :is(select, input, textarea):focus-visible,
+.login-page :is(select, input, textarea):focus-visible {
+  outline: none;
+  border-color: var(--ui-blue);
 }
 
 .app-shell :is(button, a, .dock-item, .app-dock-sheet-item):active:not(:disabled) {
