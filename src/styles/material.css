@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   color-scheme: only light;
   --background: #f3f8ff;
   --foreground: #0d223d;
@@ -865,7 +865,6 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
 .app-shell .wx-card:is(:hover, :focus-visible) .wx-card-arrow {
   color: var(--aero-focus-ink);
   background-color: var(--aero-focus-lime);
-  border-radius: 50%;
 }
 
 @media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
@@ -1061,6 +1060,7 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
   inset: auto 10px 10px auto;
   box-sizing: content-box;
   padding: 4px;
+  border-radius: 50%;
 }
 
 .app-shell .weather-outlook .wx-card:is(:hover, :focus-visible) {
