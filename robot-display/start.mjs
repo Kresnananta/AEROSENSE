@@ -207,40 +207,6 @@ const server = http.createServer(async (req, res) => {
       });
       return;
     }
-    if (url.pathname === "/tts" && req.method === "POST") {
-      if (!ttsUrl || !ttsKey) {
-        res.writeHead(503);
-        return res.end("Local TTS is not enabled");
-      }
-      let raw = "";
-      for await (const chunk of req) {
-        raw += chunk;
-        if (raw.length > 16000) {
-          res.writeHead(413);
-          return res.end();
-        }
-      }
-      let text;
-      try {
-        text = JSON.parse(raw).text;
-      } catch {
-        res.writeHead(400);
-        return res.end();
-      }
-      if (typeof text !== "string" || !text.trim() || text.length > 2000) {
-        res.writeHead(400);
-        return res.end();
-      }
-      let audio;
-      try {
-        audio = await localSpeech(text);
-      } catch {
-        res.writeHead(503);
-        return res.end("Local speech unavailable");
-      }
-      res.writeHead(200, { "Content-Type": "audio/wav", "Cache-Control": "no-store" });
-      return res.end(audio);
-    }
     if (url.pathname === "/activity" && req.method === "POST") {
       let raw = "";
       for await (const chunk of req) {

@@ -12,73 +12,6 @@ async function until(condition) {
   }
 }
 
-test("local TTS fallback is opt-in and supplies device audio when cloud audio fails", async () => {
-  let synthesized = 0;
-  const audio = Buffer.alloc(44);
-  audio.write("RIFF");
-  audio.write("WAVE", 8);
-  const service = http.createServer(async (req, res) => {
-    if (req.url === "/speak") {
-      assert.equal(req.headers["x-local-tts-key"], "fixture-only");
-      let raw = "";
-      for await (const chunk of req) raw += chunk;
-      assert.equal(JSON.parse(raw).text, "Halo dari robot.");
-      synthesized++;
-      res.end(audio);
-    } else if (req.url === "/v1/robot/commands") {
-      res.setHeader("Content-Type", "application/json");
-      res.end(
-        JSON.stringify({
-          commands: [
-            {
-              id: "fallback",
-              expires_at: new Date(Date.now() + 60000).toISOString(),
-              body: { action: "speak", text: "Halo dari robot." },
-            },
-          ],
-        }),
-      );
-    } else {
-      res.writeHead(404);
-      res.end();
-    }
-  });
-  await new Promise((resolve) => service.listen(0, "127.0.0.1", resolve));
-  const base = `http://127.0.0.1:${service.address().port}`;
-  const child = spawn(process.execPath, ["start.mjs"], {
-    cwd: fileURLToPath(new URL("./", import.meta.url)),
-    env: {
-      ...process.env,
-      AEROBOT_DISPLAY_PORT: "4213",
-      AEROBOT_OPEN_WINDOW: "0",
-      AEROSENSE_API_URL: base,
-      AEROBOT_DEVICE_ID: "fallback-fixture",
-      AEROBOT_DEVICE_KEY: "fixture-only",
-      AEROBOT_LOCAL_TTS_URL: base + "/speak",
-      AEROBOT_LOCAL_TTS_KEY: "fixture-only",
-    },
-    stdio: ["pipe", "pipe", "pipe"],
-  });
-  let output = "";
-  child.stdout.on("data", (chunk) => {
-    output += chunk;
-  });
-  const abort = new AbortController();
-  try {
-    await until(() => output.includes("physical face"));
-    const response = await fetch("http://127.0.0.1:4213/events", { signal: abort.signal });
-    const reader = response.body.getReader();
-    let events = "";
-    while (!events.includes("audioBase64"))
-      events += new TextDecoder().decode((await reader.read()).value);
-    assert.equal(synthesized, 1);
-    assert.ok(events.includes(audio.toString("base64")));
-  } finally {
-    abort.abort();
-    child.kill();
-    await new Promise((resolve) => service.close(resolve));
-  }
-});
 test("adapter claims only with a screen, fails interrupted speech, and accepts the following command", async () => {
   const acks = [],
     offered = new Set();
@@ -147,11 +80,9 @@ test("adapter claims only with a screen, fails interrupted speech, and accepts t
   let firstAbort, secondAbort;
   try {
     await until(() => output.includes("physical face"));
-    assert.equal((await fetch("http://127.0.0.1:4211/tts", { method: "POST" })).status, 503);
     assert.equal(
       (
-        await fetch("http://127.0.0.1:4211/tts", {
-          method: "POST",
+        await fetch("http://127.0.0.1:4211/events", {
           headers: { Origin: "https://untrusted.example" },
         })
       ).status,
@@ -275,7 +206,7 @@ test("presence retries the same event and receives the resulting robot command",
     assert.equal(events.length, 2);
     assert.deepEqual(events[0], events[1]);
     assert.equal(events[0].type, "presence");
-    assert.match(events[0].event_id, /^ir-[a-f0-9-]+$/);
+    assert.match(events[0].event_id, /^(manual|camera)-[a-f0-9-]+$/);
     assert.deepEqual(Object.keys(events[0]).sort(), ["event_id", "type"]);
     const ack = await fetch("http://127.0.0.1:4212/ack", {
       method: "POST",
