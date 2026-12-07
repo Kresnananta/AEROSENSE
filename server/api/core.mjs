@@ -29,11 +29,14 @@ export function cleanText(text) {
     .replace(/[\u200B-\u200F\uFEFF]/g, "")
     .trim();
 }
-export function abusive(text) {
-
-  return /\b(anjing|bangsat|bajingan|kontol|memek|fuck|shit|nigger)\b/i.test(
-    text.normalize("NFKC"),
-  );
+export function abusive(text, terms = process.env.BLOCKED_TERMS || "") {
+  const list = String(terms)
+    .split(/[\n,|]+/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  if (!list.length) return false;
+  return new RegExp(`\\b(${list.join("|")})\\b`, "i").test(text.normalize("NFKC"));
 }
 export function validateTelemetry(p, node, now = Date.now()) {
   if (p.node_id !== node.id || !node.enabled) throw new Error("Node tidak terdaftar");

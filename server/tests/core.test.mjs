@@ -42,7 +42,8 @@ test("Policy fails closed for malformed or adversarial model responses", () => {
   assert.throws(() => parseGate('{"decision":"yes"}'));
   assert.throws(() => parseGate("Of course I can help"));
   assert.throws(() => modelText({ status: "failed", steps: [] }));
-  assert(abusive("f\u200Buck".replace("\u200B", "")));
+  assert(abusive("contoh kata terlarang", "terlarang"));
+  assert.equal(abusive("polusi udara", "terlarang"), false);
   assert.equal(cleanText("  polusi udara  "), "polusi udara");
   assert.throws(() => cleanText(""));
 });
