@@ -223,25 +223,21 @@ function HistorySummary({ readings, metric }: { readings: Reading[]; metric: str
       <div>
         <dt>Rata-rata {label.toLowerCase()}</dt>
         <dd>
-          {format(average)} <small>{unit}</small>
+          {format(average)} <span className="history-unit">{unit}</span>
         </dd>
       </div>
       <div>
         <dt>Tertinggi</dt>
         <dd>
-          {format(highest.value)}{" "}
-          <small>
-            {unit} · {dateLabel(highest.at)}
-          </small>
+          {format(highest.value)} <span className="history-unit">{unit}</span>
+          <small>{dateLabel(highest.at)}</small>
         </dd>
       </div>
       <div>
         <dt>Terendah</dt>
         <dd>
-          {format(lowest.value)}{" "}
-          <small>
-            {unit} · {dateLabel(lowest.at)}
-          </small>
+          {format(lowest.value)} <span className="history-unit">{unit}</span>
+          <small>{dateLabel(lowest.at)}</small>
         </dd>
       </div>
     </dl>

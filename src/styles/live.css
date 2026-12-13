@@ -1116,6 +1116,11 @@ select,
   color: #112e4b;
   font-variant-numeric: tabular-nums;
 }
+.history-summary dd .history-unit {
+  font-size: 14px;
+  font-weight: 600;
+  color: #597189;
+}
 .history-summary dd small {
   display: block;
   margin-top: 2px;
