@@ -2,7 +2,7 @@ import { AuthStory } from "./AuthStory";
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ROUTES } from "@/lib/constants";
-import { ArrowRight, Lock, Mail } from "@/components/ui/aero-icons";
+import { ArrowRight, Eye, EyeOff, Lock, Mail } from "@/components/ui/aero-icons";
 import { authService } from "@/services/auth.service";
 import { apiRequest } from "@/services/api";
 import { DEMO_MODE } from "@/lib/demo-mode";
@@ -13,6 +13,7 @@ export function LoginPage() {
   const [params] = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -86,12 +87,21 @@ export function LoginPage() {
               <input
                 id="login-password"
                 autoComplete="current-password"
-                type="password"
+                type={showPassword ? "text" : "password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 placeholder="Kata sandi Anda"
               />
+              <button
+                type="button"
+                className="password-toggle-btn"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                aria-pressed={showPassword}
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
             </div>
             <button type="submit" className="login-submit" disabled={busy}>
               {busy ? "Sedang masuk…" : "Masuk"}

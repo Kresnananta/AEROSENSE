@@ -23,6 +23,7 @@ import { useScrollEdges } from "@/hooks/useScrollEdges";
 import { useDayPeriod } from "@/hooks/useDayPeriod";
 import { useGsapReveal } from "@/hooks/useGsapReveal";
 import { DataState } from "@/components/shared/DataState";
+import { AnimatedNumber } from "@/components/shared/AnimatedNumber";
 import { ConditionScene } from "@/components/environment/ConditionScene";
 import { conditionArtUrl } from "@/lib/condition-art";
 import {
@@ -262,11 +263,11 @@ export function SensorOverview() {
                       <dd className="tabular-nums">
                         {typeof value === "number" &&
                         Number.isFinite(value) &&
-                        (kunci === "temperature_c" || value >= 0)
-                          ? value.toLocaleString("id-ID", {
-                              maximumFractionDigits: 1,
-                            })
-                          : "—"}
+                        (kunci === "temperature_c" || value >= 0) ? (
+                          <AnimatedNumber value={value} decimals={1} />
+                        ) : (
+                          "—"
+                        )}
                         <small>{metricLabels[kunci][1]}</small>
                       </dd>
                     </div>

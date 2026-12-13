@@ -1,4 +1,5 @@
 import { dateLabel, metricLabels, type LiveNode } from "@/types/live.types";
+import { AnimatedNumber } from "@/components/shared/AnimatedNumber";
 import "@/styles/node-readings.css";
 
 export function NodeReadings({ node }: { node: LiveNode }) {
@@ -18,9 +19,11 @@ export function NodeReadings({ node }: { node: LiveNode }) {
               <dd>
                 {typeof value === "number" &&
                 Number.isFinite(value) &&
-                (kunci === "temperature_c" || value >= 0)
-                  ? value.toLocaleString("id-ID", { maximumFractionDigits: 1 })
-                  : "—"}
+                (kunci === "temperature_c" || value >= 0) ? (
+                  <AnimatedNumber value={value} decimals={1} />
+                ) : (
+                  "—"
+                )}
                 <small>{metricLabels[kunci][1]}</small>
               </dd>
             </div>

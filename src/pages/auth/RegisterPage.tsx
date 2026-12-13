@@ -1,7 +1,7 @@
 import { AuthStory } from "./AuthStory";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, Building2, ChevronDown, Lock, Mail, MapPin, Phone, Search, User } from "@/components/ui/aero-icons";
+import { ArrowRight, Building2, ChevronDown, Eye, EyeOff, Lock, Mail, MapPin, Phone, Search, User } from "@/components/ui/aero-icons";
 import { MapContainer, TileLayer, CircleMarker, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import { ROUTES } from "@/lib/constants";
@@ -29,6 +29,7 @@ function Recenter({ point }: { point: [number, number] }) {
 
 export function RegisterPage() {
   const navigate = useNavigate();
+  const [showPassword, setShowPassword] = useState(false);
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -151,8 +152,17 @@ export function RegisterPage() {
                   <label htmlFor="reg-password">Kata sandi</label>
                   <div className="login-input">
                     <Lock size={18} />
-                    <input id="reg-password" type="password" autoComplete="new-password" required minLength={8}
+                    <input id="reg-password" type={showPassword ? "text" : "password"} autoComplete="new-password" required minLength={8}
                       value={form.password} onChange={ubahKolom("password")} placeholder="Minimal 8 karakter" />
+                    <button
+                      type="button"
+                      className="password-toggle-btn"
+                      onClick={() => setShowPassword((v) => !v)}
+                      aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                      aria-pressed={showPassword}
+                    >
+                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
                   </div>
                 </fieldset>
 

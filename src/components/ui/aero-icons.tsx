@@ -80,6 +80,8 @@ export function Ear(props: IconProps) {
   );
 }
 export function ExternalLink(props: IconProps) { return renderIcon(props, "M13 4.5h6.5V11m0-6.5-8 8m7 1V19H5V5.5h5.5"); }
+export function Eye(props: IconProps) { return renderIcon(props, "M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Zm9.5-2.8a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6Z"); }
+export function EyeOff(props: IconProps) { return renderIcon(props, "M3 3l18 18M10.6 5.6A9.8 9.8 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a15.4 15.4 0 0 1-3.2 4.1M6.6 6.7A15.4 15.4 0 0 0 2.5 12s3.5 6.5 9.5 6.5c1.5 0 2.9-.3 4.1-.8M10 10a2.8 2.8 0 0 0 4 4"); }
 export function FileText(props: IconProps) { return renderIcon(props, "M6 3.5h8.5l4.3 4.6V20.5H6V3.5Zm8.1.4v4.7h4.5M9 12.5h6.6m-6.6 4h5", "M14 3.8v5h4.7Z"); }
 export function FileSpreadsheet(props: IconProps) { return renderIcon(props, "M5.5 3.5h9l4 4.7v12.3h-13V3.5Zm8.6.6V8.5h4M8 11.5h8v5.8H8zm4 0v5.8m-4-3h8", "M14 3.5v5h4.5Z"); }
 export function Flame(props: IconProps) {
