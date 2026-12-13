@@ -2600,3 +2600,106 @@ dialog.role-dialog {
     transform: none;
   }
 }
+
+@media (orientation: portrait) and (min-width: 800px) and (min-height: 1200px) {
+  .app-shell .app-topbar {
+    min-height: 72px;
+    padding-inline: 28px;
+  }
+
+  .app-shell .topbar-actions .topbar-alert-link {
+    min-width: 48px;
+    min-height: 48px;
+  }
+
+  .app-shell .topbar-actions .account-link {
+    min-height: 48px;
+    padding-inline: 20px;
+    font-size: 0.95rem;
+  }
+
+  .app-shell .app-vertical-main {
+    max-width: min(100%, 1040px);
+    padding: 28px 28px calc(136px + env(safe-area-inset-bottom));
+  }
+
+  .app-shell[data-page="/sensor-map"] .app-vertical-main {
+    max-width: min(100%, 1320px);
+  }
+
+  .app-dock-wrap {
+    max-width: 780px;
+    bottom: max(24px, env(safe-area-inset-bottom));
+    padding-inline: 24px;
+  }
+
+  .app-bottom-dock {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .app-bottom-dock .dock-item {
+    min-height: 70px;
+    gap: 6px;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+  }
+
+  .app-bottom-dock .dock-item svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .app-dock-sheet {
+    padding: 16px;
+  }
+
+  .app-dock-sheet-item {
+    min-height: 56px;
+    font-size: 1rem;
+    padding-inline: 16px;
+  }
+
+  .app-shell .chat-workspace .live-chat {
+    min-height: calc(100dvh - 252px);
+  }
+
+  .app-shell .chat-workspace .live-message {
+    font-size: 1.05rem;
+    line-height: 1.6;
+  }
+
+  .app-shell .chat-workspace .chat-suggestions button {
+    min-height: 54px;
+    font-size: 0.95rem;
+  }
+
+  .app-shell .chat-workspace .live-chat .chat-action-btn {
+    min-width: 48px;
+    min-height: 48px;
+  }
+
+  .app-shell .env-pillar-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .app-shell .live-map,
+  .app-shell .live-map .leaflet-container {
+    min-height: 58dvh;
+  }
+
+  .app-shell .robot-idle-copy h2 {
+    font-size: 2rem;
+  }
+
+  .app-shell .robot-idle-copy p {
+    font-size: 1.1rem;
+  }
+
+  .app-shell .robot-idle-wake-btn {
+    min-height: 58px;
+    padding-inline: 32px;
+    font-size: 1.05rem;
+  }
+}
