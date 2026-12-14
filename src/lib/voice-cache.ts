@@ -1,7 +1,18 @@
-﻿import { ROBOT_GREETING } from "./robot-presence";
+import { ROBOT_GREETING } from "./robot-presence";
 
 const VOICE_CACHE_NAME = "aerobot-voice-templates-v1";
+const MAX_MEMORY_ENTRIES = 60;
 const memoryCache = new Map<string, Blob>();
+const inflightSpeech = new Map<string, Promise<Blob>>();
+
+function rememberSpeech(key: string, blob: Blob) {
+  memoryCache.delete(key);
+  memoryCache.set(key, blob);
+  while (memoryCache.size > MAX_MEMORY_ENTRIES) {
+    const oldest = memoryCache.keys().next().value;
+    if (oldest) memoryCache.delete(oldest);
+  }
+}
 
 const STATIC_VOICE_FILES: Record<string, string> = {
   [ROBOT_GREETING]: "/assets/aerobot/voice/greeting.wav",
@@ -78,8 +89,41 @@ export async function fetchTemplateVoice(
 
   const blob = await fetchFromApi(text, signal);
   if (blob.type.startsWith("audio/")) {
-    memoryCache.set(text, blob);
+    rememberSpeech(text, blob);
     void writePersistentCache(cacheKey, blob);
   }
   return blob;
+}
+
+export async function fetchCachedSpeech(
+  cacheId: string,
+  fetchFromApi: () => Promise<Blob>,
+): Promise<Blob> {
+  const memKey = `speech:${cacheId}`;
+  const cached = memoryCache.get(memKey);
+  if (cached) return cached;
+
+  const existing = inflightSpeech.get(memKey);
+  if (existing) return existing;
+
+  const task = (async () => {
+    const cacheKey = `/__voice_speech__/${encodeURIComponent(cacheId)}`;
+    const stored = await readPersistentCache(cacheKey);
+    if (stored) {
+      rememberSpeech(memKey, stored);
+      return stored;
+    }
+
+    const blob = await fetchFromApi();
+    if (blob.type.startsWith("audio/")) {
+      rememberSpeech(memKey, blob);
+      void writePersistentCache(cacheKey, blob);
+    }
+    return blob;
+  })().finally(() => {
+    inflightSpeech.delete(memKey);
+  });
+
+  inflightSpeech.set(memKey, task);
+  return task;
 }

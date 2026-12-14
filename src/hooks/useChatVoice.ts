@@ -1,7 +1,7 @@
-﻿import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { apiRequest } from "@/services/api";
 import { answerChunks } from "@/lib/handsfree";
-import { fetchTemplateVoice, isVoiceTemplateText } from "@/lib/voice-cache";
+import { fetchCachedSpeech, fetchTemplateVoice, isVoiceTemplateText } from "@/lib/voice-cache";
 import { DEMO_MODE } from "@/lib/demo-mode";
 import { prepareRobotFaceSpeech, publishRobotFace } from "@/lib/robot-face-bus";
 
@@ -229,17 +229,21 @@ export function useChatVoice(userId: string | undefined, onTranscript: (text: st
                 ),
               AbortSignal.any([controller.signal, AbortSignal.timeout(25000)]),
             )
-          : apiRequest<Blob>(
-              "/v1/voice/speak",
-              {
-                method: "POST",
-                body: JSON.stringify(
-                  jobId ? { job_id: jobId, ...(text ? { part } : {}) } : { test: true },
+          : fetchCachedSpeech(
+              jobId ? `job:${jobId}:${text ? part : "all"}` : "test",
+              () =>
+                apiRequest<Blob>(
+                  "/v1/voice/speak",
+                  {
+                    method: "POST",
+                    body: JSON.stringify(
+                      jobId ? { job_id: jobId, ...(text ? { part } : {}) } : { test: true },
+                    ),
+                    signal: AbortSignal.any([controller.signal, AbortSignal.timeout(25000)]),
+                  },
+                  true,
+                  "blob",
                 ),
-                signal: AbortSignal.any([controller.signal, AbortSignal.timeout(25000)]),
-              },
-              true,
-              "blob",
             );
       setPreparingSpeech(true);
 

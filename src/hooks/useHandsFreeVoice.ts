@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { apiRequest } from "@/services/api";
-import { fetchTemplateVoice } from "@/lib/voice-cache";
+import { fetchCachedSpeech, fetchTemplateVoice } from "@/lib/voice-cache";
 import { prepareRobotFaceSpeech, publishRobotFace } from "@/lib/robot-face-bus";
 import {
   createHandsFreeEngine,
@@ -94,15 +94,17 @@ export function useHandsFreeVoice(options: {
         return result.text;
       },
       fetchSpeech(jobId, part, signal) {
-        return apiRequest<Blob>(
-          "/v1/voice/speak",
-          {
-            method: "POST",
-            body: JSON.stringify({ job_id: jobId, part }),
-            signal: AbortSignal.any([signal, AbortSignal.timeout(65000)]),
-          },
-          true,
-          "blob",
+        return fetchCachedSpeech(`job:${jobId}:${part}`, () =>
+          apiRequest<Blob>(
+            "/v1/voice/speak",
+            {
+              method: "POST",
+              body: JSON.stringify({ job_id: jobId, part }),
+              signal: AbortSignal.any([signal, AbortSignal.timeout(65000)]),
+            },
+            true,
+            "blob",
+          ),
         );
       },
     });
