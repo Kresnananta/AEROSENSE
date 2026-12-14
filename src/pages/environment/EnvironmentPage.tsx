@@ -150,8 +150,11 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
   const mapPm25 = mapPoint && grid
     ? sample(grid, filledGrid(grid.values), mapPoint.latitude, mapPoint.longitude)
     : null;
+  const isDay = weatherOutlook.data?.current?.is_day ?? null;
+  const effectiveDayPeriod =
+    isDay === false ? "night" : isDay === true && dayPeriod === "night" ? "day" : dayPeriod;
   const scene = selected
-    ? conditionScene(selected, facts, Date.now(), weatherOutlook.data?.current?.is_day ?? null)
+    ? conditionScene(selected, facts, Date.now(), isDay)
     : "cloudy";
   const forecastSummary = selected?.category === "weather" && selected.period === "forecast";
   const forecastSummaryDay = forecastSummary && selected.valid_at
@@ -353,7 +356,7 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
           <article
             key={selected.category}
             className={`insight-lead panel-${scene} tone-${selected.tone}`}
-            data-day-period={dayPeriod}
+            data-day-period={effectiveDayPeriod}
             data-category={selected.category}
           >
             <Atmosphere />
