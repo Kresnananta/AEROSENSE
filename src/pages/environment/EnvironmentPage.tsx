@@ -139,11 +139,20 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
     east: String(mapPoint.longitude + 0.21),
   }) : null;
   const mapAir = useLiveData<Grid>(mapQuery ? "/v1/heatmap?" + mapQuery : null, 600000, false);
+  const weatherOutlook = useLiveData<{ current?: { is_day?: boolean | null } }>(
+    node && validPoint(node)
+      ? `/v1/weather?lat=${node.latitude.toFixed(3)}&lng=${node.longitude.toFixed(3)}`
+      : null,
+    900000,
+    false,
+  );
   const grid = mapAir.data;
   const mapPm25 = mapPoint && grid
     ? sample(grid, filledGrid(grid.values), mapPoint.latitude, mapPoint.longitude)
     : null;
-  const scene = selected ? conditionScene(selected, facts) : "cloudy";
+  const scene = selected
+    ? conditionScene(selected, facts, Date.now(), weatherOutlook.data?.current?.is_day ?? null)
+    : "cloudy";
   const forecastSummary = selected?.category === "weather" && selected.period === "forecast";
   const forecastSummaryDay = forecastSummary && selected.valid_at
     ? new Date(selected.valid_at).toLocaleDateString("id-ID", { day: "numeric", month: "long", timeZone: "Asia/Jakarta" })

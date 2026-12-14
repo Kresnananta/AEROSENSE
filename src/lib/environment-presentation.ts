@@ -141,10 +141,14 @@ export function conditionScene(
   insight: EnvironmentInsight,
   facts: EnvironmentFact[],
   now = Date.now(),
+  isDay: boolean | null = null,
 ): Scene {
   if (insight.category === "weather") {
     const periodeSekarang = currentDayPeriod(now);
-    if (!insight.available) return periodeSekarang === "night" ? "cloudy-night" : "cloudy";
+    if (!insight.available)
+      return isDay === false || (isDay !== true && periodeSekarang === "night")
+        ? "cloudy-night"
+        : "cloudy";
     const faktaCuaca = currentFacts(facts, now).find(
       (fakta) => fakta.category === "weather" && /WMO|weather.?code/i.test(fakta.label),
     );
@@ -154,7 +158,7 @@ export function conditionScene(
     const periode = gunakanWaktuValid ? dayPeriodFromHour(wibHour(waktuValid)) : periodeSekarang;
     const kodeCuaca = typeof faktaCuaca?.value === "number" ? faktaCuaca.value : null;
     const judul = insight.title || "";
-    const malam = periode === "night";
+    const malam = isDay === false || (isDay !== true && (periode === "night" || periodeSekarang === "night"));
 
     if (typeof kodeCuaca === "number") {
       if ([95, 96, 97, 99].includes(kodeCuaca)) return malam ? "storm-night" : "storm";
@@ -170,11 +174,12 @@ export function conditionScene(
     return weatherSceneForPeriod({
       code: kodeCuaca,
       period: periode,
+      isDay,
       warm: /terasa hangat/i.test(judul),
       hot: /terasa panas/i.test(judul),
     }) as Scene;
   }
-  const malam = currentDayPeriod(now) === "night";
+  const malam = isDay === false || (isDay !== true && currentDayPeriod(now) === "night");
   if (insight.category === "air_quality") {
     const berkabut = insight.available && ["notice", "warning", "danger"].includes(insight.tone);
     return berkabut ? (malam ? "haze-night" : "haze") : malam ? "air-night" : "air";
