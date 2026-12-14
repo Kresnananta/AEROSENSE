@@ -378,10 +378,17 @@ body:has(.login-page) {
 
 .app-shell .app-topbar {
   min-height: 64px;
-  padding: var(--space-2) var(--space-5);
+  padding: var(--space-2) var(--space-4);
   background: var(--ui-surface);
   border-bottom: 1px solid var(--ui-border);
   backdrop-filter: none;
+}
+
+.app-shell .app-topbar-inner {
+  width: 100%;
+  max-width: 980px;
+  margin-inline: auto;
+  gap: var(--space-3);
 }
 
 .app-shell .topbar-menu-btn {
@@ -448,7 +455,8 @@ body:has(.login-page) {
 }
 
 .app-shell .topbar-brand-word {
-  display: none;
+  display: inline-flex;
+  font-size: 1.15rem;
 }
 
 .app-shell .topbar-brand-mark {
@@ -472,11 +480,12 @@ body:has(.login-page) {
 .app-shell .topbar-page-title {
   display: inline-flex;
   align-items: center;
-  padding: 2px 0;
+  padding: 2px 0 2px 12px;
   border: 0;
+  border-left: 1px solid var(--ui-border);
   border-radius: 0;
   background: transparent;
-  color: var(--ui-ink-body);
+  color: var(--ui-ink-muted);
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.25;
@@ -2406,6 +2415,30 @@ dialog.role-dialog {
   position: relative;
 }
 
+.app-shell .chat-workspace .live-chat,
+.app-shell .chat-workspace .live-chat:has(.chat-welcome) {
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(540px, calc(100dvh - 230px), 920px);
+}
+
+.app-shell .chat-workspace .live-messages {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.app-shell .chat-workspace .live-messages:has(.chat-welcome) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.app-shell .chat-workspace .live-chat > form {
+  margin-top: auto;
+  flex-shrink: 0;
+}
+
 .app-shell .chat-workspace .live-chat>header {
   background: var(--ui-surface);
   border-bottom: 1px solid var(--ui-border);
@@ -2603,8 +2636,21 @@ dialog.role-dialog {
 
 @media (orientation: portrait) and (min-width: 800px) and (min-height: 1200px) {
   .app-shell .app-topbar {
-    min-height: 72px;
+    min-height: 76px;
     padding-inline: 28px;
+  }
+
+  .app-shell .app-topbar-inner {
+    max-width: min(100%, 1040px);
+  }
+
+  .app-shell .topbar-brand-word {
+    font-size: 1.35rem;
+  }
+
+  .app-shell .topbar-page-title {
+    padding-left: 16px;
+    font-size: 1rem;
   }
 
   .app-shell .topbar-actions .topbar-alert-link {
@@ -2614,7 +2660,7 @@ dialog.role-dialog {
 
   .app-shell .topbar-actions .account-link {
     min-height: 48px;
-    padding-inline: 20px;
+    padding-inline: 22px;
     font-size: 0.95rem;
   }
 
@@ -2660,8 +2706,37 @@ dialog.role-dialog {
     padding-inline: 16px;
   }
 
-  .app-shell .chat-workspace .live-chat {
-    min-height: calc(100dvh - 252px);
+  .app-shell .chat-workspace .live-chat,
+  .app-shell .chat-workspace .live-chat:has(.chat-welcome) {
+    height: calc(100dvh - 256px);
+    min-height: 680px;
+    max-height: none;
+  }
+
+  .app-shell .chat-workspace .chat-welcome {
+    max-width: 720px;
+    width: 100%;
+    margin-inline: auto;
+  }
+
+  .app-shell .chat-workspace .chat-welcome-heading img {
+    width: 112px;
+  }
+
+  .app-shell .chat-workspace .chat-welcome h2 {
+    font-size: 2rem;
+  }
+
+  .app-shell .chat-workspace .chat-welcome .chat-suggestions {
+    gap: 14px;
+    margin-top: 24px;
+  }
+
+  .app-shell .chat-workspace .chat-welcome .chat-suggestions button {
+    min-height: 76px;
+    padding: 16px 20px;
+    font-size: 1.02rem;
+    border-radius: 16px;
   }
 
   .app-shell .chat-workspace .live-message {
@@ -2669,12 +2744,20 @@ dialog.role-dialog {
     line-height: 1.6;
   }
 
-  .app-shell .chat-workspace .chat-suggestions button {
-    min-height: 54px;
-    font-size: 0.95rem;
+  .app-shell .chat-workspace .live-chat > form {
+    min-height: 64px;
+    margin: 14px 24px 22px;
+    padding: 8px 10px 8px 24px;
   }
 
+  .app-shell .chat-workspace .live-chat > form input {
+    font-size: 1.05rem;
+  }
+
+  .app-shell .chat-workspace .live-chat > form :is(.chat-composer-mic, .chat-send),
   .app-shell .chat-workspace .live-chat .chat-action-btn {
+    width: 48px;
+    height: 48px;
     min-width: 48px;
     min-height: 48px;
   }
