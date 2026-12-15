@@ -824,8 +824,8 @@
   display: inline-flex;
   padding: 3px;
   border-radius: 999px;
-  border: 1px solid #d5e4f2;
-  background: #f5f9fd;
+  border: 1px solid #dce8f4;
+  background: #ffffff;
 }
 .wx-unit-toggle button {
   min-width: 34px;
@@ -837,7 +837,7 @@
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 .wx-unit-toggle button.is-active {
-  background: #102436;
+  background: #0b6ee8;
   color: #fff;
 }
 
@@ -845,44 +845,50 @@
   position: relative;
   overflow: hidden;
   border-radius: 22px;
+  border: 1px solid #dbe8f4;
   padding: 24px;
-  color: #fff;
-  background: linear-gradient(135deg, #2b8be6 0%, #48a7f5 52%, #7cc4fa 100%);
-  transition: background 0.55s ease;
+  color: #102436;
+  background: linear-gradient(115deg, #f3fafd 0%, #e1f2fc 54%, #cbe7f9 100%);
+  transition: background 0.55s ease, color 0.3s ease, border-color 0.3s ease;
 }
 .wx-sky.tone-partly {
-  background: linear-gradient(135deg, #257ed6 0%, #439ae8 55%, #84b4e8 100%);
+  background: linear-gradient(115deg, #f3fafd 0%, #e7f4dc 54%, #cde8f8 100%);
 }
 .wx-sky.tone-cloudy,
 .wx-sky.tone-fog {
-  background: linear-gradient(135deg, #566b82 0%, #6f849b 55%, #8ea1b5 100%);
+  background: linear-gradient(115deg, #f3f6f9 0%, #e5ecf2 56%, #d4e0ea 100%);
 }
 .wx-sky.tone-drizzle,
 .wx-sky.tone-rain,
 .wx-sky.tone-heavy-rain {
-  background: linear-gradient(135deg, #334e6b 0%, #24648f 55%, #3787ad 100%);
+  background: linear-gradient(115deg, #eff4f7 0%, #dbe6ee 58%, #c4d6e3 100%);
 }
 .wx-sky.tone-thunder {
-  background: linear-gradient(135deg, #1d2842 0%, #373c73 55%, #5b5399 100%);
+  background: linear-gradient(115deg, #eaedf5 0%, #d8dfec 58%, #c3cfe4 100%);
 }
 .wx-sky[data-day-period="night"] {
-  background: linear-gradient(135deg, #0d1633 0%, #1c2c5e 55%, #334385 100%);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  background: linear-gradient(125deg, #0d1d3b 0%, #152c56 58%, #1e3b6e 100%);
 }
 .wx-sky[data-day-period="night"].tone-rain,
 .wx-sky[data-day-period="night"].tone-heavy-rain,
 .wx-sky[data-day-period="night"].tone-drizzle {
-  background: linear-gradient(135deg, #0f1b2e 0%, #1b3452 55%, #244a6e 100%);
+  background: linear-gradient(125deg, #0f1b2e 0%, #1b3452 58%, #244a6e 100%);
 }
 .wx-sky-glow {
   position: absolute;
   top: -50px;
   right: -40px;
-  width: 190px;
-  height: 190px;
+  width: 200px;
+  height: 200px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.22);
-  filter: blur(36px);
+  background: rgba(255, 255, 255, 0.55);
+  filter: blur(40px);
   pointer-events: none;
+}
+.wx-sky[data-day-period="night"] .wx-sky-glow {
+  background: rgba(120, 178, 255, 0.18);
 }
 .wx-sky-main {
   position: relative;
@@ -908,19 +914,28 @@
   margin-left: 2px;
   font-size: 22px;
   font-weight: 600;
+  color: #365068;
+}
+.wx-sky[data-day-period="night"] .wx-sky-temp span:last-child {
   color: rgba(255, 255, 255, 0.85);
 }
 .wx-sky-label {
   margin: 8px 0 2px;
   font-size: 20px;
   font-weight: 700;
+  color: #102436;
+}
+.wx-sky[data-day-period="night"] .wx-sky-label {
   color: #fff;
 }
 .wx-sky-range {
   margin: 0;
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.82);
+  color: #4c6782;
   font-variant-numeric: tabular-nums;
+}
+.wx-sky[data-day-period="night"] .wx-sky-range {
+  color: rgba(255, 255, 255, 0.82);
 }
 .wx-sky-rain {
   display: flex;
@@ -928,6 +943,9 @@
   gap: 6px;
   margin: 10px 0 0;
   font-size: 13px;
+  color: #153f73;
+}
+.wx-sky[data-day-period="night"] .wx-sky-rain {
   color: rgba(255, 255, 255, 0.9);
 }
 .wx-sky-detail-btn {
@@ -937,14 +955,14 @@
   margin-top: 12px;
   padding: 7px 14px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.2);
-  color: #fff;
+  background: #d9f56c;
+  color: #102436;
   font-size: 13px;
-  font-weight: 600;
-  transition: background-color 0.2s ease;
+  font-weight: 700;
+  transition: background-color 0.2s ease, transform 0.15s ease;
 }
 .wx-sky-detail-btn:hover {
-  background: rgba(255, 255, 255, 0.3);
+  background: #cef050;
 }
 .wx-sky-art {
   flex: none;
@@ -971,25 +989,38 @@
   gap: 8px;
   padding: 10px 12px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(8px);
 }
 .wx-sky-pill svg {
   flex: none;
-  color: rgba(255, 255, 255, 0.85);
+  color: #0875d9;
 }
 .wx-sky-pill span {
   display: block;
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.78);
+  color: #4c6782;
 }
 .wx-sky-pill strong {
   display: block;
   font-size: 13px;
   font-weight: 700;
-  color: #fff;
+  color: #102436;
   font-variant-numeric: tabular-nums;
+}
+.wx-sky[data-day-period="night"] .wx-sky-pill {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+.wx-sky[data-day-period="night"] .wx-sky-pill svg {
+  color: rgba(255, 255, 255, 0.85);
+}
+.wx-sky[data-day-period="night"] .wx-sky-pill span {
+  color: rgba(255, 255, 255, 0.76);
+}
+.wx-sky[data-day-period="night"] .wx-sky-pill strong {
+  color: #fff;
 }
 
 .wx-strip {
