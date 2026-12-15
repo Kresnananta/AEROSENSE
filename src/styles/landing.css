@@ -134,13 +134,13 @@
   justify-content: center;
   align-items: center;
   gap: 14px;
-  min-height: 60px;
-  padding: 16px 34px;
+  min-height: 66px;
+  padding: 18px 40px;
   border-radius: 999px;
   text-decoration: none;
   background: var(--landing-blue);
   color: #fff;
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.2;
   font-weight: 750;
   box-shadow: none;
@@ -154,8 +154,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 56px;
-  height: 56px;
+  width: 66px;
+  height: 66px;
   border-radius: 999px;
   background: #25d366;
   color: #ffffff;

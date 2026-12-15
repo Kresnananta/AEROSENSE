@@ -15,16 +15,16 @@ function InfoShell({
   children: ReactNode;
 }) {
   return (
-    <div className="landing-page min-h-screen bg-[#f5f9ff] text-[#102436]">
-      <header className="landing-nav border-b border-[#dce8f5] bg-white/90">
-        <div className="landing-container flex items-center justify-between gap-4 py-4">
-          <Link to={ROUTES.HOME} className="landing-brand">
+    <div className="min-h-screen bg-[#f4f8fd] text-[#102436]">
+      <header className="border-b border-[#dce8f5] bg-white">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-5 py-4">
+          <Link to={ROUTES.HOME} className="inline-flex items-center gap-2.5 text-xl font-semibold text-[#0b6ee8]">
             <img src="/assets/brand/aerosense-mark.png" alt="" width="32" height="32" />
             <span>
               AERO<strong>SENSE</strong>
             </span>
           </Link>
-          <nav className="flex items-center gap-4 text-sm font-semibold" aria-label="Informasi layanan">
+          <nav className="flex flex-wrap items-center gap-5 text-sm font-semibold" aria-label="Informasi layanan">
             <Link
               to={ROUTES.FAQ}
               className={active === "faq" ? "text-[#0b6ee8]" : "text-[#4c6782] hover:text-[#102436]"}
@@ -47,19 +47,19 @@ function InfoShell({
         </div>
       </header>
 
-      <main className="landing-container mx-auto max-w-3xl px-5 py-10">
+      <main className="mx-auto max-w-3xl px-5 py-10">
         <Link
           to={ROUTES.ENVIRONMENT}
-          className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-[#0b6ee8] hover:underline"
+          className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#d5e4f5] bg-white px-4 py-2 text-sm font-semibold text-[#0b6ee8] transition hover:bg-[#edf5ff]"
         >
           <ArrowRight size={16} className="rotate-180" aria-hidden="true" />
           Kembali ke pemantauan
         </Link>
 
-        <h1 className="text-3xl font-bold tracking-tight text-[#102436]">{title}</h1>
-        <p className="mt-2 text-sm text-[#4c6782]">{subtitle}</p>
+        <h1 className="text-3xl font-bold tracking-tight text-[#102436] sm:text-4xl">{title}</h1>
+        <p className="mt-2 text-base text-[#4c6782]">{subtitle}</p>
 
-        <div className="mt-8 space-y-6 rounded-2xl border border-[#dce8f5] bg-white p-6 sm:p-8">
+        <div className="mt-8 space-y-7 rounded-2xl border border-[#dce8f5] bg-white p-6 sm:p-9">
           {children}
         </div>
       </main>
@@ -100,7 +100,7 @@ export function FaqPage() {
       <div className="divide-y divide-[#e6eff8]">
         {FAQ_ITEMS.map((item) => (
           <details key={item.q} className="group py-4 first:pt-0 last:pb-0">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-[#102436]">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-bold text-[#102436]">
               <span>{item.q}</span>
               <ChevronDown
                 size={18}
@@ -108,7 +108,7 @@ export function FaqPage() {
                 aria-hidden="true"
               />
             </summary>
-            <p className="mt-2.5 text-sm leading-relaxed text-[#365068]">{item.a}</p>
+            <p className="mt-2.5 text-base leading-relaxed text-[#2d455e]">{item.a}</p>
           </details>
         ))}
       </div>
@@ -124,32 +124,32 @@ export function TermsPage() {
       active="terms"
     >
       <section className="space-y-2">
-        <h2 className="text-lg font-bold text-[#102436]">1. Ruang Lingkup Layanan</h2>
-        <p className="text-sm leading-relaxed text-[#365068]">
+        <h2 className="text-xl font-bold text-[#102436]">1. Ruang Lingkup Layanan</h2>
+        <p className="text-base leading-relaxed text-[#2d455e]">
           AEROSENSE menyediakan dasbor pemantauan kualitas udara, cuaca, kebencanaan wilayah, serta
           asisten informasi AERO-BOT untuk mendukung pengambilan keputusan aktivitas harian dan
           pengelolaan kawasan.
         </p>
       </section>
       <section className="space-y-2">
-        <h2 className="text-lg font-bold text-[#102436]">2. Sifat Informasi</h2>
-        <p className="text-sm leading-relaxed text-[#365068]">
+        <h2 className="text-xl font-bold text-[#102436]">2. Sifat Informasi</h2>
+        <p className="text-base leading-relaxed text-[#2d455e]">
           Data estimasi wilayah, prakiraan cuaca, dan informasi kebencanaan bersifat informatif dan
           mengacu pada penyedia model maupun otoritas resmi (seperti BMKG). Untuk kondisi darurat,
           selalu ikuti arahan resmi pemerintah dan instansi kebencanaan setempat.
         </p>
       </section>
       <section className="space-y-2">
-        <h2 className="text-lg font-bold text-[#102436]">3. Akun dan Hak Akses</h2>
-        <p className="text-sm leading-relaxed text-[#365068]">
+        <h2 className="text-xl font-bold text-[#102436]">3. Akun dan Hak Akses</h2>
+        <p className="text-base leading-relaxed text-[#2d455e]">
           Pengguna bertanggung jawab menjaga kerahasiaan kredensial akun masing-masing. Perubahan
           konfigurasi sensor, aturan peringatan, dan data lokasi hanya boleh dilakukan oleh pihak
           yang diberi wewenang.
         </p>
       </section>
       <section className="space-y-2">
-        <h2 className="text-lg font-bold text-[#102436]">4. Penggunaan yang Dilarang</h2>
-        <p className="text-sm leading-relaxed text-[#365068]">
+        <h2 className="text-xl font-bold text-[#102436]">4. Penggunaan yang Dilarang</h2>
+        <p className="text-base leading-relaxed text-[#2d455e]">
           Dilarang menyalahgunakan API, melakukan pengiriman permintaan otomatis secara berlebihan,
           atau mencoba mengakses data node yang bukan hak akses akun Anda.
         </p>
@@ -166,32 +166,32 @@ export function PrivacyPage() {
       active="privacy"
     >
       <section className="space-y-2">
-        <h2 className="text-lg font-bold text-[#102436]">1. Data yang Kami Gunakan</h2>
-        <p className="text-sm leading-relaxed text-[#365068]">
+        <h2 className="text-xl font-bold text-[#102436]">1. Data yang Kami Gunakan</h2>
+        <p className="text-base leading-relaxed text-[#2d455e]">
           Saat Anda masuk ke akun, kami memproses alamat email dan peran akses untuk autentikasi.
           Untuk fitur notifikasi WhatsApp opsional, nomor tujuan hanya digunakan jika Anda
           mengaktifkannya secara sadar.
         </p>
       </section>
       <section className="space-y-2">
-        <h2 className="text-lg font-bold text-[#102436]">2. Data Lokasi Perangkat</h2>
-        <p className="text-sm leading-relaxed text-[#365068]">
+        <h2 className="text-xl font-bold text-[#102436]">2. Data Lokasi Perangkat</h2>
+        <p className="text-base leading-relaxed text-[#2d455e]">
           Jika Anda mengizinkan akses lokasi pada browser, koordinat (lintang dan bujur) hanya
           digunakan untuk mengambil data cuaca, kualitas udara, dan peta di sekitar posisi Anda.
           Koordinat tidak digunakan untuk pelacakan iklan.
         </p>
       </section>
       <section className="space-y-2">
-        <h2 className="text-lg font-bold text-[#102436]">3. Interaksi AERO-BOT dan Audio</h2>
-        <p className="text-sm leading-relaxed text-[#365068]">
+        <h2 className="text-xl font-bold text-[#102436]">3. Interaksi AERO-BOT dan Audio</h2>
+        <p className="text-base leading-relaxed text-[#2d455e]">
           Pertanyaan yang dikirimkan ke AERO-BOT diproses untuk menghasilkan jawaban berbasis data
           lingkungan terkini. Hasil audio suara disimpan sementara di cache browser perangkat Anda
           untuk mempercepat pemutaran ulang.
         </p>
       </section>
       <section className="space-y-2">
-        <h2 className="text-lg font-bold text-[#102436]">4. Penyimpanan Lokal</h2>
-        <p className="text-sm leading-relaxed text-[#365068]">
+        <h2 className="text-xl font-bold text-[#102436]">4. Penyimpanan Lokal</h2>
+        <p className="text-base leading-relaxed text-[#2d455e]">
           AEROSENSE menyimpan sesi login dan cache data ringkas di penyimpanan browser agar aplikasi
           tetap responsif saat berpindah halaman. Anda dapat menghapusnya kapan saja melalui
           pengaturan browser atau keluar dari akun.
