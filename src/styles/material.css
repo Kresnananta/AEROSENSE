@@ -750,6 +750,28 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
   position: relative;
   z-index: 1;
 }
+.landing-page .landing-features .landing-section-heading h2,
+.landing-page .landing-workflow-intro h2,
+.landing-page .landing-workflow-steps h3,
+.landing-page .landing-footer .landing-brand,
+.landing-page .landing-footer-links a {
+  color: #ffffff !important;
+  text-shadow: 0 1px 12px rgba(7, 30, 68, 0.38);
+}
+.landing-page .landing-workflow-intro p,
+.landing-page .landing-workflow-steps p {
+  color: rgba(255, 255, 255, 0.9) !important;
+  text-shadow: 0 1px 10px rgba(7, 30, 68, 0.35);
+}
+.landing-page .landing-workflow-steps li {
+  border-top-color: rgba(255, 255, 255, 0.28);
+}
+.landing-page .landing-footer {
+  border-top-color: rgba(255, 255, 255, 0.28);
+}
+.landing-page .landing-footer .landing-brand img {
+  filter: brightness(0) invert(1);
+}
 .landing-page .landing-hero-stage {
   position: relative;
   isolation: isolate;
@@ -2042,10 +2064,10 @@ dialog.role-dialog,
   border: 0 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
-  padding: clamp(28px, 4vw, 52px) 0 !important;
+  padding: 12px 0 clamp(28px, 4vw, 44px) !important;
 }
 .landing-page .landing-features .landing-section-heading h2 {
-  color: #0b2342 !important;
+  color: #ffffff !important;
   letter-spacing: -0.025em;
 }
 .landing-page .landing-feature-list {

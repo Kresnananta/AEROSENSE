@@ -41,7 +41,7 @@
 }
 .landing-hero-stage {
   width: 100%;
-  margin-bottom: clamp(40px, 6vw, 78px);
+  margin-bottom: 0;
 }
 .landing-header {
   display: flex;
