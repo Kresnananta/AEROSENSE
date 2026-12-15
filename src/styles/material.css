@@ -754,6 +754,7 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
 .landing-page .landing-workflow-intro h2,
 .landing-page .landing-workflow-steps h3,
 .landing-page .landing-footer .landing-brand,
+.landing-page .landing-footer .landing-brand *,
 .landing-page .landing-footer-links a {
   color: #ffffff !important;
   text-shadow: 0 1px 12px rgba(7, 30, 68, 0.38);

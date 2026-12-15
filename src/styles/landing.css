@@ -175,10 +175,10 @@
 
 .landing-hero-art::before {
   position: absolute;
-  inset: -6% 0;
+  inset: -14%;
   z-index: -1;
   content: "";
-  background: radial-gradient(ellipse at 50% 47%, oklch(99% .024 122 / .9), oklch(94% .069 180 / .5) 29%, transparent 67%);
+  background: radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.26) 0%, rgba(190, 230, 255, 0.12) 38%, transparent 66%);
   pointer-events: none;
 }
 
