@@ -868,18 +868,12 @@ export function HeatField({
           value.textContent = label.text;
           chip.append(value);
           const { x, y } = label.shift;
-          const length = Math.hypot(x, y);
           let html: HTMLElement = chip;
-          if (length) {
+          if (x || y) {
             html = document.createElement("div");
-            const leader = document.createElement("i");
-            leader.className = "heat-leader";
-            leader.style.width = length + "px";
-            leader.style.transform = `rotate(${Math.atan2(y, x)}rad)`;
-            leader.setAttribute("aria-hidden", "true");
             chip.style.left = x + "px";
             chip.style.top = y + "px";
-            html.append(leader, chip);
+            html.append(chip);
           }
           return [label.key, divIcon({
             className: "heat-label",
