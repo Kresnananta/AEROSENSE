@@ -721,18 +721,25 @@
   margin-top: 8px;
 }
 .app-shell .wx-panel.wx-hazard-panel {
-  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  padding: 20px 22px !important;
 }
 .wx-cyclone-section {
-  margin-top: 0;
-  padding-top: 0;
+  width: 100%;
+  margin: 0 !important;
+  padding: 0 !important;
   border-top: 0;
 }
 .wx-cyclone-section h4 {
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   color: var(--aero-heading);
   font-size: 15px;
   font-weight: 700;
+}
+.wx-cyclone-section .wx-hazards {
+  margin: 0;
+  padding: 0;
 }
 .wx-hazard-panel .insight-text-link { min-block-size: 44px; }
 
