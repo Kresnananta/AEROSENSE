@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -13,8 +13,7 @@ import {
   LockKeyhole,
   FileSpreadsheet,
 } from "@/components/ui/aeroIcons";
-import { ScrollExpandMedia } from "@/components/ui/ScrollExpandMedia";
-import eastJavaSky from "@/assets/images/east-java-sky.webp";
+import { AeroMascot } from "@/components/environment/AeroMascot";
 import { useAuth } from "@/hooks/useAuth";
 import { useGsapReveal } from "@/hooks/useGsapReveal";
 import "@/styles/landing.css";
@@ -53,74 +52,126 @@ export function LandingPage() {
   const { user } = useAuth();
   useGsapReveal(pageRef, []);
 
+  useEffect(() => {
+    const root = pageRef.current;
+    if (!root) return;
+    const targets = Array.from(root.querySelectorAll<HTMLElement>("[data-scroll-reveal]"));
+    if (!targets.length) return;
+
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || typeof IntersectionObserver === "undefined") {
+      targets.forEach((el) => el.classList.add("is-revealed"));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-revealed");
+            observer.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
+    );
+
+    targets.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div ref={pageRef} className="landing-page">
       <a className="landing-skip" href="#konten">
         Lewati navigasi
       </a>
-      <ScrollExpandMedia
-        mediaSrc="/assets/environment/surabaya-river.webp"
-        bgImageSrc={eastJavaSky}
-        title="Kenali Udara Lingkungan"
-        subtitle="Lihat pembacaan dari titik sensor, prakiraan hujan, dan peringatan lingkungan di sekitar Anda."
-        ctaLabel="Cek kondisi sekitar"
-        ctaTo="/dashboard"
-        scrollHint="Gulir untuk lihat fitur"
-        header={
-          <header
-            className="landing-header landing-container"
-            onKeyDown={(event) => {
-              if (event.key === "Escape" && menuOpen) {
-                setMenuOpen(false);
-                menuButton.current?.focus();
-              }
-            }}
+      <div className="landing-hero-stage">
+        <header
+          className="landing-header landing-container"
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && menuOpen) {
+              setMenuOpen(false);
+              menuButton.current?.focus();
+            }
+          }}
+        >
+          <Link to="/" className="landing-brand" aria-label="AEROSENSE Halaman utama">
+            <img src="/assets/brand/aerosense-mark.png" alt="" width="40" height="40" />
+            <span>
+              AERO<strong>SENSE</strong>
+            </span>
+          </Link>
+          <button
+            type="button"
+            ref={menuButton}
+            className="landing-menu-button"
+            aria-label={menuOpen ? "Tutup navigasi" : "Buka navigasi"}
+            aria-expanded={menuOpen}
+            aria-controls="landing-navigation"
+            onClick={() => setMenuOpen(!menuOpen)}
           >
-            <Link to="/" className="landing-brand" aria-label="AEROSENSE Halaman utama">
-              <img src="/assets/brand/aerosense-mark.png" alt="" width="40" height="40" />
-              <span>
-                AERO<strong>SENSE</strong>
-              </span>
+            {menuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
+          <nav
+            id="landing-navigation"
+            className={menuOpen ? "is-open" : ""}
+            aria-label="Navigasi halaman utama"
+            onClick={() => setMenuOpen(false)}
+          >
+            <a href="#fitur">Fitur</a>
+            <a href="#cara-kerja">Cara kerja</a>
+            <a href="#pengelola">Untuk pengelola</a>
+            <Link to="/dashboard" className="landing-nav-login">
+              {user ? "Buka dashboard" : "Masuk"}
+              <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
-            <button
-              type="button"
-              ref={menuButton}
-              className="landing-menu-button"
-              aria-label={menuOpen ? "Tutup navigasi" : "Buka navigasi"}
-              aria-expanded={menuOpen}
-              aria-controls="landing-navigation"
-              onClick={() => setMenuOpen(!menuOpen)}
-            >
-              {menuOpen ? <X size={22} /> : <Menu size={22} />}
-            </button>
-            <nav
-              id="landing-navigation"
-              className={menuOpen ? "is-open" : ""}
-              aria-label="Navigasi halaman utama"
-              onClick={() => setMenuOpen(false)}
-            >
-              <a href="#fitur">Fitur</a>
-              <a href="#cara-kerja">Cara kerja</a>
-              <a href="#pengelola">Untuk pengelola</a>
-              <Link to="/dashboard" className="landing-nav-login">
-                {user ? "Buka dashboard" : "Masuk"}
-                <ArrowUpRight size={16} aria-hidden="true" />
+          </nav>
+        </header>
+        <section className="landing-hero landing-container">
+          <div className="landing-hero-copy" data-reveal>
+            <h1>
+              Kenali <span>udara dan lingkungan</span> di sekitar Anda.
+            </h1>
+            <p>
+              Lihat pembacaan dari titik sensor, prakiraan hujan, dan peringatan lingkungan.
+            </p>
+            <div className="landing-actions">
+              <Link className="landing-button" to="/dashboard">
+                Cek kondisi sekitar
+                <ArrowRight size={18} />
               </Link>
-            </nav>
-          </header>
-        }
-      >
-        <main id="konten">
+            </div>
+          </div>
+          <div className="landing-hero-art" data-reveal>
+            <AeroMascot pose="welcome" className="landing-hero-mascot" />
+          </div>
+        </section>
+      </div>
+
+      <main id="konten">
         <section id="fitur" className="landing-features landing-container" aria-labelledby="landing-features-heading">
-          <div className="landing-section-heading">
+          <div className="landing-section-heading" data-scroll-reveal>
             <h2 id="landing-features-heading">Yang bisa Anda cek</h2>
           </div>
           <ul className="landing-feature-list">
-            {features.map(({ title, icon: Icon, description, path }) => (
-              <li key={path} data-reveal>
-                <Link to={path} className="landing-feature-link" data-destination={path}
-                  aria-labelledby={`fitur-${path.slice(1)}`} aria-describedby={`info-${path.slice(1)}`}>
-                  <span className="landing-feature-icon"><Icon size={24} aria-hidden="true" /></span>
+            {features.map(({ title, icon: Icon, description, path }, index) => (
+              <li
+                key={path}
+                data-scroll-reveal
+                style={{ transitionDelay: `${index * 60}ms` }}
+              >
+                <Link
+                  to={path}
+                  className="landing-feature-link"
+                  data-destination={path}
+                  aria-labelledby={`fitur-${path.slice(1)}`}
+                  aria-describedby={`info-${path.slice(1)}`}
+                >
+                  <span className="landing-feature-icon">
+                    <Icon size={24} aria-hidden="true" />
+                  </span>
                   <span className="landing-feature-copy">
                     <strong id={`fitur-${path.slice(1)}`}>{title}</strong>
                     <span id={`info-${path.slice(1)}`}>{description}</span>
@@ -133,12 +184,12 @@ export function LandingPage() {
         </section>
 
         <section id="cara-kerja" className="landing-workflow landing-container">
-          <div className="landing-workflow-intro">
+          <div className="landing-workflow-intro" data-scroll-reveal>
             <h2>Cara kerja</h2>
             <p>Dari pembacaan sensor hingga tindak lanjut di lokasi.</p>
           </div>
           <ol className="landing-workflow-steps">
-            <li>
+            <li data-scroll-reveal style={{ transitionDelay: "0ms" }}>
               <span className="landing-step-number" aria-hidden="true">
                 01
               </span>
@@ -147,7 +198,7 @@ export function LandingPage() {
                 <p>Sensor mengirim pembacaan udara dan cuaca mikro dari titik pemasangan.</p>
               </div>
             </li>
-            <li>
+            <li data-scroll-reveal style={{ transitionDelay: "80ms" }}>
               <span className="landing-step-number" aria-hidden="true">
                 02
               </span>
@@ -156,7 +207,7 @@ export function LandingPage() {
                 <p>Lihat pembacaan sensor, riwayat, dan estimasi wilayah di dashboard.</p>
               </div>
             </li>
-            <li>
+            <li data-scroll-reveal style={{ transitionDelay: "160ms" }}>
               <span className="landing-step-number" aria-hidden="true">
                 03
               </span>
@@ -168,7 +219,7 @@ export function LandingPage() {
           </ol>
         </section>
 
-        <section id="pengelola" className="landing-management landing-container">
+        <section id="pengelola" className="landing-management landing-container" data-scroll-reveal>
           <div>
             <h2>Kelola kawasan</h2>
             <p>Atur ambang peringatan pada lokasi yang ditugaskan dan unduh data untuk evaluasi.</p>
@@ -204,8 +255,7 @@ export function LandingPage() {
             </p>
           </div>
         </section>
-        </main>
-      </ScrollExpandMedia>
+      </main>
       <footer className="landing-footer landing-container">
         <Link to="/" className="landing-brand">
           <img src="/assets/brand/aerosense-mark.png" alt="" width="30" height="30" />
@@ -213,13 +263,13 @@ export function LandingPage() {
             AERO<strong>SENSE</strong>
           </span>
         </Link>
-        <div className="flex flex-wrap items-center gap-4 text-sm">
+        <div className="landing-footer-links">
           <Link to="/faq">FAQ</Link>
           <Link to="/terms">Ketentuan Layanan</Link>
           <Link to="/privacy">Kebijakan Privasi</Link>
-          <Link to="/dashboard">
-            Buka pemantauan
-            <ArrowUpRight size={15} />
+          <Link to="/dashboard" className="landing-footer-cta">
+            <span>Buka pemantauan</span>
+            <ArrowUpRight size={15} aria-hidden="true" />
           </Link>
         </div>
       </footer>
