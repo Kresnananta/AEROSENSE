@@ -35,7 +35,7 @@ function DashboardShell() {
 
   return (
     <div
-      className={`app-shell app-shell-vertical flex flex-col min-h-[100dvh] text-[#0b2342] ${DEMO_MODE ? "demo-shell" : ""}`}
+      className={`app-shell app-shell-vertical flex flex-col min-h-[100dvh] bg-[#eef6ff] text-[#0b2342] ${DEMO_MODE ? "demo-shell" : ""}`}
       data-page={location.pathname}
     >
       <a className="app-skip-link" href="#konten-utama">
