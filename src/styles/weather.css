@@ -721,9 +721,9 @@
   margin-top: 8px;
 }
 .wx-cyclone-section {
-  margin-top: 10px;
-  padding-top: 16px;
-  border-top: 1px solid var(--border);
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
 }
 .wx-cyclone-section h4 {
   margin: 0 0 10px;
@@ -794,9 +794,18 @@
 }
 
 
+.weather-outlook.disaster-section {
+  margin-top: 10px;
+  padding-top: 22px;
+  gap: 14px;
+}
+.weather-outlook .disaster-heading {
+  margin-bottom: 0;
+}
+
 .wx-widget {
   display: grid;
-  gap: 16px;
+  gap: 12px;
 }
 .wx-widget-bar {
   display: flex;
