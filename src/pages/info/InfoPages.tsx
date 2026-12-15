@@ -15,7 +15,7 @@ function InfoShell({
   children: ReactNode;
 }) {
   return (
-    <div className="landing-page min-h-screen bg-[#f5f9ff] text-[#102436]">
+    <div className="landing-page min-h-screen text-[#102436]">
       <header className="landing-nav border-b border-[#dce8f5] bg-white/90">
         <div className="landing-container flex items-center justify-between gap-4 py-4">
           <Link to={ROUTES.HOME} className="landing-brand">
