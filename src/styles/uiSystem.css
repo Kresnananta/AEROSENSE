@@ -1465,7 +1465,7 @@ dialog.role-dialog {
   }
 
   .app-shell .environment-hub>.environment-nav .sensor-select--light {
-    width: clamp(136px, 14vw, 172px);
+    width: clamp(176px, 21vw, 240px);
   }
 
   .app-shell .environment-hub>.environment-nav .topic-vignette {
@@ -2829,5 +2829,87 @@ dialog.role-dialog {
     min-height: 58px;
     padding-inline: 32px;
     font-size: 1.05rem;
+  }
+}
+
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(
+    button:not(:disabled),
+    .account-link,
+    .live-button,
+    .live-icon-button,
+    .insight-text-link,
+    .landing-button,
+    .landing-nav-login,
+    .landing-wa-icon,
+    .wx-sky-detail-btn,
+    .wx-daily-row,
+    .wx-strip-item,
+    .dock-item,
+    .app-dock-sheet-item,
+    .wx-quake-toggle
+  ) {
+    transition:
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 160ms ease,
+      border-color 160ms ease,
+      box-shadow 180ms ease,
+      color 160ms ease;
+  }
+
+  :is(
+    .account-link,
+    .live-button,
+    .live-icon-button,
+    .insight-text-link,
+    .landing-button,
+    .landing-nav-login,
+    .landing-wa-icon,
+    .wx-sky-detail-btn,
+    .dock-item,
+    .app-dock-sheet-item
+  ):hover {
+    transform: translateY(-2px);
+  }
+
+  :is(
+    button:not(:disabled),
+    .account-link,
+    .live-button,
+    .live-icon-button,
+    .landing-button,
+    .landing-nav-login,
+    .landing-wa-icon,
+    .wx-sky-detail-btn
+  ):active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  :is(
+    .wx-panel,
+    .live-panel,
+    .disaster-card,
+    .landing-management,
+    .wx-sky,
+    .wx-sky-pill,
+    .wx-alerts li
+  ) {
+    transition:
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 220ms ease,
+      border-color 180ms ease;
+  }
+
+  :is(
+    .wx-panel,
+    .live-panel,
+    .disaster-card,
+    .landing-management,
+    .wx-sky-pill,
+    .wx-alerts li
+  ):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px -18px rgba(11, 35, 66, 0.22);
   }
 }

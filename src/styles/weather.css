@@ -721,8 +721,7 @@
   margin-top: 8px;
 }
 .app-shell .wx-panel.wx-hazard-panel {
-  display: flex;
-  align-items: center;
+  display: block;
   padding: 20px 22px !important;
 }
 .wx-cyclone-section {
