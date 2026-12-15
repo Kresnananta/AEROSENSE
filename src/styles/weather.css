@@ -720,6 +720,9 @@
 .wx-foot {
   margin-top: 8px;
 }
+.app-shell .wx-panel.wx-hazard-panel {
+  padding: 18px 22px;
+}
 .wx-cyclone-section {
   margin-top: 0;
   padding-top: 0;

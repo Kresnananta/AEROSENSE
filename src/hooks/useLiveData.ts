@@ -84,7 +84,6 @@ export function useLiveData<T>(path: string | null, interval = 30000, authentica
       setError("");
       setLoading(false);
     } else {
-      setData(null);
       setError("");
       setLoading(true);
     }

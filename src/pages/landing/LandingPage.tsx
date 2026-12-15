@@ -13,7 +13,6 @@ import {
   LockKeyhole,
   FileSpreadsheet,
 } from "@/components/ui/aeroIcons";
-import { AeroMascot } from "@/components/environment/AeroMascot";
 import { ScrollExpandMedia } from "@/components/ui/ScrollExpandMedia";
 import eastJavaSky from "@/assets/images/east-java-sky.webp";
 import { useAuth } from "@/hooks/useAuth";
@@ -59,73 +58,57 @@ export function LandingPage() {
       <a className="landing-skip" href="#konten">
         Lewati navigasi
       </a>
-      <div className="landing-hero-stage">
-        <header
-          className="landing-header landing-container"
-          onKeyDown={(event) => {
-            if (event.key === "Escape" && menuOpen) {
-              setMenuOpen(false);
-              menuButton.current?.focus();
-            }
-          }}
-        >
-          <Link to="/" className="landing-brand" aria-label="AEROSENSE Halaman utama">
-            <img src="/assets/brand/aerosense-mark.png" alt="" width="40" height="40" />
-            <span>
-              AERO<strong>SENSE</strong>
-            </span>
-          </Link>
-          <button
-            type="button"
-            ref={menuButton}
-            className="landing-menu-button"
-            aria-label={menuOpen ? "Tutup navigasi" : "Buka navigasi"}
-            aria-expanded={menuOpen}
-            aria-controls="landing-navigation"
-            onClick={() => setMenuOpen(!menuOpen)}
-          >
-            {menuOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
-          <nav
-            id="landing-navigation"
-            className={menuOpen ? "is-open" : ""}
-            aria-label="Navigasi halaman utama"
-            onClick={() => setMenuOpen(false)}
-          >
-            <a href="#fitur">Fitur</a>
-            <a href="#cara-kerja">Cara kerja</a>
-            <a href="#pengelola">Untuk pengelola</a>
-            <Link to="/dashboard" className="landing-nav-login">
-              {user ? "Buka dashboard" : "Masuk"}
-              <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
-          </nav>
-        </header>
-        <section className="landing-hero landing-container">
-          <div className="landing-hero-copy" data-reveal>
-            <h1>Kenali <span>udara dan lingkungan</span> di sekitar Anda.</h1>
-            <p>
-              Lihat pembacaan dari titik sensor, prakiraan hujan, dan peringatan lingkungan.
-            </p>
-            <div className="landing-actions">
-              <Link className="landing-button" to="/dashboard">
-                Cek kondisi sekitar
-                <ArrowRight size={18} />
-              </Link>
-            </div>
-          </div>
-          <div className="landing-hero-art" data-reveal>
-            <AeroMascot pose="welcome" className="landing-hero-mascot" />
-          </div>
-        </section>
-      </div>
-
       <ScrollExpandMedia
         mediaSrc="/assets/environment/surabaya-river.webp"
         bgImageSrc={eastJavaSky}
-        title="Pantau Udara Lingkungan"
-        subtitle="ISPU Indonesia · Cuaca & Sensor Real-Time"
+        title="Kenali Udara Lingkungan"
+        subtitle="Lihat pembacaan dari titik sensor, prakiraan hujan, dan peringatan lingkungan di sekitar Anda."
+        ctaLabel="Cek kondisi sekitar"
+        ctaTo="/dashboard"
         scrollHint="Gulir untuk lihat fitur"
+        header={
+          <header
+            className="landing-header landing-container"
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && menuOpen) {
+                setMenuOpen(false);
+                menuButton.current?.focus();
+              }
+            }}
+          >
+            <Link to="/" className="landing-brand" aria-label="AEROSENSE Halaman utama">
+              <img src="/assets/brand/aerosense-mark.png" alt="" width="40" height="40" />
+              <span>
+                AERO<strong>SENSE</strong>
+              </span>
+            </Link>
+            <button
+              type="button"
+              ref={menuButton}
+              className="landing-menu-button"
+              aria-label={menuOpen ? "Tutup navigasi" : "Buka navigasi"}
+              aria-expanded={menuOpen}
+              aria-controls="landing-navigation"
+              onClick={() => setMenuOpen(!menuOpen)}
+            >
+              {menuOpen ? <X size={22} /> : <Menu size={22} />}
+            </button>
+            <nav
+              id="landing-navigation"
+              className={menuOpen ? "is-open" : ""}
+              aria-label="Navigasi halaman utama"
+              onClick={() => setMenuOpen(false)}
+            >
+              <a href="#fitur">Fitur</a>
+              <a href="#cara-kerja">Cara kerja</a>
+              <a href="#pengelola">Untuk pengelola</a>
+              <Link to="/dashboard" className="landing-nav-login">
+                {user ? "Buka dashboard" : "Masuk"}
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
+            </nav>
+          </header>
+        }
       >
         <main id="konten">
         <section id="fitur" className="landing-features landing-container" aria-labelledby="landing-features-heading">
