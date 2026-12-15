@@ -16,6 +16,7 @@ import {
 import { AeroMascot } from "@/components/environment/AeroMascot";
 import { useAuth } from "@/hooks/useAuth";
 import { useGsapReveal } from "@/hooks/useGsapReveal";
+import { whatsAppUrl } from "@/lib/whatsapp";
 import "@/styles/landing.css";
 
 const features = [
@@ -49,8 +50,24 @@ export function LandingPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const pageRef = useRef<HTMLDivElement>(null);
+  const heroStageRef = useRef<HTMLDivElement>(null);
+  const [heroVisible, setHeroVisible] = useState(true);
   const { user } = useAuth();
+  const waHref = whatsAppUrl("Mulai");
   useGsapReveal(pageRef, []);
+
+  useEffect(() => {
+    const heroEl = heroStageRef.current;
+    if (!heroEl || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setHeroVisible(entry ? entry.isIntersecting : true);
+      },
+      { threshold: 0.12 },
+    );
+    observer.observe(heroEl);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const root = pageRef.current;
@@ -88,7 +105,10 @@ export function LandingPage() {
       <a className="landing-skip" href="#konten">
         Lewati navigasi
       </a>
-      <div className="landing-hero-stage">
+      <div
+        ref={heroStageRef}
+        className={`landing-hero-stage${heroVisible ? " is-hero-visible" : " is-hero-hidden"}`}
+      >
         <header
           className="landing-header landing-container"
           onKeyDown={(event) => {
@@ -141,8 +161,33 @@ export function LandingPage() {
             <div className="landing-actions">
               <Link className="landing-button" to="/dashboard">
                 Cek kondisi sekitar
-                <ArrowRight size={18} />
+                <ArrowRight size={20} />
               </Link>
+              {waHref ? (
+                <a
+                  className="landing-wa-icon"
+                  href={waHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Chat lewat WhatsApp"
+                  title="Chat lewat WhatsApp"
+                >
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+                    <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m5.81 13.97c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.14.1-1.84-.12-.43-.14-.98-.32-1.69-.63-2.98-1.29-4.92-4.29-5.07-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.83 2.03.9 2.18.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.66 2.06 1.14 1.02 2.1 1.34 2.4 1.49.3.15.47.13.65-.07.17-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.34.08.13.08.73-.16 1.41" />
+                  </svg>
+                </a>
+              ) : (
+                <Link
+                  className="landing-wa-icon"
+                  to="/aerobot"
+                  aria-label="Tanya AERO-BOT & WhatsApp"
+                  title="Tanya AERO-BOT & WhatsApp"
+                >
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+                    <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m5.81 13.97c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.14.1-1.84-.12-.43-.14-.98-.32-1.69-.63-2.98-1.29-4.92-4.29-5.07-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.83 2.03.9 2.18.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.66 2.06 1.14 1.02 2.1 1.34 2.4 1.49.3.15.47.13.65-.07.17-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.34.08.13.08.73-.16 1.41" />
+                  </svg>
+                </Link>
+              )}
             </div>
           </div>
           <div className="landing-hero-art" data-reveal>

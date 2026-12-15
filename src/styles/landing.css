@@ -85,9 +85,12 @@
 .landing-header nav .landing-nav-login {
   display: inline-flex;
   align-items: center;
-  gap: 24px;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
   color: #0765d6;
-  padding: 11px 21px;
+  padding: 10px 20px;
+  line-height: 1;
   border: 1px solid #cbdff5;
   border-radius: 999px;
   background: #fff;
@@ -130,21 +133,38 @@
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  gap: 20px;
-  min-height: 52px;
-  padding: 14px 24px;
+  gap: 14px;
+  min-height: 60px;
+  padding: 16px 34px;
   border-radius: 999px;
   text-decoration: none;
   background: var(--landing-blue);
   color: #fff;
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: 16px;
+  line-height: 1.2;
   font-weight: 750;
   box-shadow: none;
-  transition: background 0.18s;
+  transition: background 0.18s, transform 0.18s;
 }
 .landing-button:hover {
   background: #055bcf;
+  transform: translateY(-1px);
+}
+.landing-wa-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  background: #25d366;
+  color: #ffffff;
+  box-shadow: 0 10px 24px -10px rgba(37, 211, 102, 0.65);
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+.landing-wa-icon:hover {
+  background: #1ebe5d;
+  transform: translateY(-2px);
 }
 .landing-text-link {
   display: inline-flex;
@@ -168,7 +188,7 @@
 .landing-hero-art {
   position: relative;
   isolation: isolate;
-  height: 460px;
+  height: 520px;
   border: 0;
   background: none;
 }
@@ -545,10 +565,37 @@
   font-weight: 600;
   color: var(--landing-blue);
 }
+.landing-hero-stage .landing-header,
+.landing-hero-stage .landing-hero-copy,
+.landing-hero-stage .landing-hero-art {
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.landing-hero-stage.is-hero-hidden .landing-header,
+.landing-hero-stage.is-hero-hidden .landing-hero-copy,
+.landing-hero-stage.is-hero-hidden .landing-hero-art {
+  opacity: 0;
+  transform: translateY(-14px);
+  pointer-events: none;
+}
+.landing-page .landing-hero-mascot {
+  transform: scale(1.16);
+}
 @media (prefers-reduced-motion: reduce) {
   .landing-page [data-scroll-reveal] {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+  .landing-hero-stage .landing-header,
+  .landing-hero-stage .landing-hero-copy,
+  .landing-hero-stage .landing-hero-art {
+    transition: none;
+  }
+  .landing-hero-stage.is-hero-hidden .landing-header,
+  .landing-hero-stage.is-hero-hidden .landing-hero-copy,
+  .landing-hero-stage.is-hero-hidden .landing-hero-art {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
   }
 }
