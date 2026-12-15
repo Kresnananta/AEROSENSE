@@ -89,22 +89,31 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
           }))
           .sort((a, b) => a.distance - b.distance)[0]
       : null;
-  const node = locationMode === "device" && nearest ? nearest.node : selectedNode;
-  const { data, error, loading, refresh } = useLiveData<EnvironmentResponse>(
-    node ? `/v1/environment?node_id=${encodeURIComponent(node.id)}` : null,
-    60000,
-  );
+  const node = selectedNode;
+  const activePoint =
+    locationMode === "device" && userPoint
+      ? userPoint
+      : node && validPoint(node)
+        ? node
+        : null;
+  const envUrl =
+    locationMode === "device" && userPoint
+      ? `/v1/environment?lat=${userPoint.latitude.toFixed(4)}&lng=${userPoint.longitude.toFixed(4)}`
+      : node
+        ? `/v1/environment?node_id=${encodeURIComponent(node.id)}`
+        : null;
+  const { data, error, loading, refresh } = useLiveData<EnvironmentResponse>(envUrl, 60000);
   const category = categories.some((c) => c.id === params.get("topic"))
     ? params.get("topic")!
     : "weather";
   const airHistory = useLiveData<{ readings: Reading[]; detail?: "simple" | "model" }>(
-    !compact && category === "air_quality" && node
+    !compact && category === "air_quality" && node && locationMode === "node"
       ? `/v1/history?node_id=${encodeURIComponent(node.id)}&account=${encodeURIComponent(user?.id || "guest")}`
       : null,
     60000,
   );
   useGsapReveal(hubRef, [category, node?.id, Boolean(data)]);
-  const pageLoading = authLoading || dashboard.loading || (!!node && loading);
+  const pageLoading = authLoading || dashboard.loading || (!!envUrl && loading);
   useEffect(() => {
     const row = topicRail;
     const active = row?.querySelector('[aria-pressed="true"]');
@@ -130,7 +139,7 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
       ((selected?.category || category) === "soil" && f.category === "soil_profile"),
   );
   const highlights = selected ? environmentHighlights(selected, facts) : [];
-  const mapPoint = !compact && selected?.category === "air_quality" && node && validPoint(node) ? node : null;
+  const mapPoint = !compact && selected?.category === "air_quality" && activePoint ? activePoint : null;
   const mapQuery = mapPoint ? new URLSearchParams({
     layer: "pm25",
     south: String(mapPoint.latitude - 0.21),
@@ -140,8 +149,8 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
   }) : null;
   const mapAir = useLiveData<Grid>(mapQuery ? "/v1/heatmap?" + mapQuery : null, 600000, false);
   const weatherOutlook = useLiveData<{ current?: { is_day?: boolean | null } }>(
-    node && validPoint(node)
-      ? `/v1/weather?lat=${node.latitude.toFixed(3)}&lng=${node.longitude.toFixed(3)}`
+    activePoint
+      ? `/v1/weather?lat=${activePoint.latitude.toFixed(3)}&lng=${activePoint.longitude.toFixed(3)}`
       : null,
     900000,
     false,
@@ -177,6 +186,25 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
     updateParams({ topic });
   }
 
+  useEffect(() => {
+    if (compact || params.get("node_id") || !navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      (result) => {
+        const point = {
+          latitude: result.coords.latitude,
+          longitude: result.coords.longitude,
+          accuracy: result.coords.accuracy,
+        };
+        if (validPoint(point)) {
+          setUserPoint(point);
+          setLocationMode("device");
+        }
+      },
+      () => {},
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 },
+    );
+  }, [compact]);
+
   function requestDeviceLocation() {
     setLocationError("");
     if (!navigator.geolocation) {
@@ -198,11 +226,6 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
         }
         setUserPoint(point);
         setLocationMode("device");
-        const closest = nodes
-          .filter(validPoint)
-          .map((candidate) => ({ candidate, distance: distanceKm(point, candidate) }))
-          .sort((a, b) => a.distance - b.distance)[0];
-        if (closest) updateParams({ node_id: closest.candidate.id });
       },
       (locationFailure) => {
         setLocating(false);
@@ -219,30 +242,28 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
   }
   const actions = (
     <div className="live-actions">
-      {nodes.length > 0 && (
-        <label className="sensor-select sensor-select--light">
-          <MapPin size={15} aria-hidden="true" />
-          <span className="sr-only">Acuan lokasi</span>
-          <MonitoringSelect
-            label="Acuan lokasi"
-            value={locationMode === "device" ? "__device__" : node?.id || ""}
-            disabled={locating}
-            options={[
-              ...nodes.map((n) => ({ value: n.id, label: n.name })),
-              { value: "__device__", label: "Lokasi saya" },
-            ]}
-            onValueChange={(value) => {
-              if (value === "__device__") {
-                requestDeviceLocation();
-                return;
-              }
-              setLocationMode("node");
-              setLocationError("");
-              updateParams({ node_id: value });
-            }}
-          />
-        </label>
-      )}
+      <label className="sensor-select sensor-select--light">
+        <MapPin size={15} aria-hidden="true" />
+        <span className="sr-only">Acuan lokasi</span>
+        <MonitoringSelect
+          label="Acuan lokasi"
+          value={locationMode === "device" ? "__device__" : node?.id || "__device__"}
+          disabled={locating}
+          options={[
+            { value: "__device__", label: "Lokasi saya" },
+            ...nodes.map((n) => ({ value: n.id, label: n.name })),
+          ]}
+          onValueChange={(value) => {
+            if (value === "__device__") {
+              requestDeviceLocation();
+              return;
+            }
+            setLocationMode("node");
+            setLocationError("");
+            updateParams({ node_id: value });
+          }}
+        />
+      </label>
       {locating && <span className="sr-only" role="status">Mencari lokasi…</span>}
       <button
         className="live-icon-button"
@@ -403,7 +424,7 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
             )}
             <ConditionScene scene={scene} muted={!selected.available} />
           </article>
-          {!compact && selected.category === "air_quality" && node && (
+          {!compact && selected.category === "air_quality" && node && locationMode === "node" && (
             <>
               {(() => {
                 const latest = node.latest;
@@ -500,7 +521,7 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
                       : "Estimasi peta wilayah dapat dibuka langsung di halaman Peta lingkungan."}
                 </p>
               </div>
-              <Link className="insight-text-link" to={`/sensor-map?overlay=pm25&node_id=${encodeURIComponent(mapPoint.id)}`}>
+              <Link className="insight-text-link" to={node && locationMode === "node" ? `/sensor-map?overlay=pm25&node_id=${encodeURIComponent(node.id)}` : "/sensor-map?overlay=pm25"}>
                 Buka peta PM2.5
                 <ArrowUpRight size={15} aria-hidden="true" />
               </Link>
@@ -625,22 +646,21 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
             </summary>
             <div className="insight-detail-body">
               <p>
-                Data wilayah mengikuti titik sensor. Jika memakai lokasi perangkat, browser memilih
-                sensor terdekat tanpa menyimpan koordinat atau mengirimkannya ke server.
+                {locationMode === "device" && userPoint
+                  ? "Data wilayah dihitung langsung dari koordinat posisi Anda tanpa bergantung pada titik sensor."
+                  : "Data wilayah mengikuti koordinat titik yang dipilih."}
               </p>
               {category === "air_quality" && (
                 <p>
-                  Estimasi ISPU PM2.5 memakai rata-rata 24 jam dari model Open-Meteo / CAMS dan
-                  rumus{" "}
+                  Perhitungan AQI (ISPU) mengikuti standar{" "}
                   <a
                     href="https://peraturan.bpk.go.id/Details/163466/permen-lhk-no-14-tahun-2020"
                     target="_blank"
                     rel="noreferrer"
                   >
                     Permen LHK No. 14 Tahun 2020
-                  </a>
-                  . Nilai ini hanya mencakup partikel halus PM2.5. US AQI memakai standar Amerika
-                  Serikat dan ditampilkan sebagai pembanding.
+                  </a>{" "}
+                  berdasarkan konsentrasi partikel halus PM2.5.
                 </p>
               )}
               <ul className="insight-source-list">
@@ -694,17 +714,9 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
               {category === "earthquake" && <p>Cakupan gempa 300 km dari titik node.</p>}
               <p>
                 Lokasi acuan data: {data?.area.latitude}, {data?.area.longitude}
-                {locationMode === "device" && nearest
-                  ? ` · ${nearest.node.name}, ${distanceLabel(nearest.distance)} dari lokasi perangkat`
+                {locationMode === "device" && userPoint
+                  ? " (koordinat perangkat Anda)"
                   : ""}
-                {category === "air_quality" && (
-                  <>
-                    .{" "}
-                    <a href="https://www.airnow.gov/aqi/aqi-basics/" target="_blank" rel="noreferrer">
-                      Tentang kategori US AQI
-                    </a>
-                  </>
-                )}
                 .
               </p>
             </div>

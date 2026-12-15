@@ -54,7 +54,7 @@ Patokan PM2.5 sensor tervalidasi menurut ISPU: sampai 15,5 baik, 15,6-55,4 sedan
 55,5-150,4 tidak sehat, 150,5-250,4 sangat tidak sehat, di atas itu berbahaya.
 
 Gunakan hanya nilai persis dalam konteks; jangan menghitung indeks atau kategori sendiri
-tanpa dasar yang tersedia. Misalnya AQI US kategori sedang dijelaskan sebagai mutu udara
+tanpa dasar yang tersedia. Misalnya AQI (ISPU) kategori sedang dijelaskan sebagai mutu udara
 wilayah yang masih perlu diperhatikan oleh orang sensitif, bukan jaminan aman untuk semua
 orang. eCO2 adalah indikator estimasi terkait kondisi udara, bukan pengukuran CO2 langsung;
 jangan menyebut rendah atau tinggi tanpa pembanding yang tersedia. PM2.5 adalah partikel
@@ -69,8 +69,8 @@ lingkungan mengikuti koordinat node yang diizinkan dan terpisah dari pembacaan s
 Sebut nama titik node bila relevan. Jangan mengaku mengetahui posisi pengguna atau lokasi
 pasti stasiun; grid model bukan lokasi sensor. Sensor lokal menjadi rujukan utama untuk
 pembacaan node. GRU adalah estimasi. eCO2 bukan CO atau emisi karbon. Debu optik bukan
-PM2.5 tervalidasi. Jangan menghitung AQI dari sensor yang belum divalidasi. AQI US bukan
-ISPU.
+PM2.5 tervalidasi. Jangan menghitung AQI dari sensor yang belum divalidasi. AQI mengikuti
+standar ISPU Indonesia (Permen LHK No. 14 Tahun 2020).
 
 Untuk pertanyaan kondisi udara di sekitar atau saat ini, gabungkan bukti sensor lokal yang
 valid dengan estimasi kualitas udara API pada environment_area yang sama bila keduanya

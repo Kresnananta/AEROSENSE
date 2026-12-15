@@ -976,6 +976,7 @@ const browserRoutes = webRoutes({
   send,
   filter,
   env: e,
+  openMeteo,
 });
 const sprinklerRoutes = actuatorRoutes({
   db,

@@ -71,7 +71,7 @@ try {
         Date.parse(f.fresh_until) > Date.now(),
     );
     const aqi = air.find(
-      (f) => /AQI US|US AQI/i.test(f.label) && Number.isFinite(f.value) && f.value >= 0,
+      (f) => /ISPU|AQI Indonesia|Indeks AQI/i.test(f.label) && Number.isFinite(f.value) && f.value >= 0,
     );
     p.environment_refs = [...(aqi ? [aqi] : []), ...air.filter((f) => f !== aqi)]
       .slice(0, 3)
@@ -82,13 +82,11 @@ try {
           ? "baik"
           : aqi.value <= 100
             ? "sedang"
-            : aqi.value <= 150
-              ? "kurang sehat bagi kelompok sensitif"
-              : aqi.value <= 200
-                ? "tidak sehat"
-                : aqi.value <= 300
-                  ? "sangat tidak sehat"
-                  : "berbahaya";
+            : aqi.value <= 200
+              ? "tidak sehat"
+              : aqi.value <= 300
+                ? "sangat tidak sehat"
+                : "berbahaya";
       p.answer =
         `Estimasi kualitas udara wilayah tergolong ${condition}. ` +
         (p.readings.length

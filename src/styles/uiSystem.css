@@ -965,7 +965,6 @@ body:has(.login-page) {
   .aero-assist-bar,
   .insight-disclosure),
 .login-page .login-form-panel,
-.landing-page .landing-features,
 :is(.wx-detail, .wa-start-dialog, .role-dialog, .quake-group-dialog)[data-slot="dialog-content"],
 dialog.role-dialog {
   background: var(--ui-surface);
@@ -1103,19 +1102,30 @@ dialog.role-dialog {
   color: var(--ui-white);
 }
 
-.landing-page .landing-feature-list>li {
+.landing-page .landing-features {
+  background: transparent;
   border: 0;
+  box-shadow: none;
+  padding-inline: 0;
+}
+
+.landing-page .landing-feature-list {
+  border: 0;
+  border-top: 1px solid var(--ui-border);
+  border-bottom: 1px solid var(--ui-border);
+  border-radius: 0;
+  background: transparent;
 }
 
 .landing-page .landing-feature-list .landing-feature-link {
-  border-radius: var(--radius-card);
-  background: var(--ui-surface-subtle);
-  border: 1px solid var(--ui-border);
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  padding: 22px 16px;
 }
 
 .landing-page .landing-feature-list .landing-feature-link:is(:hover, :focus-visible) {
-  background: var(--ui-surface);
-  border-color: var(--ui-blue);
+  background: rgba(9, 108, 240, 0.04);
 }
 
 .landing-page .landing-management {

@@ -64,7 +64,7 @@ function prepareHubContext(base, cacheResult, now = Date.now()) {
         const priority = (f) =>
           f.category !== "air_quality"
             ? 4
-            : /AQI US|US AQI/i.test(f.label)
+            : /ISPU|AQI Indonesia|Indeks AQI/i.test(f.label)
               ? 0
               : /PM2[.,]?5/i.test(f.label)
                 ? 1

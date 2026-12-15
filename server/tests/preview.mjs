@@ -50,7 +50,7 @@ const facts = [
   ["weather", "Kode kondisi cuaca (WMO)", 0, ""],
   ["soil", "Estimasi kadar air tanah 0–1 cm", 0.34, "m³/m³"],
   ["air_quality", "Estimasi PM2.5 wilayah", 16, "µg/m³"],
-  ["air_quality", "Estimasi AQI US wilayah, bukan ISPU", 54, "indeks US AQI"],
+  ["air_quality", "AQI Indonesia (ISPU PM2.5)", 54, "indeks"],
   ["fire", "Jumlah titik panas pada feed satelit 24 jam", 0, "titik"],
   [
     "earthquake",

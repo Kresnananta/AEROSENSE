@@ -799,7 +799,6 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
 }
 
 :root {
-  --aero-wind-trails: url("../assets/images/wind-trails.svg");
   --aero-response-ease: cubic-bezier(.22, .8, .3, 1);
 }
 
@@ -813,14 +812,9 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
 }
 
 @media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
-  .landing-hero-stage .landing-hero-art {
-    background: var(--aero-wind-trails) center 58% / contain no-repeat;
-  }
-
   .login-page .login-story {
     background:
       linear-gradient(180deg, oklch(31% .15 260 / .88), transparent 39%, transparent 56%, oklch(26% .12 259 / .91)),
-      var(--aero-wind-trails) center 44% / 100% auto no-repeat,
       var(--aero-landscape-scene) 60% center / cover no-repeat,
       var(--aero-cobalt);
   }
@@ -877,9 +871,9 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
   }
 
   .app-shell .sensor-overview .aero-assist:is(.assist-pending, .assist-calm) {
-    background-image: var(--aero-wind-trails), var(--aero-blue-wash);
-    background-size: contain, cover;
-    background-position: center, center;
+    background-image: var(--aero-blue-wash);
+    background-size: cover;
+    background-position: center;
     background-repeat: no-repeat;
   }
 }

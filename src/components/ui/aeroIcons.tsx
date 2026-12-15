@@ -60,7 +60,13 @@ export function CloudRain(props: IconProps) {
     "M7 14a4 4 0 0 1-.6-8 5.2 5.2 0 0 1 10 .4A3.9 3.9 0 1 1 17 14H7Z M7.5 17.5 6.4 20 M12.5 17.5 11.4 20 M17.5 17.5 16.4 20", "M5 11h14l-2 3H7Z",
   );
 }
-export function CloudRainWind(props: IconProps) { return renderIcon(props, "M6.8 13a4 4 0 0 1-.5-8 5 5 0 0 1 9.7.4 3.8 3.8 0 1 1 1 7.5h-3.5M7 16l-1 3m4-2h10m-6 4h5"); }
+export function CloudRainWind(props: IconProps) {
+  return renderIcon(
+    props,
+    "M6.5 14a4 4 0 0 1-.6-8 5.2 5.2 0 0 1 10 .4A3.9 3.9 0 1 1 17 14H6.5ZM7.5 16.5 5.8 20.5M11.2 16.5 9.5 20.5M14.8 16.5 13.1 20.5M18.2 16.5 16.8 19.5",
+    "M5 11h14l-2 3H7Z",
+  );
+}
 export function CloudSnow(props: IconProps) { return renderIcon(props, "M6.8 13a4 4 0 0 1-.5-8 5 5 0 0 1 9.7.4 3.8 3.8 0 1 1 1 7.5H7 M12 15v7m-3-5.3 6 3.5m0-3.5-6 3.5"); }
 export function CloudSun(props: IconProps) {
   return renderIcon(props,

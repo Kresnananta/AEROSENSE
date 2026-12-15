@@ -213,11 +213,11 @@ export function environmentHighlights(
       [/Kecepatan angin/i, "Angin"],
     ],
     air_quality: [
-      [/^Estimasi ISPU PM2\.5 \(24 jam\)$/i, "Estimasi ISPU PM2.5"],
+      [/^Estimasi ISPU PM2\.5 \(24 jam\)$/i, "AQI (ISPU PM2.5)"],
       faktaTerkini.some((fakta) => pm24h.test(fakta.label))
         ? [pm24h, "PM2.5 rata-rata 24 jam"]
         : [/^Estimasi PM2\.5 wilayah$/i, "PM2.5 wilayah"],
-      [/AQI US|US AQI/i, "US AQI wilayah"],
+      [/^AQI Indonesia|^Indeks AQI/i, "AQI Indonesia (ISPU)"],
     ],
     soil: [
       [/kadar air tanah/i, "Kelembapan tanah (0–1 cm)"],

@@ -1,3 +1,5 @@
+import { pm25ToIspu } from "./ispu.mjs";
+
 const fail = (message, status = 400) => Object.assign(new Error(message), { status, publicMessage: message });
 
 export const LAYERS = {
@@ -17,9 +19,9 @@ export const LAYERS = {
   },
   aqi: {
     url: "https://air-quality-api.open-meteo.com/v1/air-quality",
-    field: "us_aqi",
-    unit: "AQI US",
-    source: "Open-Meteo / CAMS (model kualitas udara)",
+    field: "pm2_5",
+    unit: "AQI",
+    source: "Open-Meteo / CAMS (AQI Indonesia / ISPU)",
     minStep: 0.2,
   },
   rain: {
@@ -56,7 +58,7 @@ export const LAYERS = {
 };
 
 const WEATHER_FIELDS = "temperature_2m,precipitation,cloud_cover,cape,wind_speed_10m,wind_direction_10m";
-const AIR_FIELDS = "pm2_5,us_aqi";
+const AIR_FIELDS = "pm2_5";
 const TARGET_POINTS = 81;
 const POINT_TTL = 45 * 60_000;
 const POINT_MAX_AGE = 12 * 60 * 60_000;
@@ -188,14 +190,19 @@ export function heatmapRoutes({ send, rate, request, now = Date.now }) {
         ? sample
         : { current: {}, receivedAt: 0 },
     );
-    const gridOf = (field, precision = 10) => {
+    const gridOf = (field, precision = 10, transform = null) => {
       const flat = samples.map(({ current }) => {
-        const value = current[field];
+        const raw = current[field];
+        const value = transform && Number.isFinite(raw) ? transform(raw) : raw;
         return Number.isFinite(value) ? Math.round(value * precision) / precision : null;
       });
       return Array.from({ length: g.rows }, (_, i) => flat.slice(i * g.cols, (i + 1) * g.cols));
     };
-    const values = gridOf(layer.field, name === "rain" ? 100 : 10);
+    const values = gridOf(
+      layer.field,
+      name === "rain" ? 100 : name === "aqi" ? 1 : 10,
+      name === "aqi" ? pm25ToIspu : null,
+    );
     if (!values.some((row) => row.some((value) => value !== null)))
       throw fail("Data model peta belum tersedia.", 503);
     const firstTime = samples.map(({ current }) => current.time).filter(Boolean).sort()[0];

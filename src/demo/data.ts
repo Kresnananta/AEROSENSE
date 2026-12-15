@@ -160,9 +160,9 @@ export function demoEnvironment(index: number, now = Date.now()): EnvironmentRes
     ],
     [
       "air_quality",
-      "Estimasi AQI US wilayah, bukan ISPU",
+      "AQI Indonesia (ISPU)",
       68,
-      "indeks US AQI",
+      "indeks ISPU",
       "model",
       "CAMS / Open-Meteo · simulasi",
     ],

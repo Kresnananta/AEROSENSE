@@ -20,7 +20,7 @@ test("Gemini input expression is valid and sends facts without URLs", async () =
         id: "air-1",
         source: "Open-Meteo",
         source_url: "https://example.org/api",
-        label: "AQI US",
+        label: "AQI Indonesia (ISPU)",
         value: 52,
         category: "air_quality",
       },
@@ -185,7 +185,7 @@ test("air questions include current API evidence even when local sensor readings
   };
   const fact = {
     id: "aqi",
-    label: "Estimasi AQI US wilayah, bukan ISPU",
+    label: "AQI Indonesia (ISPU PM2.5)",
     category: "air_quality",
     area_id: area.id,
     data_origin: "external_api",
@@ -250,7 +250,7 @@ test("air questions include current API evidence even when local sensor readings
     item: { json: { job: { body: {} } } },
   })).json;
   assert.equal(answer.decision, "allow");
-  assert.match(answer.answer, /kurang sehat bagi kelompok sensitif/);
+  assert.match(answer.answer, /tidak sehat/);
   assert.match(answer.answer, /Sensor AEROSENSE Titik uji/);
   assert.match(answer.answer, /Open-Meteo/);
   assert.doesNotMatch(answer.answer, /https?:/);

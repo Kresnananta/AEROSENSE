@@ -1,4 +1,4 @@
-﻿import test from "node:test";
+import test from "node:test";
 import assert from "node:assert/strict";
 import { heatGrid, heatmapRoutes } from "../api/heatmap.mjs";
 import { openMeteoRequest, weatherService } from "../api/weather.mjs";
@@ -6,7 +6,7 @@ import { openMeteoRequest, weatherService } from "../api/weather.mjs";
 const bounds = [-8, 112, -7, 113];
 function modelRows(url) {
   return new URL(url).searchParams.get("latitude").split(",").map(() => ({
-    current: { time: "2026-11-23T02:00", temperature_2m: 30, precipitation: 0.83, pm2_5: 9, us_aqi: 24 },
+    current: { time: "2026-11-23T02:00", temperature_2m: 30, precipitation: 0.83, pm2_5: 9 },
   }));
 }
 function api(request, now) {
@@ -41,7 +41,7 @@ test("map requests share weather variables and fetch only the new points on a pa
   assert.ok(second.get("longitude").split(",").every((value) => value === "113.200"));
 
   assert.equal((await map("pm25")).values[0][0], 9);
-  assert.equal((await map("aqi")).values[0][0], 24);
+  assert.equal((await map("aqi")).values[0][0], 29);
   assert.equal(calls.length, 3);
   assert.ok(heatGrid(-13, 92, 8, 143).rows <= 32);
   assert.ok(heatGrid(-13, 92, 8, 143).cols <= 32);

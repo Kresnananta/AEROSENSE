@@ -36,7 +36,9 @@ test("only current valid evidence produces a current summary, regardless of inpu
   assert.equal(summarizeEnvironment([old], now)[0].available, false);
   assert.equal(summarizeEnvironment([future], now)[0].available, false);
 });
-test("AQI classification uses provider US AQI, never converts instantaneous PM2.5", () => {
+import { pm25ToIspu } from "../api/ispu.mjs";
+
+test("AQI classification uses Indonesian ISPU from PM2.5", () => {
   const pm = fact({
     category: "air_quality",
     label: "Estimasi PM2.5 wilayah",
@@ -47,21 +49,22 @@ test("AQI classification uses provider US AQI, never converts instantaneous PM2.
       [
         fact({
           category: "air_quality",
-          label: "Estimasi AQI US wilayah, bukan ISPU",
+          label: "AQI Indonesia (ISPU)",
           value: v,
         }),
       ],
       now,
     ).find((x) => x.category === "air_quality");
   assert.equal(
-    summarizeEnvironment([pm], now).find((x) => x.category === "air_quality").available,
-    false,
+    summarizeEnvironment([pm], now).find((x) => x.category === "air_quality").value ??
+      summarizeEnvironment([pm], now).find((x) => x.category === "air_quality").available,
+    true,
   );
+  assert.equal(pm25ToIspu(15.5), 50);
   assert.match(pick(50).title, /baik/);
   assert.match(pick(100).title, /sedang/);
-  assert.match(pick(101).title, /sensitif/);
-  assert.match(pick(151).title, /tidak sehat/);
-  assert.equal(pick(301).tone, "danger");
+  assert.match(pick(150).title, /tidak sehat/);
+  assert.equal(pick(250).tone, "danger");
   assert.equal(pick(-1).available, false);
 });
 test("forecasts and reference records retain their own time and meaning", () => {
@@ -101,7 +104,7 @@ test("forecasts and reference records retain their own time and meaning", () => 
   );
 });
 
-test("ISPU uses the Indonesian PM2.5 conversion on 24 consecutive hours, with US AQI fallback", async () => {
+test("ISPU uses the Indonesian PM2.5 conversion on 24 consecutive hours, with instantaneous PM2.5 fallback", async () => {
   const code = await readFile(
     new URL("../../n8n/environment-normalizer.js", import.meta.url), "utf8",
   );
@@ -145,11 +148,13 @@ test("ISPU uses the Indonesian PM2.5 conversion on 24 consecutive hours, with US
   }
   const incomplete = run([null, ...sample.slice(1)]);
   assert(!incomplete.facts.some((f) => f.label.startsWith("Estimasi ISPU")));
-  const us = facts.find((f) => f.label.includes("AQI US"));
-  assert.deepEqual(incomplete.insights.find((i) => i.category === "air_quality").fact_ids, [us.id]);
+  const aqiFact = facts.find((f) => f.label === "AQI Indonesia (ISPU PM2.5)");
+  assert.deepEqual(incomplete.insights.find((i) => i.category === "air_quality").fact_ids, [
+    incomplete.facts.find((f) => f.label === "AQI Indonesia (ISPU PM2.5)").id,
+  ]);
   assert.deepEqual(summarizeEnvironment(
     facts.map((f) => f === index ? { ...f, stale: true } : f), now,
-  ).find((i) => i.category === "air_quality").fact_ids, [us.id]);
+  ).find((i) => i.category === "air_quality").fact_ids, [aqiFact.id]);
 });
 
 test("quake coverage without events differs from a missing feed or a recorded event", () => {

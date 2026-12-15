@@ -28,12 +28,26 @@ const context = (row) =>
     : null;
 const allowed = new Set(["dashboard", "nodes", "history", "rules", "alerts", "environment"]);
 
-export async function publicMonitoring({ db, one, send, filter, readEnvironment }, req, res, url) {
+export async function publicMonitoring({ db, one, send, filter, readEnvironment, readEnvironmentForPoint, openMeteo }, req, res, url) {
   const resource = url.pathname.slice("/v1/public/".length);
   if (!url.pathname.startsWith("/v1/public/")) return false;
   if (req.method !== "GET" || !allowed.has(resource)) {
     send(res, 404, { error: "Not found" });
     return true;
+  }
+  if (resource === "environment") {
+    const latParam = url.searchParams.get("lat");
+    const lngParam = url.searchParams.get("lng");
+    if (latParam !== null && lngParam !== null && readEnvironmentForPoint) {
+      const lat = Number(latParam);
+      const lng = Number(lngParam);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -85 || lat > 85 || lng < -180 || lng > 180) {
+        send(res, 400, { error: "Koordinat lokasi tidak valid" });
+        return true;
+      }
+      send(res, 200, await readEnvironmentForPoint({ lat, lng, openMeteo }));
+      return true;
+    }
   }
   const id = url.searchParams.get("node_id");
   if (!["dashboard", "nodes"].includes(resource) && (!id || !/^[a-zA-Z0-9_-]{1,40}$/.test(id))) {

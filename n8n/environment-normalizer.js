@@ -210,9 +210,11 @@ function summarizeEnvironment(facts, now = Date.now()) {
       "Kami belum punya data yang cukup baru untuk merangkum cuaca.",
       "Coba perbarui beberapa saat lagi.",
     );
-  const aqi = match(current, "air_quality", /(AQI US|US AQI)/i);
+  const aqi = match(current, "air_quality", /^AQI Indonesia|^Indeks AQI/i);
+  const pm25 = match(current, "air_quality", /PM2[.,]?5/i);
   const ispu = match(current, "air_quality", /^Estimasi ISPU PM2\.5 \(24 jam\)$/);
-  if (ispu && ispu.value >= 0) {
+  const airIndex = ispu && ispu.value >= 0 ? ispu : aqi && aqi.value >= 0 ? aqi : null;
+  if (airIndex) {
     const bands = [
       [50, "baik", "Partikel halus berada pada kategori baik untuk wilayah ini.", "calm"],
       [100, "sedang", "Orang yang peka terhadap polusi mungkin perlu mengurangi aktivitas berat di luar.", "notice"],
@@ -220,62 +222,35 @@ function summarizeEnvironment(facts, now = Date.now()) {
       [300, "sangat tidak sehat", "Jika memungkinkan, pindahkan aktivitas luar ke dalam ruangan.", "danger"],
       [Infinity, "berbahaya", "Hindari aktivitas luar ruangan dan ikuti arahan resmi.", "danger"],
     ];
-    const [, label, action, tone] = bands.find(([max]) => ispu.value <= max);
+    const [, label, action, tone] = bands.find(([max]) => airIndex.value <= max);
     add(
       "air_quality",
       `Kualitas udara ${label}`,
-      "Kategori wilayah berdasarkan estimasi partikel halus selama 24 jam.",
+      ispu
+        ? "Kategori wilayah berdasarkan estimasi partikel halus selama 24 jam."
+        : "Kategori wilayah berdasarkan indeks AQI Indonesia (ISPU).",
       action,
-      [ispu],
+      [airIndex],
       tone,
     );
-  } else if (aqi && aqi.value >= 0) {
+  } else if (pm25 && pm25.value >= 0) {
+    const ispuNow = pm25Ispu(pm25.value);
     const bands = [
-      [
-        50,
-        "Udara baik",
-        "Kategori baik menurut indeks US AQI wilayah.",
-        "Tetap pilih rute yang jauh dari asap kendaraan.",
-        "calm",
-      ],
-      [
-        100,
-        "Udara sedang",
-        "Udara mungkin kurang nyaman bagi orang yang sangat sensitif.",
-        "Perhatikan kenyamanan saat beraktivitas di luar.",
-        "notice",
-      ],
-      [
-        150,
-        "Kurang sehat untuk yang sensitif",
-        "Anak-anak, lansia, dan orang dengan gangguan pernapasan perlu lebih berhati-hati.",
-        "Kurangi aktivitas berat di luar bila Anda sensitif.",
-        "warning",
-      ],
-      [
-        200,
-        "Udara tidak sehat",
-        "Polusi dapat berdampak pada lebih banyak orang.",
-        "Kurangi aktivitas berat atau lama di luar ruang.",
-        "warning",
-      ],
-      [
-        300,
-        "Udara sangat tidak sehat",
-        "Tingkat polusi wilayah memerlukan perhatian lebih.",
-        "Pindahkan kegiatan luar ruang ke dalam bila memungkinkan.",
-        "danger",
-      ],
-      [
-        Infinity,
-        "Udara berbahaya",
-        "Indeks polusi wilayah berada pada kategori tertinggi.",
-        "Hindari aktivitas luar ruang dan ikuti arahan resmi.",
-        "danger",
-      ],
+      [50, "baik", "Partikel halus berada pada kategori baik untuk wilayah ini.", "calm"],
+      [100, "sedang", "Orang yang peka terhadap polusi mungkin perlu mengurangi aktivitas berat di luar.", "notice"],
+      [200, "tidak sehat", "Pertimbangkan mengurangi aktivitas berat atau lama di luar.", "warning"],
+      [300, "sangat tidak sehat", "Jika memungkinkan, pindahkan aktivitas luar ke dalam ruangan.", "danger"],
+      [Infinity, "berbahaya", "Hindari aktivitas luar ruangan dan ikuti arahan resmi.", "danger"],
     ];
-    const [, title, body, action, tone] = bands.find(([max]) => aqi.value <= max);
-    add("air_quality", title, body, action, [aqi], tone);
+    const [, label, action, tone] = bands.find(([max]) => ispuNow <= max);
+    add(
+      "air_quality",
+      `Kualitas udara ${label}`,
+      "Kategori wilayah berdasarkan konversi PM2.5 saat ini ke ISPU Indonesia.",
+      action,
+      [pm25],
+      tone,
+    );
   } else
     add(
       "air_quality",
@@ -760,7 +735,6 @@ function normalizeResponse(response, request, now = Date.now()) {
             nitrogen_dioxide: "Estimasi NO₂ wilayah",
             sulphur_dioxide: "Estimasi SO₂ wilayah",
             ozone: "Estimasi ozon wilayah",
-            us_aqi: "Estimasi AQI US wilayah, bukan ISPU",
           };
           for (const [k, label] of Object.entries(labels))
             add(
@@ -768,11 +742,23 @@ function normalizeResponse(response, request, now = Date.now()) {
               "air_quality",
               label,
               d.current[k],
-              k === "us_aqi" ? "indeks US AQI" : "µg/m³",
+              "µg/m³",
               d.current.time,
               "model",
               21600,
             );
+          if (Number.isFinite(d.current.pm2_5) && d.current.pm2_5 >= 0) {
+            add(
+              "aqi_id",
+              "air_quality",
+              "AQI Indonesia (ISPU PM2.5)",
+              pm25Ispu(d.current.pm2_5),
+              "indeks",
+              d.current.time,
+              "model",
+              21600,
+            );
+          }
           const { time, pm2_5 } = d.hourly || {};
           const currentHour = Date.parse(iso(d.current.time));
           if (
@@ -853,11 +839,11 @@ function normalizeResponse(response, request, now = Date.now()) {
           }
           spatial_context = `Kota terdekat IQAir: ${clean(c.city)}, ${clean(c.state)}; lokasi titik pengamatan sebenarnya belum tentu diketahui, bukan sensor AEROSENSE`;
           add(
-            "aqius",
+            "aqi",
             "air_quality",
-            "AQI US wilayah dari IQAir",
+            "Indeks AQI wilayah dari IQAir",
             p.aqius,
-            "indeks US AQI",
+            "indeks",
             p.ts,
             "regional",
             21600,
