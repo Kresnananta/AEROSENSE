@@ -741,9 +741,9 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
   content: "";
   pointer-events: none;
   background:
-    linear-gradient(180deg, oklch(30% .15 260 / .72) 0%, oklch(36% .14 256 / .32) 38%, rgba(240, 247, 255, 0.82) 70%, rgba(244, 249, 255, 0.94) 100%),
-    linear-gradient(90deg, oklch(30% .15 260 / .84), oklch(36% .15 258 / .35) 47%, transparent 74%),
-    var(--aero-landscape-scene) center center / cover no-repeat,
+    linear-gradient(180deg, oklch(30% .15 260 / .68) 0%, transparent 32%, transparent 62%, rgba(248, 252, 255, 0.48) 100%),
+    linear-gradient(90deg, oklch(30% .15 260 / .84), oklch(36% .15 258 / .28) 45%, transparent 72%),
+    var(--aero-landscape-scene) center bottom / cover no-repeat,
     var(--aero-cobalt);
 }
 .landing-page > * {
