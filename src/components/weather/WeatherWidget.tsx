@@ -248,7 +248,7 @@ export function WeatherWidget({
             </button>
           </div>
           <div className="wx-sky-art">
-            <WeatherArt weather={activeWeather} period={activePeriod} size={compact ? 112 : 140} />
+            <WeatherArt weather={activeWeather} period={activePeriod} size={compact ? 140 : 210} />
           </div>
         </div>
 
