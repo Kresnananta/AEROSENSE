@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { currentDayPeriod, type DayPeriod } from "@/lib/time-of-day";
+import { currentDayPeriod, type DayPeriod } from "@/lib/timeOfDay";
 
 export function useDayPeriod(): DayPeriod {
   const [period, setPeriod] = useState<DayPeriod>(() => currentDayPeriod());

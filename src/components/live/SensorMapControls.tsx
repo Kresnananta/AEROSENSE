@@ -1,7 +1,7 @@
-import { ChevronDown } from "@/components/ui/aero-icons";
+import { ChevronDown } from "@/components/ui/aeroIcons";
 import { MonitoringSelect } from "@/components/shared/MonitoringSelect";
 import { MapSymbol } from "./MapSymbol";
-import { HEAT_LAYERS, type HeatLayerKey } from "./heat-layers";
+import { HEAT_LAYERS, type HeatLayerKey } from "./heatLayers";
 import type { Hazards } from "@/types/weather.types";
 import { dateLabel, type LiveNode } from "@/types/live.types";
 

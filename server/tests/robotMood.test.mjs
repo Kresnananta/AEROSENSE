@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { robotCondition } from "../api/robot-condition.mjs";
-import { moodFor, awakeHour, startRobotMood, MOOD_EVERY_MS } from "../api/robot-mood.mjs";
+import { robotCondition } from "../api/robotCondition.mjs";
+import { moodFor, awakeHour, startRobotMood, MOOD_EVERY_MS } from "../api/robotMood.mjs";
 
 const now = Date.parse("2026-11-12T03:00:00Z");
 const latest = (pm25, extra = {}) => ({

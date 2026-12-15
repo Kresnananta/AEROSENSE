@@ -3,7 +3,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import { BottomNav } from "./BottomNav";
 import { Topbar } from "./Topbar";
 import { AccessProvider } from "./AccessProvider";
-import { DEMO_MODE } from "@/lib/demo-mode";
+import { DEMO_MODE } from "@/lib/demoMode";
 import { DemoBanner } from "@/components/shared/DemoBanner";
 import { DataState } from "@/components/shared/DataState";
 import { RoleRequestDialog } from "@/components/account/RoleRequestDialog";

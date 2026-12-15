@@ -1,4 +1,4 @@
-import { robotCondition } from "./robot-condition.mjs";
+import { robotCondition } from "./robotCondition.mjs";
 
 export const MOOD_EVERY_MS = 30 * 60000;
 

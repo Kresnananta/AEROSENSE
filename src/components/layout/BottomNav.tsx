@@ -17,7 +17,7 @@ import {
   Settings2,
   UserRound,
   X,
-} from "@/components/ui/aero-icons";
+} from "@/components/ui/aeroIcons";
 
 const ICONS: Record<string, React.ElementType> = {
   LayoutGrid,

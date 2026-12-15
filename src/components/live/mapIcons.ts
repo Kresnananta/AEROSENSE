@@ -1,6 +1,6 @@
 import { divIcon } from "leaflet";
-import { formatQuakeMagnitude } from "@/lib/environment-presentation";
-import { mapPinArt, type MapPinKind } from "./map-drawings";
+import { formatQuakeMagnitude } from "@/lib/environmentPresentation";
+import { mapPinArt, type MapPinKind } from "./mapDrawings";
 
 const icons = new Map<string, ReturnType<typeof divIcon>>();
 const sensorTones = new Set(["calm", "warning", "danger"]);

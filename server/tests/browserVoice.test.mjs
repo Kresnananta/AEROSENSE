@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { browserVoiceRoutes } from "../api/browser-voice.mjs";
+import { browserVoiceRoutes } from "../api/browserVoice.mjs";
 import { detectWakePhrase } from "../../src/lib/handsfree.ts";
-import { startProcessingSound } from "../../src/lib/processing-sound.ts";
+import { startProcessingSound } from "../../src/lib/processingSound.ts";
 
 test("processing cue plays locally and releases its audio context when stopped", async () => {
   const original = globalThis.AudioContext;
@@ -181,7 +181,7 @@ test("browser voice requires auth and owned replies, validates recordings, and n
 });
 
 test("transcription retries Gemini high-demand errors and falls back to the next model", async () => {
-  const { transcribeWithFallback, transcriptionModels } = await import("../api/browser-voice.mjs");
+  const { transcribeWithFallback, transcriptionModels } = await import("../api/browserVoice.mjs");
   assert.equal(
     transcriptionModels({ GEMINI_TEXT_MODEL: "gemini-3.1-flash-lite" })[0],
     "gemini-3.5-flash-lite",
@@ -212,7 +212,7 @@ test("transcription retries Gemini high-demand errors and falls back to the next
 });
 
 test("transcription aborts a hanging model before using its fallback", async () => {
-  const { transcribeWithFallback } = await import("../api/browser-voice.mjs");
+  const { transcribeWithFallback } = await import("../api/browserVoice.mjs");
   const models = [],
     signals = [];
   const gemini = async (_prompt, _audio, options) => {
@@ -277,7 +277,7 @@ test("hands-free wake phrase, voice activity and WAV helpers", async (t) => {
 });
 
 test("spoken answers are split into a short first part and match the browser split", async () => {
-  const { answerChunks } = await import("../api/browser-voice.mjs");
+  const { answerChunks } = await import("../api/browserVoice.mjs");
   const answer =
     "Kualitas udara di titik ini relatif bersih. Debu terukur 12 µg/m³ pada pukul 16.00. Tetap buka jendela pada pagi hari. Kurangi pembakaran sampah di sekitar rumah. Gunakan masker bila berkendara di jalan padat. Pantau kembali dalam satu jam.";
   const parts = answerChunks(answer);
@@ -294,7 +294,7 @@ test("spoken answers are split into a short first part and match the browser spl
 });
 
 test("spoken text keeps values and drops source and time details", async () => {
-  const { speechText, answerChunks } = await import("../api/browser-voice.mjs");
+  const { speechText, answerChunks } = await import("../api/browserVoice.mjs");
   const answer =
     "Udara cukup bersih.\n\nData sensor:\n• Lab Robot: Debu 12.4 µg/m³ · 20 Okt, 17.21 WIB\n\nBerita nasional:\n• Karhutla: Pemadaman di Kalteng · ANTARA · 20 Okt, 17.31 WIB";
   assert.equal(
@@ -345,7 +345,7 @@ test("speech errors expose only a controlled message and keep upstream status in
   }
 });
 test("the presence greeting is an allowed spoken template", async () => {
-  const { voiceTemplates, ROBOT_GREETING } = await import("../api/voice-templates.mjs");
+  const { voiceTemplates, ROBOT_GREETING } = await import("../api/voiceTemplates.mjs");
   assert.ok(voiceTemplates.has(ROBOT_GREETING));
   assert.match(ROBOT_GREETING, /^Halo halo! Aku AERO-BOT\./);
   assert.ok(ROBOT_GREETING.length < 120, "the presence greeting stays short");

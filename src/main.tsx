@@ -5,10 +5,10 @@ import "bootstrap/dist/css/bootstrap-utilities.min.css";
 import "@/styles/globals.css";
 import App from "./App";
 import "@/styles/refinement.css";
-import "@/styles/aerosense-color.css";
-import "@/styles/site-polish.css";
+import "@/styles/aerosenseColor.css";
+import "@/styles/sitePolish.css";
 import "@/styles/material.css";
-import "@/styles/ui-system.css";
+import "@/styles/uiSystem.css";
 
 
 createRoot(document.getElementById("root")!).render(

@@ -1,6 +1,6 @@
-import { readEventLayers } from "./environment-events.mjs";
-import { summarizeEnvironment, orderEnvironmentFacts } from "./environment-insights.mjs";
-import { publicMonitoring } from "./public-monitoring.mjs";
+import { readEventLayers } from "./environmentEvents.mjs";
+import { summarizeEnvironment, orderEnvironmentFacts } from "./environmentInsights.mjs";
+import { publicMonitoring } from "./publicMonitoring.mjs";
 import {
   canAuditEsg,
   canManage,

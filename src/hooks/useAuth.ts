@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { getSupabase } from "@/services/supabase";
 import { authService } from "@/services/auth.service";
-import { DEMO_MODE } from "@/lib/demo-mode";
+import { DEMO_MODE } from "@/lib/demoMode";
 import { getDemoUser, DEMO_AUTH_EVENT } from "@/demo/session";
 export function useAuth() {
   const [user, setUser] = useState<User | null>(null);

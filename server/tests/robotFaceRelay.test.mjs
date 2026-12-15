@@ -1,7 +1,7 @@
 ﻿import test from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
-import { robotFaceRelay } from "../api/robot-face-relay.mjs";
+import { robotFaceRelay } from "../api/robotFaceRelay.mjs";
 
 test("face relay isolates accounts, restricts roles and never replays or accepts device commands", async () => {
   const route = robotFaceRelay({

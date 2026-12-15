@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import assert from "node:assert/strict";
-import { launchLiveBrowser } from "./live-browser.mjs";
+import { launchLiveBrowser } from "./liveBrowser.mjs";
 const server = http.createServer((req, res) => {
   res.setHeader("Content-Type", "text/html");
   res.end("<title>Bridge replay</title>");

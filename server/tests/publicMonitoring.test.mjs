@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { publicMonitoring } from "../api/public-monitoring.mjs";
+import { publicMonitoring } from "../api/publicMonitoring.mjs";
 
 test("guest monitoring publishes only opted-in nodes and strips private fields", async () => {
   const nodes = [

@@ -1,4 +1,4 @@
-import { environmentGlyphs } from "@/lib/aero-glyphs";
+import { environmentGlyphs } from "@/lib/aeroGlyphs";
 
 const mapDrawings = {
   watersense: `<path d="${environmentGlyphs.water}"/>`,

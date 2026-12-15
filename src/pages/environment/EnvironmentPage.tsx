@@ -1,4 +1,4 @@
-import { filledGrid, sample, type Grid } from "@/lib/heat-grid";
+import { filledGrid, sample, type Grid } from "@/lib/heatGrid";
 import { useEffect, useRef, useState } from "react";
 import { MonitoringSelect } from "@/components/shared/MonitoringSelect";
 import { Link, useSearchParams } from "react-router-dom";
@@ -17,7 +17,7 @@ import {
   ChevronDown,
   Clock3,
   TriangleAlert,
-} from "@/components/ui/aero-icons";
+} from "@/components/ui/aeroIcons";
 import { useLiveData } from "@/hooks/useLiveData";
 import { useGsapReveal } from "@/hooks/useGsapReveal";
 import { WeatherOutlook, QuakeHazardPanel } from "@/components/weather/WeatherOutlook";
@@ -42,8 +42,8 @@ import {
   environmentHighlights,
   riverDayLabel,
   sensorSummary,
-} from "@/lib/environment-presentation";
-import { distanceKm, distanceLabel, validPoint, type GeoPoint } from "@/lib/nearby-nodes";
+} from "@/lib/environmentPresentation";
+import { distanceKm, distanceLabel, validPoint, type GeoPoint } from "@/lib/nearbyNodes";
 
 const categories = [
   { id: "weather", label: "Cuaca", icon: CloudSun },

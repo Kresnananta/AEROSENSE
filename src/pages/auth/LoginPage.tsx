@@ -2,10 +2,10 @@ import { AuthStory } from "./AuthStory";
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ROUTES } from "@/lib/constants";
-import { ArrowRight, Eye, EyeOff, Lock, Mail } from "@/components/ui/aero-icons";
+import { ArrowRight, Eye, EyeOff, Lock, Mail } from "@/components/ui/aeroIcons";
 import { authService } from "@/services/auth.service";
 import { apiRequest } from "@/services/api";
-import { DEMO_MODE } from "@/lib/demo-mode";
+import { DEMO_MODE } from "@/lib/demoMode";
 import { DEMO_ACCOUNTS } from "@/demo/session";
 
 export function LoginPage() {

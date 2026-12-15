@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { summarizeEnvironment, orderEnvironmentFacts } from "../api/environment-insights.mjs";
+import { summarizeEnvironment, orderEnvironmentFacts } from "../api/environmentInsights.mjs";
 const now = Date.parse("2026-10-17T05:00:00Z");
 const fact = (changes = {}) => ({
   id: "current",

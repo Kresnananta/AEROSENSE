@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { distanceKm, nearbyNodes } from "../../src/lib/nearby-nodes.ts";
+import { distanceKm, nearbyNodes } from "../../src/lib/nearbyNodes.ts";
 import { demoNodes } from "../../src/demo/data.ts";
 
 test("nearby monitoring uses the user's coordinates and radius, independent of selected node", () => {

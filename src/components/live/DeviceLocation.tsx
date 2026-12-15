@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { LocateFixed } from "@/components/ui/aero-icons";
+import { LocateFixed } from "@/components/ui/aeroIcons";
 import type { ErrorEvent, LocationEvent } from "leaflet";
 import { useMap } from "react-leaflet";
-import { validPoint, type GeoPoint } from "@/lib/node-terdekat";
+import { validPoint, type GeoPoint } from "@/lib/nearbyNodes";
 
 export function DeviceLocation({
   point,

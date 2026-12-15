@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gruChartValue, gruEstimates } from "../../src/lib/gru.ts";
 import { validateTelemetry } from "../api/core.mjs";
-import { readingsCsv } from "../../src/lib/csv-export.ts";
+import { readingsCsv } from "../../src/lib/csvExport.ts";
 
 const gru = {
   task: "fault_detection",

@@ -1,6 +1,6 @@
 import type { ComponentPropsWithRef } from "react";
 
-import { environmentGlyphs } from "@/lib/aero-glyphs";
+import { environmentGlyphs } from "@/lib/aeroGlyphs";
 
 type IconProps = ComponentPropsWithRef<"svg"> & { size?: number | string };
 export type AeroIcon = (props: IconProps) => React.JSX.Element;

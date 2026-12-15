@@ -1,8 +1,8 @@
 import { readFile } from "node:fs/promises";
-import { disasterNews } from "../server/api/disaster-news.mjs";
-import { readEventLayers } from "../server/api/environment-events.mjs";
+import { disasterNews } from "../server/api/disasterNews.mjs";
+import { readEventLayers } from "../server/api/environmentEvents.mjs";
 import { DEMO_POINTS } from "../src/demo/data.ts";
-import { summarizeEnvironment } from "../server/api/environment-insights.mjs";
+import { summarizeEnvironment } from "../server/api/environmentInsights.mjs";
 
 export async function publicPreview() {
   const code = await readFile(new URL("../n8n/environment-normalizer.js", import.meta.url), "utf8");

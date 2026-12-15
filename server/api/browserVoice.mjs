@@ -1,5 +1,5 @@
 import { cleanText, modelText, wavAudio, sha } from "./core.mjs";
-import { voiceTemplates } from "./voice-templates.mjs";
+import { voiceTemplates } from "./voiceTemplates.mjs";
 
 const testText =
   "Halo halo! Aku AERO-BOT, robot penjaga udaramu. Suaraku sudah terdengar jelas, kan?";

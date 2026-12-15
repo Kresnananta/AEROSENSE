@@ -1,12 +1,12 @@
 ﻿import test from "node:test";
 import assert from "node:assert/strict";
-import { ROBOT_GREETING as SERVER_GREETING } from "../api/voice-templates.mjs";
+import { ROBOT_GREETING as SERVER_GREETING } from "../api/voiceTemplates.mjs";
 import {
   DEFAULT_PRESENCE_URL,
   presenceCommand,
   presenceUrl,
   ROBOT_GREETING,
-} from "../../src/lib/robot-presence.ts";
+} from "../../src/lib/robotPresence.ts";
 
 test("camera presence events map to wake (with or without greeting) and sleep", () => {
   assert.deepEqual(presenceCommand("robot_wake", '{"greet":true}'), { kind: "wake", greet: true });

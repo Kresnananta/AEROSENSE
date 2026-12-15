@@ -1,14 +1,14 @@
 import { BMKG_EARTHQUAKES_URL } from "@/lib/constants";
-import { formatQuakeMagnitude, formatQuakeRegion, formatQuakeTime, sensorSummary } from "@/lib/environment-presentation";
+import { formatQuakeMagnitude, formatQuakeRegion, formatQuakeTime, sensorSummary } from "@/lib/environmentPresentation";
 import { NodeStatus } from "./NodeStatus";
 import { NodeReadings } from "./NodeReadings";
-import { earthquakeGroupIcon, earthquakeIcon, mapIcon } from "./map-icons";
+import { earthquakeGroupIcon, earthquakeIcon, mapIcon } from "./mapIcons";
 import { HeatField, HeatLegend, type HeatInfo, type HeatScope } from "./HeatField";
-import type { HeatLayerKey } from "./heat-layers";
+import type { HeatLayerKey } from "./heatLayers";
 import { DeviceLocation } from "./DeviceLocation";
 import { Link } from "react-router-dom";
-import type { GeoPoint } from "@/lib/node-terdekat";
-import { ArrowUpRight } from "@/components/ui/aero-icons";
+import type { GeoPoint } from "@/lib/nearbyNodes";
+import { ArrowUpRight } from "@/components/ui/aeroIcons";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useEffect, useRef, useState } from "react";
 import type { Hazards, Quake } from "@/types/weather.types";
@@ -25,7 +25,7 @@ import {
 } from "react-leaflet";
 import { dateLabel, type EnvironmentEvent, type LiveNode } from "@/types/live.types";
 import "leaflet/dist/leaflet.css";
-import "@/styles/event-map.css";
+import "@/styles/eventMap.css";
 
 function EarthquakeMarker({
   position, place, magnitude, depth, time, potential, felt, cached, stale,

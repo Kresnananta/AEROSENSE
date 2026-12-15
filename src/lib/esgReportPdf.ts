@@ -1,4 +1,4 @@
-import { PdfDocument, PdfPage, wrapText, type FontName, type Rgb } from "./pdf-writer.ts";
+import { PdfDocument, PdfPage, wrapText, type FontName, type Rgb } from "./pdfWriter.ts";
 import {
   formatNumber,
   formatWhen,
@@ -6,7 +6,7 @@ import {
   type EsgReport,
   type MetricSummary,
   type ReportReading,
-} from "./esg-report.ts";
+} from "./esgReport.ts";
 
 const BRAND: Rgb = [0.027, 0.349, 0.737];
 const SKY: Rgb = [0.918, 0.953, 0.988];

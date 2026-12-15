@@ -1,4 +1,4 @@
-import { mapPinArt, type MapPinKind } from "./map-drawings";
+import { mapPinArt, type MapPinKind } from "./mapDrawings";
 
 export function MapSymbol({ kind }: { kind: MapPinKind }) {
   return (

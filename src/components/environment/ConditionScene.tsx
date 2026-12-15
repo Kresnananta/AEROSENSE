@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play } from "@/components/ui/aero-icons";
-import type { Scene } from "@/lib/environment-presentation";
+import { Pause, Play } from "@/components/ui/aeroIcons";
+import type { Scene } from "@/lib/environmentPresentation";
 import { useIllustrationMotion } from "@/hooks/useIllustrationMotion";
-import { conditionArtUrl } from "@/lib/condition-art";
+import { conditionArtUrl } from "@/lib/conditionArt";
 
 export function ConditionScene({
   scene,

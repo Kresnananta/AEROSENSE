@@ -12,7 +12,7 @@ import {
   Settings2,
   LockKeyhole,
   FileSpreadsheet,
-} from "@/components/ui/aero-icons";
+} from "@/components/ui/aeroIcons";
 import { AeroMascot } from "@/components/environment/AeroMascot";
 import { useAuth } from "@/hooks/useAuth";
 import { useGsapReveal } from "@/hooks/useGsapReveal";

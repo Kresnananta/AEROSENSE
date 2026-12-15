@@ -16,7 +16,7 @@ import {
   Sprout,
   Waves,
   Wind,
-} from "@/components/ui/aero-icons";
+} from "@/components/ui/aeroIcons";
 import { useAuth } from "@/hooks/useAuth";
 import { useLiveData } from "@/hooks/useLiveData";
 import { useScrollEdges } from "@/hooks/useScrollEdges";
@@ -25,12 +25,12 @@ import { useGsapReveal } from "@/hooks/useGsapReveal";
 import { DataState } from "@/components/shared/DataState";
 import { AnimatedNumber } from "@/components/shared/AnimatedNumber";
 import { ConditionScene } from "@/components/environment/ConditionScene";
-import { conditionArtUrl } from "@/lib/condition-art";
+import { conditionArtUrl } from "@/lib/conditionArt";
 import {
   environmentHighlights,
   sensorSummary,
   type SensorRule,
-} from "@/lib/environment-presentation";
+} from "@/lib/environmentPresentation";
 import {
   dateLabel,
   metricLabels,

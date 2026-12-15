@@ -10,7 +10,7 @@ import {
 } from "./data.ts";
 import { getDemoUser } from "./session.ts";
 import type { EnvironmentResponse } from "../types/live.types.ts";
-import type { ExportRule } from "../lib/csv-export.ts";
+import type { ExportRule } from "../lib/csvExport.ts";
 
 type DemoRule = ExportRule & { id: string; active: boolean };
 const ruleChanges = new Map<string, DemoRule>();

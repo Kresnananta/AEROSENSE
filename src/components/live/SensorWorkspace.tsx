@@ -1,13 +1,13 @@
 import { NodeStatus } from "./NodeStatus";
-import "@/styles/event-map.css";
+import "@/styles/eventMap.css";
 import { MonitoringSelect } from "@/components/shared/MonitoringSelect";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { RefreshCw, MapPin, ArrowUpRight } from "@/components/ui/aero-icons";
+import { RefreshCw, MapPin, ArrowUpRight } from "@/components/ui/aeroIcons";
 import { useLiveData } from "@/hooks/useLiveData";
 import type { WatersensePoint } from "./LiveMap";
 import type { Hazards } from "@/types/weather.types";
-import { HEAT_LAYERS, type HeatLayerKey } from "./heat-layers";
+import { HEAT_LAYERS, type HeatLayerKey } from "./heatLayers";
 import { useAuth } from "@/hooks/useAuth";
 import { DataState } from "@/components/shared/DataState";
 import { api } from "@/services/api";

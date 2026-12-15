@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { savedForecast } from "../../src/lib/saved-forecast.ts";
+import { savedForecast } from "../../src/lib/savedForecast.ts";
 import { parseForecast, parseCyclones, parseQuakes, weatherFacts, weatherService, weatherLabel } from "../api/weather.mjs";
 
 const now = Date.parse("2026-11-13T03:20:00Z");

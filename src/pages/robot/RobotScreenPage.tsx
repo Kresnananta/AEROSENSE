@@ -4,7 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useLiveData } from "@/hooks/useLiveData";
 import { getSupabase } from "@/services/supabase";
 import { API_CONFIG } from "@/lib/constants";
-import { robotFaceDocument } from "@/lib/robot-face-document";
+import { robotFaceDocument } from "@/lib/robotFaceDocument";
 import { apiRequest } from "@/services/api";
 import { clockOffset } from "../../../robot-display/screen/timeline.js";
 import { ROBOT_SLOTS, useRobotSlot } from "@/hooks/useRobotSlot";

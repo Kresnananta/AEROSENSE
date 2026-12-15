@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from "react";
-import { Droplets, Square, Radio, Loader2, MapPin, ArrowUpRight } from "@/components/ui/aero-icons";
+import { Droplets, Square, Radio, Loader2, MapPin, ArrowUpRight } from "@/components/ui/aeroIcons";
 import { Link } from "react-router-dom";
 import { useLiveData } from "@/hooks/useLiveData";
 import { api } from "@/services/api";
 import { MonitoringSelect } from "@/components/shared/MonitoringSelect";
-import "./sprinkler-control.css";
+import "./sprinklerControl.css";
 type Command = {
   id: string;
   action: "pulse" | "session" | "stop";

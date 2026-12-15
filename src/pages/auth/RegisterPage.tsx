@@ -1,13 +1,13 @@
 import { AuthStory } from "./AuthStory";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, Building2, ChevronDown, Eye, EyeOff, Lock, Mail, MapPin, Phone, Search, User } from "@/components/ui/aero-icons";
+import { ArrowRight, Building2, ChevronDown, Eye, EyeOff, Lock, Mail, MapPin, Phone, Search, User } from "@/components/ui/aeroIcons";
 import { MapContainer, TileLayer, CircleMarker, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import { ROUTES } from "@/lib/constants";
 import { authService, type SignUpProfile } from "@/services/auth.service";
 import { apiRequest } from "@/services/api";
-import { DEMO_MODE } from "@/lib/demo-mode";
+import { DEMO_MODE } from "@/lib/demoMode";
 import { MonitoringSelect } from "@/components/shared/MonitoringSelect";
 
 type Place = { label: string; latitude: number; longitude: number };

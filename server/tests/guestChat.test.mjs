@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { guestChatRoutes } from "../api/guest-chat.mjs";
+import { guestChatRoutes } from "../api/guestChat.mjs";
 
 function setup(node) {
   const jobs = [];

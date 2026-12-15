@@ -1,4 +1,4 @@
-import { ROBOT_GREETING } from "./robot-presence";
+import { ROBOT_GREETING } from "./robotPresence";
 
 const VOICE_CACHE_NAME = "aerobot-voice-templates-v1";
 const MAX_MEMORY_ENTRIES = 60;

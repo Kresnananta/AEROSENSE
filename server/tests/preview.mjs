@@ -91,7 +91,7 @@ facts.unshift({
 let publicNewsRows = null;
 if (process.env.PREVIEW_LIVE_NEWS === "true") {
   publicNewsRows = [];
-  const { disasterNews } = await import("../api/disaster-news.mjs");
+  const { disasterNews } = await import("../api/disasterNews.mjs");
   const news = disasterNews({
     db: async (_table, _query, method, body) => {
       if (method === "POST") {

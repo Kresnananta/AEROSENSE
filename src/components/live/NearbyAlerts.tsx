@@ -10,15 +10,15 @@ import {
   Navigation,
   RefreshCw,
   TriangleAlert,
-} from "@/components/ui/aero-icons";
-import { DEMO_MODE } from "@/lib/demo-mode";
-import { nearbyNodes, distanceLabel, validPoint, type GeoPoint } from "@/lib/node-terdekat";
+} from "@/components/ui/aeroIcons";
+import { DEMO_MODE } from "@/lib/demoMode";
+import { nearbyNodes, distanceLabel, validPoint, type GeoPoint } from "@/lib/nearbyNodes";
 import { useLiveData } from "@/hooks/useLiveData";
 import type { LiveNode } from "@/types/live.types";
 import { DataState } from "@/components/shared/DataState";
 import { NodeStatus } from "./NodeStatus";
 import { NodeReadings } from "./NodeReadings";
-import "@/styles/nearby-alerts.css";
+import "@/styles/nearbyAlerts.css";
 
 const LiveMap = lazy(() => import("./LiveMap").then((m) => ({ default: m.LiveMap })));
 const demoPoint = { latitude: -7.299, longitude: 112.759 };

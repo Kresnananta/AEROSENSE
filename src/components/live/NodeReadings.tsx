@@ -1,6 +1,6 @@
 import { dateLabel, metricLabels, type LiveNode } from "@/types/live.types";
 import { AnimatedNumber } from "@/components/shared/AnimatedNumber";
-import "@/styles/node-readings.css";
+import "@/styles/nodeReadings.css";
 
 export function NodeReadings({ node }: { node: LiveNode }) {
   const pembacaanTerbaru = node.latest;

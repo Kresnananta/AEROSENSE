@@ -1,6 +1,6 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
-import { summarizeEnvironment } from "../api/environment-insights.mjs";
-import { normalizeHazardEvents } from "../api/environment-events.mjs";
+import { summarizeEnvironment } from "../api/environmentInsights.mjs";
+import { normalizeHazardEvents } from "../api/environmentEvents.mjs";
 const [source, target] = process.argv.slice(2);
 if (!source || !target)
   throw new Error(

@@ -19,22 +19,22 @@ import {
   Wind,
   X,
   type AeroIcon,
-} from "@/components/ui/aero-icons";
+} from "@/components/ui/aeroIcons";
 import { useLiveData } from "@/hooks/useLiveData";
 import { useScrollEdges } from "@/hooks/useScrollEdges";
 import { useDayPeriod } from "@/hooks/useDayPeriod";
 import { BMKG_EARTHQUAKES_URL } from "@/lib/constants";
-import { savedForecast } from "@/lib/saved-forecast";
+import { savedForecast } from "@/lib/savedForecast";
 import type { EnvironmentFact } from "@/types/live.types";
-import { conditionArtUrl } from "@/lib/condition-art";
-import { formatQuakeMagnitude, formatQuakeRegion, formatQuakeTime } from "@/lib/environment-presentation";
+import { conditionArtUrl } from "@/lib/conditionArt";
+import { formatQuakeMagnitude, formatQuakeRegion, formatQuakeTime } from "@/lib/environmentPresentation";
 import {
   dayPeriodFromHour,
   dayPeriodLabel,
   weatherSceneForPeriod,
   wibHour,
   type DayPeriod,
-} from "@/lib/time-of-day";
+} from "@/lib/timeOfDay";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import type { WeatherOutlook as Outlook, Hazards, Quake, WeatherDay, WeatherHour } from "@/types/weather.types";
 import "@/styles/weather.css";

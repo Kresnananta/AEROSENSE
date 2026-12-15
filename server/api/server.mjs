@@ -1,16 +1,16 @@
 import { actuatorRoutes } from "./actuators.mjs";
-import { robotFaceRelay } from "./robot-face-relay.mjs";
+import { robotFaceRelay } from "./robotFaceRelay.mjs";
 import { nodeRoutes } from "./nodes.mjs";
 import http from "node:http";
 import { webRoutes } from "./web.mjs";
 import { canViewModel, nodeAccess, PUBLIC_NODE_FIELDS, simpleReading } from "./access.mjs";
-import { browserVoiceRoutes, defaultStyle } from "./browser-voice.mjs";
+import { browserVoiceRoutes, defaultStyle } from "./browserVoice.mjs";
 import { accountRoutes } from "./accounts.mjs";
 import { heatmapRoutes } from "./heatmap.mjs";
-import { guestChatRoutes, publicNode } from "./guest-chat.mjs";
+import { guestChatRoutes, publicNode } from "./guestChat.mjs";
 import { openMeteoRequest, weatherService, weatherRoutes, weatherFacts } from "./weather.mjs";
-import { startRobotMood } from "./robot-mood.mjs";
-import { disasterNews } from "./disaster-news.mjs";
+import { startRobotMood } from "./robotMood.mjs";
+import { disasterNews } from "./disasterNews.mjs";
 import { normalizeGowa, sendGowa, gowaChoiceIds } from "./gowa.mjs";
 import { randomUUID, randomBytes } from "node:crypto";
 import {

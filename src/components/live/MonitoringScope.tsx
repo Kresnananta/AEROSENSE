@@ -1,4 +1,4 @@
-import { ExternalLink, ChevronDown } from "@/components/ui/aero-icons";
+import { ExternalLink, ChevronDown } from "@/components/ui/aeroIcons";
 
 export function MonitoringScope() {
   return (

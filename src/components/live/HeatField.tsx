@@ -1,10 +1,10 @@
-import { cr, filledGrid, mc, sample, type Grid } from "@/lib/heat-grid";
+import { cr, filledGrid, mc, sample, type Grid } from "@/lib/heatGrid";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ImageOverlay, Marker, Pane, useMap } from "react-leaflet";
 import { divIcon, Point, popup, type LayerEvent, type LeafletMouseEvent, type Map as LeafletMap } from "leaflet";
 import { apiRequest } from "@/services/api";
-import referencePoints from "@/lib/indonesia-reference-points.json";
-import { HEAT_LAYERS, type HeatLayerKey, type Stop } from "./heat-layers";
+import referencePoints from "@/lib/indonesiaReferencePoints.json";
+import { HEAT_LAYERS, type HeatLayerKey, type Stop } from "./heatLayers";
 
 export type HeatInfo = { source: string; valid_at: string | null; error?: string } | null;
 

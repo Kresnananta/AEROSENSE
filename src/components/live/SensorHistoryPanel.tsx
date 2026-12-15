@@ -1,8 +1,8 @@
 import { lazy, Suspense } from "react";
-import { ChevronDown, Download } from "@/components/ui/aero-icons";
+import { ChevronDown, Download } from "@/components/ui/aeroIcons";
 import { DataState } from "@/components/shared/DataState";
 import { MonitoringSelect } from "@/components/shared/MonitoringSelect";
-import { downloadCsv, readingsCsv } from "@/lib/csv-export";
+import { downloadCsv, readingsCsv } from "@/lib/csvExport";
 import { gruChartValue, gruEstimates } from "@/lib/gru";
 import { dateLabel, metricLabels, type LiveNode, type Reading } from "@/types/live.types";
 

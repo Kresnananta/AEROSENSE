@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { normalizeHazardEvents, readEventLayers } from "../api/environment-events.mjs";
+import { normalizeHazardEvents, readEventLayers } from "../api/environmentEvents.mjs";
 const now = Date.parse("2026-10-18T07:00:00Z");
 const area = { id: "node_test", latitude: -7.25, longitude: 112.75 };
 const fire = {

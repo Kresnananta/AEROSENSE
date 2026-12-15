@@ -1,7 +1,7 @@
 import { API_CONFIG } from "@/lib/constants";
 import { getSupabase } from "./supabase";
-import { DEMO_MODE } from "@/lib/demo-mode";
-import { visibleSensorResponse } from "@/lib/tampilan-sensor";
+import { DEMO_MODE } from "@/lib/demoMode";
+import { visibleSensorResponse } from "@/lib/sensorPresentation";
 
 export async function apiRequest<T>(
   endpoint: string,

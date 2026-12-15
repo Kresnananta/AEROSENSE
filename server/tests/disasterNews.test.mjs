@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseDisasterFeed, disasterNews, NEWS_SOURCES } from "../api/disaster-news.mjs";
+import { parseDisasterFeed, disasterNews, NEWS_SOURCES } from "../api/disasterNews.mjs";
 const now = Date.parse("2026-10-18T06:00:00Z");
 const at = new Date(now - 3600000).toUTCString();
 const rss = (items) => `<rss xmlns:gdacs="https://www.gdacs.org"><channel>${items}</channel></rss>`;

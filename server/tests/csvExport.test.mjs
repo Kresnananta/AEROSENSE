@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { csvCell, csvDocument, readingsCsv, rulesCsv } from "../../src/lib/csv-export.ts";
+import { csvCell, csvDocument, readingsCsv, rulesCsv } from "../../src/lib/csvExport.ts";
 
 test("CSV preserves commas, quotes, Unicode and line breaks and neutralizes spreadsheet formulas", () => {
   assert.equal(

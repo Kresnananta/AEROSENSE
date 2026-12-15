@@ -1,5 +1,5 @@
 import type { LiveNode } from "../types/live.types.ts";
-import { sensorSummary } from "./environment-presentation.ts";
+import { sensorSummary } from "./environmentPresentation.ts";
 
 export interface GeoPoint {
   latitude: number;

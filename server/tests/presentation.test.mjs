@@ -5,9 +5,9 @@ import {
   environmentHighlights,
   formatQuakeRegion,
   sensorSummary as sensorSummaryDefault,
-} from "../../src/lib/environment-presentation.ts";
-import { visibleSensorResponse } from "../../src/lib/tampilan-sensor.ts";
-import { summarizeEnvironment } from "../api/environment-insights.mjs";
+} from "../../src/lib/environmentPresentation.ts";
+import { visibleSensorResponse } from "../../src/lib/sensorPresentation.ts";
+import { summarizeEnvironment } from "../api/environmentInsights.mjs";
 
 const sensorSummary = (node, rules, pm25Only = false) => sensorSummaryDefault(node, rules, pm25Only);
 const now = Date.now();

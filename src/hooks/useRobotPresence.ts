@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { presenceCommand, type PresenceCommand } from "@/lib/robot-presence";
+import { presenceCommand, type PresenceCommand } from "@/lib/robotPresence";
 
 export type PresenceLink = "off" | "connecting" | "connected" | "disconnected";
 

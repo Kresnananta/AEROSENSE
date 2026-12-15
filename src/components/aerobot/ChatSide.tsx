@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Hand, MapPin } from "@/components/ui/aero-icons";
+import { ArrowUpRight, Hand, MapPin } from "@/components/ui/aeroIcons";
 import { Link } from "react-router-dom";
 import { AeroMascot, GREETING_MS, type MascotPose } from "@/components/environment/AeroMascot";
 import type { LiveNode } from "@/types/live.types";
-import { robotCondition } from "../../../server/api/robot-condition.mjs";
+import { robotCondition } from "../../../server/api/robotCondition.mjs";
 
 const number = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 });
 const time = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -32,7 +32,7 @@ export function ChatSide({ node, loading, refreshFailed, fixedLocation }: { node
     : loading ? "Memuat pembacaan…" : refreshFailed ? "Data sensor belum dapat dimuat" : "Kondisi udara belum diketahui.";
   const sapaanTampil = greeting ? "Halo!" : suasana.title;
   return (
-    <aside className="robot-mood" data-mood={tingkatKondisi} aria-label="Kondisi AERO-BOT">
+    <aside className="robotMood" data-mood={tingkatKondisi} aria-label="Kondisi AERO-BOT">
       <div className="robot-mood-scene">
         <p className="robot-mood-bubble" role="status" key={sapaanTampil}>{sapaanTampil}</p>
         <AeroMascot pose={suasana.pose} greeting={greeting} />

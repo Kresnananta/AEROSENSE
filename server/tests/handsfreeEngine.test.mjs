@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import ts from "typescript";
 
-const file = new URL("../../src/lib/handsfree-engine.ts", import.meta.url);
+const file = new URL("../../src/lib/handsfreeEngine.ts", import.meta.url);
 const helpers = new URL("../../src/lib/handsfree.ts", import.meta.url).href;
 const source = fs.readFileSync(file, "utf8").replace('from "./handsfree"', `from "${helpers}"`);
 const compiled = ts.transpileModule(source, {

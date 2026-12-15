@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from "react";
-import { ChevronDown, Plus, Loader2 } from "@/components/ui/aero-icons";
+import { ChevronDown, Plus, Loader2 } from "@/components/ui/aeroIcons";
 import { useLiveData } from "@/hooks/useLiveData";
 import { api } from "@/services/api";
 import { MonitoringSelect } from "@/components/shared/MonitoringSelect";
-import "./node-registration.css";
+import "./nodeRegistration.css";
 
 type Registration = {
   locations: { id: string; name: string; can_publish: boolean }[];

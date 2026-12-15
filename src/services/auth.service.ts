@@ -1,5 +1,5 @@
 import { getSupabase } from "./supabase";
-import { DEMO_MODE } from "@/lib/demo-mode";
+import { DEMO_MODE } from "@/lib/demoMode";
 export interface SignUpProfile {
   organization?: string;
   phone?: string;

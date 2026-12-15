@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import { Download, FileText, Loader2 } from "@/components/ui/aero-icons";
-import { downloadCsv, readingsCsv } from "@/lib/csv-export";
+import { Download, FileText, Loader2 } from "@/components/ui/aeroIcons";
+import { downloadCsv, readingsCsv } from "@/lib/csvExport";
 import type { Alert, LiveNode, Reading } from "@/types/live.types";
 import {
   buildReport,
@@ -9,8 +9,8 @@ import {
   readingsFingerprintSource,
   sha256Hex,
   type EsgReport,
-} from "@/lib/esg-report";
-import "@/styles/esg-report.css";
+} from "@/lib/esgReport";
+import "@/styles/esgReport.css";
 
 function download(bytes: BlobPart, type: string, name: string) {
   const url = URL.createObjectURL(new Blob([bytes], { type }));
@@ -67,7 +67,7 @@ export function EsgReportPanel({
     setStatus("");
     try {
       const { report, digest } = await prepare();
-      const { renderEsgReportPdf } = await import("@/lib/esg-report-pdf");
+      const { renderEsgReportPdf } = await import("@/lib/esgReportPdf");
       download(
         renderEsgReportPdf(report, digest) as BlobPart,
         "application/pdf",

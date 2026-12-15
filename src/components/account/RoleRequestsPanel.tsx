@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown } from "@/components/ui/aero-icons";
+import { ChevronDown } from "@/components/ui/aeroIcons";
 import { useLiveData } from "@/hooks/useLiveData";
 import { api } from "@/services/api";
 import { MonitoringSelect } from "@/components/shared/MonitoringSelect";

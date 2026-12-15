@@ -3,7 +3,7 @@ import {
   dayPeriodFromHour,
   weatherSceneForPeriod,
   wibHour,
-} from "./time-of-day.ts";
+} from "./timeOfDay.ts";
 import type {
   EnvironmentFact,
   EnvironmentInsight,

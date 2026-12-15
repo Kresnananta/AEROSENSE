@@ -4,8 +4,8 @@ import assert from "node:assert/strict";
 test("ESG report summarizes readings and renders a valid PDF", async (t) => {
   let report, pdf;
   try {
-    report = await import("../../src/lib/esg-report.ts");
-    pdf = await import("../../src/lib/esg-report-pdf.ts");
+    report = await import("../../src/lib/esgReport.ts");
+    pdf = await import("../../src/lib/esgReportPdf.ts");
   } catch {
     t.skip("Node in this environment cannot import TypeScript directly (needs Node 22.18+).");
     return;

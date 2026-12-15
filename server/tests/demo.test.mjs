@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DEMO_POINTS, demoNodes, demoHistory, demoEnvironment } from "../../src/demo/data.ts";
-import { sensorSummary } from "../../src/lib/environment-presentation.ts";
+import { sensorSummary } from "../../src/lib/environmentPresentation.ts";
 import { demoRequest } from "../../src/demo/api.ts";
 import { authenticateDemo, demoUser } from "../../src/demo/session.ts";
 const distance = (a, b) => {

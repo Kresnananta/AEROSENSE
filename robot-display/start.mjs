@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import readline from "node:readline";
-import { launchLiveBrowser } from "./live-browser.mjs";
+import { launchLiveBrowser } from "./liveBrowser.mjs";
 import { expressionFor } from "./screen/expression.js";
 import { createPresence } from "./presence.mjs";
 import { randomUUID } from "node:crypto";

@@ -1,4 +1,4 @@
-import { ChevronDown } from "@/components/ui/aero-icons";
+import { ChevronDown } from "@/components/ui/aeroIcons";
 import { NearbyAlerts } from "@/components/live/NearbyAlerts";
 import { WhatsAppSettings } from "@/components/live/WhatsAppSettings";
 import { useAuth } from "@/hooks/useAuth";

@@ -4,7 +4,7 @@ import { useAccess } from "@/hooks/useAccess";
 import { useLiveData } from "@/hooks/useLiveData";
 import { NAV_ITEMS, ROUTES } from "@/lib/constants";
 import type { Alert } from "@/types/live.types";
-import { Bell, ChevronRight, Menu, X } from "@/components/ui/aero-icons";
+import { Bell, ChevronRight, Menu, X } from "@/components/ui/aeroIcons";
 
 export function Topbar({
   navOpen = false,

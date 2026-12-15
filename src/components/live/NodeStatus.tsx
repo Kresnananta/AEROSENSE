@@ -1,5 +1,5 @@
-import { CheckCircle2, TriangleAlert, OctagonAlert, Clock3 } from "@/components/ui/aero-icons";
-import { sensorSummary } from "@/lib/environment-presentation";
+import { CheckCircle2, TriangleAlert, OctagonAlert, Clock3 } from "@/components/ui/aeroIcons";
+import { sensorSummary } from "@/lib/environmentPresentation";
 import type { LiveNode } from "@/types/live.types";
 
 export function NodeStatus({ node }: { node: LiveNode }) {

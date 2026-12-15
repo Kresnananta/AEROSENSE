@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ArrowUpRight, MessageCircle, Send, X } from "@/components/ui/aero-icons";
+import { ArrowUpRight, MessageCircle, Send, X } from "@/components/ui/aeroIcons";
 import {
   Dialog,
   DialogClose,
@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { AeroMascot } from "@/components/environment/AeroMascot";
 import { whatsAppUrl } from "@/lib/whatsapp";
-import { DEMO_MODE } from "@/lib/demo-mode";
+import { DEMO_MODE } from "@/lib/demoMode";
 import "@/styles/whatsapp.css";
 
 export function WhatsAppEntry({

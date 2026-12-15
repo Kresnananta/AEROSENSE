@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { apiRequest } from "@/services/api";
-import { fetchCachedSpeech, fetchTemplateVoice } from "@/lib/voice-cache";
-import { prepareRobotFaceSpeech, publishRobotFace } from "@/lib/robot-face-bus";
+import { fetchCachedSpeech, fetchTemplateVoice } from "@/lib/voiceCache";
+import { prepareRobotFaceSpeech, publishRobotFace } from "@/lib/robotFaceBus";
 import {
   createHandsFreeEngine,
   type HandsFreeEngine,
   type HandsFreeState,
-} from "@/lib/handsfree-engine";
+} from "@/lib/handsfreeEngine";
 
 const PREFERENCE_KEY = "aerosense.handsfree";
 const PROVIDER_KEY = "aerosense.handsfree.provider";

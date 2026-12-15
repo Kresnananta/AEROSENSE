@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { apiRequest } from "@/services/api";
 import { answerChunks } from "@/lib/handsfree";
-import { fetchCachedSpeech, fetchTemplateVoice, isVoiceTemplateText } from "@/lib/voice-cache";
-import { DEMO_MODE } from "@/lib/demo-mode";
-import { prepareRobotFaceSpeech, publishRobotFace } from "@/lib/robot-face-bus";
+import { fetchCachedSpeech, fetchTemplateVoice, isVoiceTemplateText } from "@/lib/voiceCache";
+import { DEMO_MODE } from "@/lib/demoMode";
+import { prepareRobotFaceSpeech, publishRobotFace } from "@/lib/robotFaceBus";
 
 export function useChatVoice(userId: string | undefined, onTranscript: (text: string) => void) {
   const [configured, setConfigured] = useState(false);

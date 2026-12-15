@@ -8,7 +8,7 @@ import {
   Mountain,
   HeartHandshake,
   RefreshCw,
-} from "@/components/ui/aero-icons";
+} from "@/components/ui/aeroIcons";
 import { useLiveData } from "@/hooks/useLiveData";
 import { BMKG_EARTHQUAKES_URL } from "@/lib/constants";
 import { dateLabel } from "@/types/live.types";

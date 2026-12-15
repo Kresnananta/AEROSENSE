@@ -16,24 +16,24 @@ import {
   RefreshCw,
   Square,
   Volume2,
-} from "@/components/ui/aero-icons";
-import { conditionArtUrl } from "@/lib/condition-art";
+} from "@/components/ui/aeroIcons";
+import { conditionArtUrl } from "@/lib/conditionArt";
 import { chatService } from "@/services/chat.service";
 import { useAuth } from "@/hooks/useAuth";
 import { useLiveData } from "@/hooks/useLiveData";
 import type { LiveNode } from "@/types/live.types";
 import { useChatVoice } from "@/hooks/useChatVoice";
 import { useHandsFreeVoice } from "@/hooks/useHandsFreeVoice";
-import type { HandsFreePhase } from "@/lib/handsfree-engine";
-import { DEMO_MODE } from "@/lib/demo-mode";
-import { configureRobotFace, publishRobotFace } from "@/lib/robot-face-bus";
+import type { HandsFreePhase } from "@/lib/handsfreeEngine";
+import { DEMO_MODE } from "@/lib/demoMode";
+import { configureRobotFace, publishRobotFace } from "@/lib/robotFaceBus";
 import { useAccess } from "@/hooks/useAccess";
 import { ROBOT_SLOTS, useRobotSlot } from "@/hooks/useRobotSlot";
 import { detectWakePhrase } from "@/lib/handsfree";
 import { useRobotPresence } from "@/hooks/useRobotPresence";
-import { presenceUrl, ROBOT_GREETING, type PresenceCommand } from "@/lib/robot-presence";
-import { startProcessingSound } from "@/lib/processing-sound";
-import { distanceKm, distanceLabel, validPoint, type GeoPoint } from "@/lib/nearby-nodes";
+import { presenceUrl, ROBOT_GREETING, type PresenceCommand } from "@/lib/robotPresence";
+import { startProcessingSound } from "@/lib/processingSound";
+import { distanceKm, distanceLabel, validPoint, type GeoPoint } from "@/lib/nearbyNodes";
 
 import { ChatSide } from "@/components/aerobot/ChatSide";
 
