@@ -14,6 +14,8 @@ import {
   FileSpreadsheet,
 } from "@/components/ui/aeroIcons";
 import { AeroMascot } from "@/components/environment/AeroMascot";
+import { ScrollExpandMedia } from "@/components/ui/ScrollExpandMedia";
+import eastJavaSky from "@/assets/images/east-java-sky.webp";
 import { useAuth } from "@/hooks/useAuth";
 import { useGsapReveal } from "@/hooks/useGsapReveal";
 import "@/styles/landing.css";
@@ -118,7 +120,14 @@ export function LandingPage() {
         </section>
       </div>
 
-      <main id="konten">
+      <ScrollExpandMedia
+        mediaSrc="/assets/environment/surabaya-river.webp"
+        bgImageSrc={eastJavaSky}
+        title="Pantau Udara Lingkungan"
+        subtitle="ISPU Indonesia · Cuaca & Sensor Real-Time"
+        scrollHint="Gulir untuk lihat fitur"
+      >
+        <main id="konten">
         <section id="fitur" className="landing-features landing-container" aria-labelledby="landing-features-heading">
           <div className="landing-section-heading">
             <h2 id="landing-features-heading">Yang bisa Anda cek</h2>
@@ -212,7 +221,8 @@ export function LandingPage() {
             </p>
           </div>
         </section>
-      </main>
+        </main>
+      </ScrollExpandMedia>
       <footer className="landing-footer landing-container">
         <Link to="/" className="landing-brand">
           <img src="/assets/brand/aerosense-mark.png" alt="" width="30" height="30" />
@@ -220,10 +230,15 @@ export function LandingPage() {
             AERO<strong>SENSE</strong>
           </span>
         </Link>
-        <Link to="/dashboard">
-          Buka pemantauan
-          <ArrowUpRight size={15} />
-        </Link>
+        <div className="flex flex-wrap items-center gap-4 text-sm">
+          <Link to="/faq">FAQ</Link>
+          <Link to="/terms">Ketentuan Layanan</Link>
+          <Link to="/privacy">Kebijakan Privasi</Link>
+          <Link to="/dashboard">
+            Buka pemantauan
+            <ArrowUpRight size={15} />
+          </Link>
+        </div>
       </footer>
     </div>
   );

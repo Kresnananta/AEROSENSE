@@ -71,6 +71,15 @@ const EnvironmentPage = lazy(() =>
 const RobotScreenPage = lazy(() =>
   import("@/pages/robot/RobotScreenPage").then((m) => ({ default: m.RobotScreenPage })),
 );
+const FaqPage = lazy(() =>
+  import("@/pages/info/InfoPages").then((m) => ({ default: m.FaqPage })),
+);
+const TermsPage = lazy(() =>
+  import("@/pages/info/InfoPages").then((m) => ({ default: m.TermsPage })),
+);
+const PrivacyPage = lazy(() =>
+  import("@/pages/info/InfoPages").then((m) => ({ default: m.PrivacyPage })),
+);
 
 export function AppRouter() {
   return (
@@ -87,6 +96,9 @@ export function AppRouter() {
           <Route path={ROUTES.REGISTER} element={<RegisterPage />} />
           <Route path="/auth/confirm" element={<AuthConfirmPage />} />
           <Route path={ROUTES.HOME} element={<LandingPage />} />
+          <Route path={ROUTES.FAQ} element={<FaqPage />} />
+          <Route path={ROUTES.TERMS} element={<TermsPage />} />
+          <Route path={ROUTES.PRIVACY} element={<PrivacyPage />} />
           <Route path="/robot-screen" element={<RobotScreenPage />} />
 
           <Route element={<DashboardLayout />}>

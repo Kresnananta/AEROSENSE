@@ -178,11 +178,6 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
   }
   function selectTopic(topic: string) {
     if (topic === category) return;
-    const bar = topicRail?.closest(".environment-nav");
-    const panel = bar?.parentElement?.querySelector(".insight-lead");
-    if (bar && panel && panel.getBoundingClientRect().top < bar.getBoundingClientRect().bottom) {
-      panel.scrollIntoView({ block: "start" });
-    }
     updateParams({ topic });
   }
 

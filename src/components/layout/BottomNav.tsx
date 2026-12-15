@@ -132,6 +132,36 @@ export function BottomNav() {
               </NavLink>
             )}
             <NavLink
+              to={ROUTES.FAQ}
+              onClick={() => setOpen(false)}
+              className={({ isActive }) =>
+                `app-dock-sheet-item${isActive ? " is-active" : ""}`
+              }
+            >
+              <FileText size={18} aria-hidden="true" />
+              <span>FAQ</span>
+            </NavLink>
+            <NavLink
+              to={ROUTES.TERMS}
+              onClick={() => setOpen(false)}
+              className={({ isActive }) =>
+                `app-dock-sheet-item${isActive ? " is-active" : ""}`
+              }
+            >
+              <FileText size={18} aria-hidden="true" />
+              <span>Ketentuan Layanan</span>
+            </NavLink>
+            <NavLink
+              to={ROUTES.PRIVACY}
+              onClick={() => setOpen(false)}
+              className={({ isActive }) =>
+                `app-dock-sheet-item${isActive ? " is-active" : ""}`
+              }
+            >
+              <FileText size={18} aria-hidden="true" />
+              <span>Kebijakan Privasi</span>
+            </NavLink>
+            <NavLink
               to={user ? ROUTES.SYSTEM : ROUTES.LOGIN}
               onClick={() => setOpen(false)}
               className={({ isActive }) =>

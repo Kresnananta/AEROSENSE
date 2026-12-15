@@ -377,6 +377,8 @@ body:has(.login-page) {
 }
 
 .app-shell .app-topbar {
+  display: flex;
+  align-items: center;
   min-height: 64px;
   padding: var(--space-2) var(--space-4);
   background: var(--ui-surface);
@@ -2705,6 +2707,7 @@ dialog.role-dialog {
     padding: 28px 28px calc(136px + env(safe-area-inset-bottom));
   }
 
+  .app-shell[data-page="/sensor-map"] .app-topbar-inner,
   .app-shell[data-page="/sensor-map"] .app-vertical-main {
     max-width: min(100%, 1320px);
   }

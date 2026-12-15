@@ -21,6 +21,9 @@ export const ROUTES = {
   SYSTEM: "/system",
   MANAGEMENT: "/management",
   ENVIRONMENT: "/environment",
+  FAQ: "/faq",
+  TERMS: "/terms",
+  PRIVACY: "/privacy",
 } as const;
 
 export interface NavItemConfig {
