@@ -63,7 +63,7 @@ export function CloudRain(props: IconProps) {
 export function CloudRainWind(props: IconProps) {
   return renderIcon(
     props,
-    "M6.5 14a4 4 0 0 1-.6-8 5.2 5.2 0 0 1 10 .4A3.9 3.9 0 1 1 17 14H6.5ZM7.5 16.5 5.8 20.5M11.2 16.5 9.5 20.5M14.8 16.5 13.1 20.5M18.2 16.5 16.8 19.5",
+    "M6.5 14a4 4 0 0 1-.6-8 5.2 5.2 0 0 1 10 .4A3.9 3.9 0 1 1 17 14H6.5ZM7.5 16.5 5.8 20.5M11.5 16.5 9.8 20.5M15.5 16.5 13.8 20.5",
     "M5 11h14l-2 3H7Z",
   );
 }

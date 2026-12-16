@@ -129,24 +129,24 @@
   gap: 22px;
   align-items: center;
 }
-.landing-button {
+.landing-page .landing-hero .landing-button {
   display: inline-flex;
   justify-content: center;
   align-items: center;
   gap: 14px;
-  min-height: 66px;
-  padding: 18px 40px;
+  min-height: 66px !important;
+  padding: 18px 42px !important;
   border-radius: 999px;
   text-decoration: none;
   background: var(--landing-blue);
   color: #fff;
-  font-size: 18px;
+  font-size: 18px !important;
   line-height: 1.2;
   font-weight: 750;
   box-shadow: none;
   transition: background 0.18s, transform 0.18s;
 }
-.landing-button:hover {
+.landing-page .landing-hero .landing-button:hover {
   background: #055bcf;
   transform: translateY(-1px);
 }
