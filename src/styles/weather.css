@@ -917,18 +917,7 @@
   background: linear-gradient(125deg, #0f1b2e 0%, #1b3452 58%, #244a6e 100%);
 }
 .wx-sky-glow {
-  position: absolute;
-  top: -50px;
-  right: -40px;
-  width: 200px;
-  height: 200px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.55);
-  filter: blur(40px);
-  pointer-events: none;
-}
-.wx-sky[data-day-period="night"] .wx-sky-glow {
-  background: rgba(120, 178, 255, 0.18);
+  display: none;
 }
 .wx-sky-main {
   position: relative;
@@ -1010,15 +999,6 @@
 }
 .wx-sky-art {
   flex: none;
-  animation: wx-float 3.6s ease-in-out infinite;
-}
-@keyframes wx-float {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
 }
 .wx-sky-pills {
   position: relative;

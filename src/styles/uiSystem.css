@@ -907,7 +907,7 @@ body:has(.login-page) {
 }
 
 .landing-hero-art::before {
-  background: radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.26) 0%, rgba(190, 230, 255, 0.12) 38%, transparent 66%);
+  display: none;
 }
 
 .app-shell .wx-card,
@@ -2947,8 +2947,7 @@ dialog.role-dialog {
     .wx-sky-pill,
     .wx-alerts li
   ):hover {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 28px -18px rgba(11, 35, 66, 0.22);
+    border-color: var(--ui-border-strong);
   }
 }
 

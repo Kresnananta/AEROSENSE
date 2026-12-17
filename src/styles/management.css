@@ -52,7 +52,7 @@
   min-width: 0;
   background: #fff;
   border: 1px solid #dce9f5;
-  border-radius: 20px;
+  border-radius: var(--radius-panel, 12px);
   padding: 28px;
 }
 .threshold-form-heading p {
@@ -248,7 +248,7 @@
 .management-access,
 .management-readonly {
   padding: 30px;
-  border-radius: 18px;
+  border-radius: var(--radius-panel, 12px);
   background: #fff;
   border: 1px solid #dce9f5;
 }

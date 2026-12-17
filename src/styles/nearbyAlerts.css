@@ -3,7 +3,7 @@
   align-items: center;
   gap: 16px;
   padding: 20px 24px;
-  border-radius: 16px;
+  border-radius: var(--radius-panel, 12px);
   background: #e8f3ff;
   color: #183e66;
 }

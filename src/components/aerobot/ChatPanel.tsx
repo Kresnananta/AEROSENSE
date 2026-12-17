@@ -1,4 +1,4 @@
-﻿import { MonitoringSelect } from "@/components/shared/MonitoringSelect";
+import { MonitoringSelect } from "@/components/shared/MonitoringSelect";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { createPortal } from "react-dom";
@@ -722,7 +722,7 @@ export function ChatPanel() {
                   onChange={(e) => setInput(e.target.value)}
                   maxLength={2000}
                   disabled={isLoading || busy || !!pending || voice.recording || voice.transcribing}
-                  placeholder="Tulis pertanyaan Anda…"
+                  placeholder="Tanya kondisi udara atau cuaca"
                   autoComplete="off"
                 />
               </div>

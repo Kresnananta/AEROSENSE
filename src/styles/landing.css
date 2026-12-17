@@ -108,9 +108,9 @@
 }
 .landing-hero h1 {
   font-size: clamp(40px, 4.25vw, 62px);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.12;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.035em;
   margin: 0;
 }
 .landing-hero h1 span {
@@ -148,7 +148,6 @@
 }
 .landing-page .landing-hero .landing-button:hover {
   background: #055bcf;
-  transform: translateY(-1px);
 }
 .landing-wa-icon {
   display: inline-flex;
@@ -159,12 +158,11 @@
   border-radius: 999px;
   background: #25d366;
   color: #ffffff;
-  box-shadow: 0 10px 24px -10px rgba(37, 211, 102, 0.65);
-  transition: transform 0.18s ease, background-color 0.18s ease;
+  box-shadow: 0 2px 8px rgba(11, 35, 66, 0.14);
+  transition: background-color 0.18s ease;
 }
 .landing-wa-icon:hover {
   background: #1ebe5d;
-  transform: translateY(-2px);
 }
 .landing-text-link {
   display: inline-flex;
@@ -194,12 +192,7 @@
 }
 
 .landing-hero-art::before {
-  position: absolute;
-  inset: -14%;
-  z-index: -1;
-  content: "";
-  background: radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.26) 0%, rgba(190, 230, 255, 0.12) 38%, transparent 66%);
-  pointer-events: none;
+  display: none;
 }
 
 @media (prefers-contrast: more), (forced-colors: active) {
@@ -218,8 +211,8 @@
 .landing-page h2 {
   font-size: clamp(28px, 2.8vw, 38px);
   line-height: 1.18;
-  letter-spacing: -0.035em;
-  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-weight: 700;
   margin: 0;
 }
 .landing-page h2 > span {
