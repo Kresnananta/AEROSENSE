@@ -585,7 +585,9 @@ function normalizeResponse(response, request, now = Date.now()) {
               };
             });
             const isWet = (s) =>
-              s.rain >= 0.2 || (s.prob !== null && s.prob >= 50) || (s.code !== null && s.code >= 51);
+              s.rain >= 0.2 ||
+              (s.prob !== null && s.prob >= 65) ||
+              (s.code !== null && s.code >= 61 && (s.prob === null || s.prob >= 50));
             const windows = [];
             for (let i = 0; i < slots.length; i++) {
               if (!isWet(slots[i])) continue;
@@ -608,8 +610,8 @@ function normalizeResponse(response, request, now = Date.now()) {
               i = j;
             }
             const curWet =
-              (Number.isFinite(d.current.precipitation) && d.current.precipitation >= 0.2) ||
-              (Number.isFinite(d.current.weather_code) && d.current.weather_code >= 51);
+              (Number.isFinite(d.current.precipitation) && d.current.precipitation >= 0.1) ||
+              (Number.isFinite(d.current.weather_code) && d.current.weather_code >= 61);
             const curLabel = wmoLabel(d.current.weather_code);
             const curRain = Number.isFinite(d.current.precipitation)
               ? d.current.precipitation.toFixed(1).replace(".", ",")

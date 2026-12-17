@@ -268,7 +268,10 @@ export function weatherFacts(outlook, hazards, area, now = Date.now()) {
   if (outlook && !outlook.stale) {
     const h = outlook.hourly;
     const temps = h.map((x) => x.temperature).filter(Number.isFinite);
-    const isWet = (x) => (x.rain_chance ?? 0) >= 50 || (x.rain ?? 0) >= 0.2 || (x.code ?? 0) >= 51;
+    const isWet = (x) =>
+      (x.rain ?? 0) >= 0.2 ||
+      (x.rain_chance ?? 0) >= 65 ||
+      ((x.code ?? 0) >= 61 && (x.rain_chance ?? 100) >= 50);
     const todayDate = new Date(now + 7 * 3600000).toISOString().slice(0, 10);
     const fmtClock = (t) => hourLabel(t) + (String(t).slice(0, 10) > todayDate ? " besok" : "");
     const windows = [];
@@ -288,7 +291,9 @@ export function weatherFacts(outlook, hazards, area, now = Date.now()) {
     }
     const maxChance = Math.max(0, ...h.map((x) => x.rain_chance ?? 0));
     const gust = Math.max(0, ...h.map((x) => x.gust ?? 0));
-    const curWet = (outlook.current?.rain ?? 0) >= 0.2 || (outlook.current?.code ?? 0) >= 51;
+    const curWet =
+      (outlook.current?.precipitation ?? outlook.current?.rain ?? 0) >= 0.1 ||
+      ((outlook.current?.code ?? 0) >= 61);
     const firstStartMs = windows.length ? Date.parse(windows[0].start + ":00+07:00") : Infinity;
     const rainText = windows.length
       ? (curWet
@@ -353,12 +358,12 @@ const FORECAST =
   "https://api.open-meteo.com/v1/forecast?current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day" +
   "&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,cape,wind_gusts_10m,is_day" +
   "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max,uv_index_max" +
-  "&timezone=Asia%2FJakarta&forecast_days=7";
+  "&cell_selection=nearest&timezone=Asia%2FJakarta&forecast_days=7";
 const GDACS = "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=TC";
 const BMKG_NATIONAL = "https://www.bmkg.go.id/gempabumi/gempabumi-m5";
 const BMKG_QUAKES = "https://data.bmkg.go.id/DataMKG/TEWS/gempaterkini.json";
 
-const FORECAST_TTL = 30 * 60_000;
+const FORECAST_TTL = 10 * 60_000;
 const FORECAST_MAX_AGE = 6 * 60 * 60_000;
 const RATE_LIMIT_PAUSE = 5 * 60_000;
 

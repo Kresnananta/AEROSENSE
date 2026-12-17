@@ -180,6 +180,8 @@ export function BottomNav() {
           <NavLink
             key={path}
             to={path}
+            title={label}
+            aria-label={label}
             data-destination={path}
             className={({ isActive }) => `dock-item${isActive ? " is-active" : ""}`}
           >
@@ -189,6 +191,7 @@ export function BottomNav() {
         ))}
         <button
           type="button"
+          title="Lainnya"
           className={`dock-item dock-more-btn${moreActive ? " is-active" : ""}`}
           aria-expanded={open}
           aria-label={open ? "Tutup menu lainnya" : "Buka menu lainnya"}

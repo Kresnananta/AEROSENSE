@@ -220,8 +220,25 @@
   .app-shell .chat-workspace .live-chat { min-height: max(500px, calc(100dvh - var(--topbar-height, 66px) - 24px)); }
   .app-shell .chat-workspace .live-messages { max-height: max(340px, 66dvh); }
   .app-shell .chat-workspace .live-messages:has(.chat-welcome) { max-height: none; }
-  .chat-workspace .chat-welcome .chat-suggestions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .chat-workspace .chat-welcome .chat-suggestions button { padding: 8px 9px; gap: 6px; }
+  .chat-workspace .chat-welcome .chat-suggestions {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .chat-workspace .chat-welcome .chat-suggestions button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 52px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    text-align: left;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .chat-workspace .chat-welcome .chat-suggestions button svg {
+    flex: none;
+  }
 }
 @media (max-width: 350px) {
   .chat-workspace .chat-welcome .chat-suggestions { grid-template-columns: minmax(0, 1fr); }

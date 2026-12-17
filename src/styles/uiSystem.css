@@ -2913,3 +2913,29 @@ dialog.role-dialog {
     box-shadow: 0 12px 28px -18px rgba(11, 35, 66, 0.22);
   }
 }
+
+@media (max-width: 640px) {
+  .app-bottom-dock .dock-item {
+    min-height: 46px;
+    padding: 10px 6px;
+    gap: 0;
+  }
+  .app-bottom-dock .dock-item svg {
+    width: 21px;
+    height: 21px;
+  }
+  .app-bottom-dock .dock-item span {
+    display: none;
+  }
+  .app-shell .sensor-hero .sensor-node-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    width: min(100%, 260px);
+  }
+  .app-shell .sensor-hero .sensor-node-controls .sensor-select,
+  .app-shell .sensor-hero .sensor-node-controls .panel-link {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

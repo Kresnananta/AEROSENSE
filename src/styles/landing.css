@@ -426,6 +426,27 @@
     gap: 16px;
     padding-top: 30px;
   }
+  .landing-actions {
+    flex-wrap: nowrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .landing-page .landing-hero .landing-button {
+    min-height: 48px !important;
+    padding: 12px 20px !important;
+    font-size: 15px !important;
+    gap: 10px !important;
+    white-space: nowrap;
+  }
+  .landing-wa-icon {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+  }
+  .landing-wa-icon svg {
+    width: 22px;
+    height: 22px;
+  }
   .landing-hero-art {
     height: 410px;
   }
