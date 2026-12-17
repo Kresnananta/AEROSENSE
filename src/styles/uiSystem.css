@@ -58,9 +58,9 @@
   --ui-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230868dc' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --ui-select-chevron-white: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
-  --radius-panel: 22px;
-  --radius-card: 14px;
-  --radius-control: 12px;
+  --radius-panel: 12px;
+  --radius-card: 8px;
+  --radius-control: 8px;
   --radius-pill: 999px;
 
   --space-1: 4px;
@@ -1607,11 +1607,20 @@ dialog.role-dialog {
 .app-shell .env-pillar-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  overflow: visible;
+  gap: 0;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--ui-shadow-panel);
+  overflow: hidden;
+}
+
+.app-shell .env-pillar-card:nth-child(n + 3) {
+  border-top: 1px solid var(--ui-border);
+}
+
+.app-shell .env-pillar-card:nth-child(even) {
+  border-left: 1px solid var(--ui-border);
 }
 
 @media (min-width: 720px) {
@@ -1624,6 +1633,23 @@ dialog.role-dialog {
   .app-shell .env-pillar-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+
+  .app-shell .env-pillar-card:nth-child(even) {
+    border-left: 0;
+  }
+
+  .app-shell .env-pillar-card:nth-child(n + 3) {
+    border-top: 0;
+  }
+
+  .app-shell .env-pillar-card:nth-child(3n + 2),
+  .app-shell .env-pillar-card:nth-child(3n + 3) {
+    border-left: 1px solid var(--ui-border);
+  }
+
+  .app-shell .env-pillar-card:nth-child(n + 4) {
+    border-top: 1px solid var(--ui-border);
+  }
 }
 
 .app-shell .env-pillar-card {
@@ -1632,15 +1658,15 @@ dialog.role-dialog {
   display: grid;
   align-content: start;
   gap: var(--space-3);
-  min-height: 152px;
+  min-height: 146px;
   padding: var(--space-5);
-  border-radius: var(--radius-panel);
+  border-radius: 0;
   background: var(--ui-skyline-day);
-  border: 1px solid var(--ui-border);
+  border: 0;
   box-shadow: none;
   color: var(--ui-ink-strong);
   text-decoration: none;
-  transition: border-color 150ms ease, transform 160ms ease, box-shadow 180ms ease;
+  transition: background-color 150ms ease;
 }
 
 .app-shell .env-pillar-card> :not(.env-pillar-bg) {
@@ -2809,7 +2835,19 @@ dialog.role-dialog {
 
   .app-shell .env-pillar-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    gap: 0;
+  }
+
+  .app-shell .env-pillar-card:nth-child(n + 3) {
+    border-top: 1px solid var(--ui-border);
+  }
+
+  .app-shell .env-pillar-card:nth-child(even) {
+    border-left: 1px solid var(--ui-border);
+  }
+
+  .app-shell .env-pillar-card:nth-child(odd) {
+    border-left: 0;
   }
 
   .app-shell .live-map,
@@ -2937,5 +2975,54 @@ dialog.role-dialog {
   .app-shell .sensor-hero .sensor-node-controls .panel-link {
     width: 100%;
     justify-content: space-between;
+  }
+}
+
+.app-shell .settings-unified {
+  padding: 0;
+  overflow: hidden;
+}
+
+.app-shell .settings-unified > section {
+  padding: var(--space-5);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.app-shell .settings-unified > section + section {
+  border-top: 1px solid var(--ui-border);
+}
+
+.app-shell .settings-unified .wa-settings h2,
+.app-shell .settings-unified .settings-editor h2 {
+  margin-top: 0;
+}
+
+.app-shell .env-pillar-card:hover {
+  transform: none;
+  box-shadow: none;
+  filter: brightness(0.98);
+}
+
+.login-page .login-form-panel {
+  border-radius: var(--radius-panel);
+}
+
+.login-page .login-form-inner .demo-login {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--ui-border);
+  border-radius: 0;
+  padding: 0 0 16px;
+}
+
+@media (min-width: 900px) {
+  .login-page .login-form-panel {
+    border-radius: 0;
+    border: 0;
+    border-left: 1px solid var(--ui-border);
+    box-shadow: none;
   }
 }

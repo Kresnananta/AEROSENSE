@@ -23,8 +23,8 @@ export function SystemPage() {
           error={auth.error || "Akun diperlukan untuk mengatur notifikasi dan perangkat."}
         />
       ) : (
-        <>
-          <section className="live-panel settings-list shadow-sm" aria-label="Akun">
+        <div className="live-panel settings-unified">
+          <section className="settings-list" aria-label="Akun">
             <div className="settings-row d-flex flex-wrap align-items-center justify-content-between gap-3">
               <div>
                 <h2 className="mb-1">Akun</h2>
@@ -71,9 +71,9 @@ export function SystemPage() {
               </div>
             )}
           </section>
-          <AccountPreferences />
-          <WhatsAppSettings />
-        </>
+          <AccountPreferences embedded />
+          <WhatsAppSettings embedded />
+        </div>
       )}
       {notice && (
         <p className="live-notice" role="status">

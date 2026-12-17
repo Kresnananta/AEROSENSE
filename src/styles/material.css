@@ -737,7 +737,7 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
 .landing-page::before {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: -2;
   content: "";
   pointer-events: none;
   background:
@@ -745,6 +745,19 @@ dialog.role-dialog h2, .wa-start-dialog :is(.wa-start-title, .wa-start-descripti
     linear-gradient(90deg, oklch(30% .15 260 / .84), oklch(36% .15 258 / .28) 45%, transparent 72%),
     var(--aero-landscape-scene) center bottom / cover no-repeat,
     var(--aero-cobalt);
+  filter: blur(var(--landing-bg-blur, 0px));
+  transform: scale(var(--landing-bg-scale, 1));
+  transition: filter 0.22s ease-out, transform 0.22s ease-out;
+  will-change: filter, transform;
+}
+.landing-page::after {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+  background: rgba(8, 28, 60, var(--landing-bg-dim, 0));
+  transition: background-color 0.22s ease-out;
 }
 .landing-page > * {
   position: relative;
@@ -2073,27 +2086,43 @@ dialog.role-dialog,
 }
 .landing-page .landing-feature-list {
   display: grid;
-  gap: 14px !important;
-  background: transparent !important;
-  border: 0 !important;
-  overflow: visible !important;
+  gap: 0 !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  border: 1px solid rgba(220, 232, 245, 0.95) !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  box-shadow: 0 10px 28px -18px rgba(8, 30, 68, 0.28) !important;
 }
 .landing-page .landing-feature-list > li {
   border: 0 !important;
 }
-.landing-page .landing-feature-list .landing-feature-link {
-  background: #ffffff !important;
-  border: 1px solid #dce8f5 !important;
-  border-radius: 16px !important;
+.landing-page .landing-feature-list > li:nth-child(n + 3) {
+  border-block-start: 1px solid #dce8f5 !important;
+}
+.landing-page .landing-feature-list > li:nth-child(even) {
+  border-inline-start: 1px solid #dce8f5 !important;
+}
+@media (max-width: 760px) {
+  .landing-page .landing-feature-list > li:nth-child(even) {
+    border-inline-start: 0 !important;
+  }
+  .landing-page .landing-feature-list > li + li {
+    border-block-start: 1px solid #dce8f5 !important;
+  }
+}
+.landing-page .landing-feature-link {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
   box-shadow: none !important;
-  transition: transform 160ms var(--aero-ease-out), border-color 150ms ease, box-shadow 160ms ease;
+  transition: background-color 150ms ease;
 }
 @media (hover: hover) {
-  .landing-page .landing-feature-list .landing-feature-link:hover {
-    background: #ffffff !important;
-    border-color: #0868dc !important;
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px -12px rgba(8, 104, 220, 0.22) !important;
+  .landing-page .landing-feature-link:hover {
+    background: rgba(8, 104, 220, 0.05) !important;
+    border-color: transparent !important;
+    transform: none !important;
+    box-shadow: none !important;
   }
 }
 

@@ -71,6 +71,32 @@ export function LandingPage() {
 
   useEffect(() => {
     const root = pageRef.current;
+    if (!root || typeof window === "undefined") return;
+
+    let frame = 0;
+    const updateScrollBlur = () => {
+      frame = 0;
+      const y = window.scrollY || window.pageYOffset || 0;
+      const progress = Math.min(1, Math.max(0, y / 280));
+      root.style.setProperty("--landing-bg-blur", `${(progress * 10).toFixed(2)}px`);
+      root.style.setProperty("--landing-bg-scale", `${(1 + progress * 0.04).toFixed(4)}`);
+      root.style.setProperty("--landing-bg-dim", `${(progress * 0.24).toFixed(3)}`);
+    };
+
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(updateScrollBlur);
+    };
+
+    updateScrollBlur();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  useEffect(() => {
+    const root = pageRef.current;
     if (!root) return;
     const targets = Array.from(root.querySelectorAll<HTMLElement>("[data-scroll-reveal]"));
     if (!targets.length) return;

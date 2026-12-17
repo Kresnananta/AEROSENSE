@@ -11,7 +11,7 @@ type Member = { user_id: string; name: string; role: AccessRole; editable: boole
 type MemberList = { locations: { id: string; name: string }[]; members: Member[] };
 const roles = ["viewer", "robot", "operator", "auditor"] as const;
 
-export function AccountPreferences() {
+export function AccountPreferences({ embedded = false }: { embedded?: boolean }) {
   const me = useLiveData<Me>("/v1/me", 300_000);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
@@ -34,7 +34,7 @@ export function AccountPreferences() {
   const { profile, is_staff } = me.data;
   return (
     <>
-      <section className="live-panel settings-editor" aria-labelledby="profile-title">
+      <section className={embedded ? "settings-editor" : "live-panel settings-editor"} aria-labelledby="profile-title">
         <h2 id="profile-title">Profil</h2>
         <form className="settings-form" onSubmit={save}>
           <fieldset disabled={busy}>
@@ -48,12 +48,14 @@ export function AccountPreferences() {
           {error && <p role="alert">{error}</p>}
         </form>
       </section>
-      {(is_staff || me.data.memberships.some((membership) => membership.role === "admin")) && <LocationMembers />}
+      {(is_staff || me.data.memberships.some((membership) => membership.role === "admin")) && (
+        <LocationMembers embedded={embedded} />
+      )}
     </>
   );
 }
 
-function LocationMembers() {
+function LocationMembers({ embedded = false }: { embedded?: boolean }) {
   const [location, setLocation] = useState("");
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
@@ -82,7 +84,7 @@ function LocationMembers() {
     }
   }
   return (
-    <section className="live-panel settings-editor" aria-labelledby="members-title">
+    <section className={embedded ? "settings-editor" : "live-panel settings-editor"} aria-labelledby="members-title">
       <h2 id="members-title">Akses kawasan</h2>
       <div className="settings-form">
         <label>Kawasan

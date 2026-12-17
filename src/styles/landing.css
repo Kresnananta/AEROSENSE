@@ -350,7 +350,7 @@
   align-items: center;
   gap: 70px;
   padding: 54px;
-  border-radius: 28px;
+  border-radius: 12px;
   background: #eaf2fa;
   color: var(--landing-ink);
 }
@@ -540,7 +540,7 @@
     grid-template-columns: 1fr;
     gap: 20px;
     padding: 30px 24px;
-    border-radius: 23px;
+    border-radius: 12px;
   }
   .landing-management > div > p {
     font-size: 14px;
