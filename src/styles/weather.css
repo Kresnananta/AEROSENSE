@@ -7,7 +7,7 @@
 }
 .wx-skeleton {
   height: 220px;
-  border-radius: 24px;
+  border-radius: var(--radius-panel, 12px);
   background: linear-gradient(90deg, #f0f6fd, #e3eefa, #f0f6fd);
   background-size: 200% 100%;
   animation: wx-shine 1.4s linear infinite;
@@ -29,7 +29,7 @@
   align-items: center;
   gap: 18px 28px;
   padding: 24px 28px 24px 18px;
-  border-radius: 20px;
+  border-radius: var(--radius-panel, 12px);
   background: var(--aero-sky-day, linear-gradient(108deg, #f3fafd, #d5edf9 58%, #aedaf2));
   overflow: hidden;
 }
@@ -90,8 +90,12 @@
 .wx-today-stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 0;
   margin: 0;
+  border-radius: var(--radius-card, 8px);
+  border: 1px solid rgba(11, 65, 148, 0.14);
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.78);
 }
 .wx-today-stats > div {
   display: grid;
@@ -99,9 +103,15 @@
   grid-template-rows: subgrid;
   row-gap: 6px;
   padding: 12px clamp(10px, 1.25vw, 16px);
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.78);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.wx-today-stats > div:nth-child(n + 3) {
+  border-top: 1px solid rgba(11, 65, 148, 0.12);
+}
+.wx-today-stats > div:nth-child(even) {
+  border-left: 1px solid rgba(11, 65, 148, 0.12);
 }
 .wx-today-stats dt {
   display: flex;
