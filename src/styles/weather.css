@@ -882,11 +882,11 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 24px;
-  min-height: 360px;
-  border-radius: 22px;
+  gap: 20px;
+  min-height: 340px;
+  border-radius: var(--radius-panel, 12px);
   border: 1px solid #dbe8f4;
-  padding: clamp(24px, 3vw, 38px);
+  padding: clamp(22px, 3vw, 34px);
   color: #102436;
   background: linear-gradient(115deg, #f3fafd 0%, #e1f2fc 54%, #cbe7f9 100%);
   transition: background 0.55s ease, color 0.3s ease, border-color 0.3s ease;
@@ -995,13 +995,14 @@
   justify-content: center;
   gap: 5px;
   margin-top: 12px;
-  padding: 8px 14px;
+  padding: 9px 16px;
   border-radius: 999px;
   background: #d9f56c;
   color: #102436;
   font-size: 13px;
   font-weight: 700;
-  line-height: 1;
+  line-height: 1.1;
+  white-space: nowrap;
   transition: background-color 0.2s ease, transform 0.15s ease;
 }
 .wx-sky-detail-btn:hover {
@@ -1023,18 +1024,25 @@
   position: relative;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: 0;
   margin-top: 8px;
+  border-radius: var(--radius-card, 8px);
+  border: 1px solid rgba(11, 65, 148, 0.12);
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
 }
 .wx-sky-pill {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 14px 16px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(8px);
+  padding: 12px 14px;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+}
+.wx-sky-pill + .wx-sky-pill {
+  border-left: 1px solid rgba(11, 65, 148, 0.1);
 }
 .wx-sky-pill svg {
   flex: none;
@@ -1052,9 +1060,16 @@
   color: #102436;
   font-variant-numeric: tabular-nums;
 }
+.wx-sky[data-day-period="night"] .wx-sky-pills {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+}
 .wx-sky[data-day-period="night"] .wx-sky-pill {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.18);
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.wx-sky[data-day-period="night"] .wx-sky-pill + .wx-sky-pill {
+  border-left-color: rgba(255, 255, 255, 0.14);
 }
 .wx-sky[data-day-period="night"] .wx-sky-pill svg {
   color: rgba(255, 255, 255, 0.85);
@@ -1180,10 +1195,92 @@
   .wx-sky-pills {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .wx-sky-pill + .wx-sky-pill {
+    border-left: 0;
+  }
+  .wx-sky-pill:nth-child(even) {
+    border-left: 1px solid rgba(11, 65, 148, 0.1);
+  }
+  .wx-sky-pill:nth-child(n + 3) {
+    border-top: 1px solid rgba(11, 65, 148, 0.1);
+  }
+  .wx-sky[data-day-period="night"] .wx-sky-pill + .wx-sky-pill {
+    border-left: 0;
+  }
+  .wx-sky[data-day-period="night"] .wx-sky-pill:nth-child(even) {
+    border-left: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .wx-sky[data-day-period="night"] .wx-sky-pill:nth-child(n + 3) {
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
   .wx-daily-row {
-    grid-template-columns: 64px 28px 34px minmax(50px, 1fr) 34px 68px;
+    grid-template-columns: 58px 26px 32px minmax(44px, 1fr) 32px 64px;
     gap: 6px;
+    padding: 8px 4px;
+  }
+}
+
+@media (max-width: 640px) {
+  .wx-widget-bar {
+    gap: 8px;
+  }
+  .wx-widget-place {
+    min-width: 0;
+    flex: 1;
+    font-size: 12.5px;
+    overflow: hidden;
+  }
+  .wx-widget-place > span:first-of-type {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .wx-widget-time {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .wx-sky {
+    padding: 18px 16px;
+    gap: 16px;
+    min-height: 0;
+  }
+  .wx-sky-main {
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .wx-sky-art {
+    width: 92px;
+    height: 92px;
+    margin-top: 4px;
+  }
+  .wx-sky-art :is(svg, img) {
+    width: 100%;
+    height: 100%;
+  }
+  .wx-sky-temp {
+    font-size: 46px;
+  }
+  .wx-sky-temp span:last-child {
+    margin-top: 5px;
+    font-size: 20px;
+  }
+  .wx-sky-label {
+    margin: 8px 0 4px;
+    font-size: 20px;
+  }
+  .wx-sky-range,
+  .wx-sky-rain {
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .wx-sky-pill {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .wx-strip-item {
+    min-width: 60px;
     padding: 8px 6px;
+    border-radius: var(--radius-card, 8px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
