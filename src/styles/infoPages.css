@@ -1,0 +1,246 @@
+.info-page {
+  min-height: 100dvh;
+  background: #f4f8fd;
+  color: #0b2342;
+  font-family: var(--font-sans, "Funnel Sans", system-ui, sans-serif);
+}
+
+.info-header {
+  background: #ffffff;
+  border-bottom: 1px solid rgba(11, 65, 148, 0.12);
+}
+
+.info-header-inner {
+  width: min(920px, calc(100% - 32px));
+  margin-inline: auto;
+  min-height: 64px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding-block: 10px;
+}
+
+.info-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #0868dc;
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-decoration: none;
+  letter-spacing: -0.02em;
+}
+
+.info-brand strong {
+  font-weight: 800;
+}
+
+.info-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.info-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #4b6785;
+  text-decoration: none;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.info-nav a:hover {
+  background: #edf5ff;
+  color: #0b2342;
+}
+
+.info-nav a.is-active {
+  background: #e3f0ff;
+  color: #0868dc;
+}
+
+.info-main {
+  width: min(820px, calc(100% - 32px));
+  margin-inline: auto;
+  padding: 32px 0 64px;
+}
+
+.info-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(11, 65, 148, 0.14);
+  background: #ffffff;
+  color: #0868dc;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.info-back:hover {
+  background: #edf5ff;
+  border-color: rgba(8, 104, 220, 0.35);
+}
+
+.info-back svg {
+  transform: rotate(180deg);
+}
+
+.info-title-block {
+  margin-top: 22px;
+}
+
+.info-title-block h1 {
+  margin: 0;
+  font-family: var(--font-display, "Funnel Display", system-ui, sans-serif);
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -0.025em;
+  color: #0b2342;
+}
+
+.info-title-block p {
+  margin: 8px 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: #4b6785;
+}
+
+.info-document {
+  margin-top: 24px;
+  background: #ffffff;
+  border: 1px solid rgba(11, 65, 148, 0.12);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(11, 35, 66, 0.04);
+}
+
+.info-section {
+  padding: 22px 28px;
+}
+
+.info-section + .info-section {
+  border-top: 1px solid rgba(11, 65, 148, 0.1);
+}
+
+.info-section h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-display, "Funnel Display", system-ui, sans-serif);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  color: #0b2342;
+}
+
+.info-section p {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.68;
+  color: #334e68;
+  max-width: 68ch;
+}
+
+.info-faq-item + .info-faq-item {
+  border-top: 1px solid rgba(11, 65, 148, 0.1);
+}
+
+.info-faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 28px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.96875rem;
+  font-weight: 650;
+  line-height: 1.45;
+  color: #0b2342;
+  transition: background-color 150ms ease;
+}
+
+.info-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.info-faq-item summary:hover {
+  background: #f8fbff;
+}
+
+.info-faq-item summary svg {
+  flex-shrink: 0;
+  color: #4b6785;
+  transition: transform 180ms ease;
+}
+
+.info-faq-item[open] summary svg {
+  transform: rotate(180deg);
+  color: #0868dc;
+}
+
+.info-faq-answer {
+  padding: 0 28px 20px;
+  font-size: 0.9375rem;
+  line-height: 1.68;
+  color: #334e68;
+  max-width: 68ch;
+  margin: 0;
+}
+
+.info-footer {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(11, 65, 148, 0.1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  font-size: 0.8125rem;
+  color: #5b7692;
+}
+
+.info-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.info-footer-links a {
+  color: #0868dc;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.info-footer-links a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .info-main {
+    padding: 22px 0 48px;
+  }
+
+  .info-section,
+  .info-faq-item summary {
+    padding: 18px 20px;
+  }
+
+  .info-faq-answer {
+    padding: 0 20px 18px;
+  }
+}
