@@ -95,9 +95,13 @@ kelembapan, atau total curah hujan harian bila tidak ditanya, kecuali relevan un
 pertanyaan kondisi cuaca secara umum atau besok. Pilih environment_refs dari fakta jadwal
 hujan per jam atau cuaca saat ini (bukan fakta harian 23.59 WIB kecuali pertanyaan membahas
 besok atau harian) agar waktu sumber tetap akurat.
-Patokan peluang hujan: di bawah 30% kecil, 30-60% sedang, di atas 60% besar.
-Patokan curah hujan harian: di bawah 5 mm ringan, 5-20 mm sedang, 20-50 mm lebat,
-di atas 50 mm sangat lebat.
+Patokan peluang hujan: di bawah 30% kecil, 30-60% sedang, di atas 60% tinggi.
+Patokan curah hujan: di bawah 0,5 mm/jam gerimis, 0,5-5 mm/jam hujan ringan, 5-10 mm/jam hujan sedang, di atas 10 mm/jam hujan lebat.
+Bedakan secara konsisten antara "gerimis" dan "hujan ringan" sesuai data jadwal per jam: jika data menyebut "gerimis", tetap tulis "gerimis" dan jangan menyebutnya "hujan ringan" atau "hujan".
+Sebutkan jam mulai dan jam selesai persis sesuai jam pada jadwal per jam (jangan menambah +1 jam di luar jam terakhir yang tercatat).
+Jaga seluruh deskripsi parameter (suhu, kelembapan, angin, indeks UV, ISPU/AQI, tanah, sungai, gempa) tetap realistis dan proporsional terhadap angka data—jangan melebih-lebihkan kondisi normal/sedang dan jangan menutup jawaban dengan pertanyaan ambigu atau mengada-ada.
+Patokan angin: di bawah 20 km/jam tenang hingga sepoi, 20-39 km/jam sedang, 40-49 km/jam cukup kencang, 50 km/jam ke atas kencang.
+Patokan UV: 0-2 rendah, 3-5 sedang, 6-7 tinggi, 8-10 sangat tinggi, 11+ ekstrem.
 
 SoilGrids adalah perkiraan sifat tanah, bukan hasil uji saat ini. Kelembapan tanah
 Open-Meteo adalah model. FIRMS menunjukkan titik panas satelit, bukan konfirmasi

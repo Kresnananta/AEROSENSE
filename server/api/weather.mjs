@@ -20,6 +20,7 @@ export function weatherLabel(code) {
   return hit ? { label: hit[1], icon: hit[2] } : { label: "Tidak diketahui", icon: "cloudy" };
 }
 export function weatherLabelFor(code, rainMm) {
+  if ([51, 53, 55, 56, 57].includes(code)) return { label: "Gerimis", icon: "drizzle" };
   if (RAIN_WMO_CODES.has(code) && Number.isFinite(rainMm) && rainMm > 0) {
     if (rainMm < 0.5) return { label: "Gerimis", icon: "drizzle" };
     if (rainMm < 5) return { label: "Hujan ringan", icon: "rain" };
@@ -279,7 +280,7 @@ export function weatherFacts(outlook, hazards, area, now = Date.now()) {
       if (!isWet(h[i])) continue;
       let j = i;
       while (j + 1 < h.length && isWet(h[j + 1])) j++;
-      const endSlot = h[j + 1]?.time || new Date(Date.parse(h[j].time + ":00+07:00") + 3600000 + 7 * 3600000).toISOString().slice(0, 16);
+      const endSlot = h[j].time;
       const slice = h.slice(i, j + 1);
       windows.push({
         start: h[i].time,
@@ -295,14 +296,17 @@ export function weatherFacts(outlook, hazards, area, now = Date.now()) {
       (outlook.current?.precipitation ?? outlook.current?.rain ?? 0) >= 0.1 ||
       ((outlook.current?.code ?? 0) >= 61);
     const firstStartMs = windows.length ? Date.parse(windows[0].start + ":00+07:00") : Infinity;
+    const noun = (w) => (w.label === "gerimis" ? "Gerimis" : "Hujan");
+    const windowSpan = (w) =>
+      w.start === w.end ? `sekitar ${fmtClock(w.start)}` : `${fmtClock(w.start)} hingga sekitar ${fmtClock(w.end)}`;
     const rainText = windows.length
       ? (curWet
-          ? `Saat ini sedang ${outlook.current.label.toLowerCase()}, diprakirakan reda sekitar ${fmtClock(windows[0].end)}. `
+          ? `Saat ini sedang ${outlook.current.label.toLowerCase()}, diprakirakan berlangsung hingga sekitar ${fmtClock(windows[0].end)}. `
           : firstStartMs <= now
-            ? `Saat ini belum hujan, namun rentang jam ini hingga ${fmtClock(windows[0].end)} masih berpeluang ${windows[0].label} (peluang hingga ${windows[0].maxChance}%). `
-            : `Hujan berpeluang turun mulai ${fmtClock(windows[0].start)} dan reda sekitar ${fmtClock(windows[0].end)} (${windows[0].label}, peluang hingga ${windows[0].maxChance}%). `) +
+            ? `Saat ini belum hujan, namun rentang jam ini hingga sekitar ${fmtClock(windows[0].end)} masih berpeluang ${windows[0].label} (peluang hingga ${windows[0].maxChance}%). `
+            : `${noun(windows[0])} berpeluang turun mulai ${windowSpan(windows[0])} (${windows[0].label}, peluang hingga ${windows[0].maxChance}%). `) +
         (windows[1]
-          ? `Hujan berikutnya sekitar ${fmtClock(windows[1].start)}–${fmtClock(windows[1].end)} (peluang hingga ${windows[1].maxChance}%). `
+          ? `${noun(windows[1])} berikutnya sekitar ${windowSpan(windows[1])} (peluang hingga ${windows[1].maxChance}%). `
           : "")
       : `Saat ini belum hujan dan peluang hujan 24 jam ke depan kecil (maksimal ${maxChance}%). `;
     facts.push(

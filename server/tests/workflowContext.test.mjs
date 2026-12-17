@@ -477,7 +477,7 @@ test("Hub weather normalizer builds hourly rain start and stop WIB schedule", as
   );
   const facts = res.json.entries[0].payload.facts;
   assert.equal(facts[0].label, "Jadwal hujan per jam (24 jam ke depan)");
-  assert.match(facts[0].value, /mulai pukul 19\.00 WIB dan reda sekitar pukul 22\.00 WIB/);
+  assert.match(facts[0].value, /mulai pukul 19\.00 WIB hingga sekitar pukul 21\.00 WIB/);
   assert.equal(facts[0].valid_at, "2026-11-29T11:30:00.000Z");
   assert.equal(facts[1].label, "Ringkasan cuaca saat ini");
   assert.match(facts[1].value, /28,9 °C/);
