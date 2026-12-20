@@ -8,6 +8,11 @@ ExecStart=/usr/bin/python3 %h/aerosense-gateway/lora_receiver.py --port ${AEROSE
 Restart=on-failure
 RestartSec=5
 NoNewPrivileges=true
+ProtectSystem=strict
+PrivateTmp=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=128M
 
 [Install]
 WantedBy=default.target

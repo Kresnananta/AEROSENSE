@@ -49,8 +49,8 @@ inline void configureNetwork(Preferences& prefs, const NetworkSettings& saved) {
                   "<label>Kata sandi Wi-Fi<input name='wifi' type='password' minlength='8' maxlength='63' required></label>"
                   "<label>Alamat broker MQTT (contoh aerosense.me)<input name='broker' maxlength='253' required value='" +
                   String(saved.broker) + "'></label>"
-                  "<label>Port MQTT (443 internet, 1883 LAN)<input name='port' type='number' min='1' max='65535' value='" +
-                  String(saved.port ? saved.port : 1883) + "' required></label>"
+                  "<label>Port MQTT (443 WSS TLS disarankan, 1883 LAN)<input name='port' type='number' min='1' max='65535' value='" +
+                  String(saved.port ? saved.port : 443) + "' required></label>"
                   "<label>Kata sandi MQTT perangkat<input name='mqtt' type='password' maxlength='128' required></label>"
                   "<button>Simpan dan sambungkan</button></form>";
     portal.sendHeader("Cache-Control", "no-store");

@@ -57,7 +57,7 @@ inline bool parseIsoUtc(const char* s, int64_t& out) {
   const char* rest = s + used;
   if (*rest == '.') { rest++; int digits = 0; while (*rest >= '0' && *rest <= '9') { rest++; digits++; } if (!digits) return false; }
   if (rest[0] != 'Z' || rest[1] != '\0') return false;
-  if (y < 2020 || mo < 1 || mo > 12 || d < 1 || d > 31 || h > 23 || mi > 59 || se > 60) return false;
+  if (y < 2020 || mo < 1 || mo > 12 || d < 1 || d > 31 || h < 0 || h > 23 || mi < 0 || mi > 59 || se < 0 || se > 60) return false;
   out = daysFromCivil(y, mo, d) * 86400 + h * 3600 + mi * 60 + se;
   return true;
 }
@@ -78,6 +78,8 @@ inline Decision evaluate(const char* payload, size_t length, const Inputs& in, c
 
   const char* id = doc["command_id"].is<const char*>() ? doc["command_id"].as<const char*>() : nullptr;
   if (!id || !*id || strlen(id) >= ID_LEN) return reject(d, "invalid_command_id");
+  if (strspn(id, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_:.") != strlen(id))
+    return reject(d, "invalid_command_id");
   strncpy(d.commandId, id, ID_LEN - 1);
 
   if (!doc["version"].is<int>() || doc["version"].as<int>() != 1) return reject(d, "unsupported_version");

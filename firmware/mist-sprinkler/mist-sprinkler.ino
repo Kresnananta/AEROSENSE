@@ -133,6 +133,7 @@ void ensureMqtt() {
 }
 
 void setup() {
+  digitalWrite(RELAY_PIN, RELAY_ACTIVE_LOW ? HIGH : LOW);
   pinMode(RELAY_PIN, OUTPUT);
 #if STATUS_LED_PIN >= 0
   pinMode(STATUS_LED_PIN, OUTPUT);
@@ -156,6 +157,7 @@ void setup() {
   mqtt.setServer(MQTT_HOST, MQTT_PORT);
   mqtt.setBufferSize(1024);
   mqtt.setKeepAlive(15);
+  mqtt.setSocketTimeout(1);
   mqtt.setCallback(onMessage);
   ensureWifi();
 }

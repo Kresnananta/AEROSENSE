@@ -42,9 +42,9 @@ bool waterOk(){
 void readBattery(){uint32_t sum=0;for(int i=0;i<16;i++)sum+=analogReadMilliVolts(BATTERY_PIN);batteryV=(sum/16.f)/1000.f*BATTERY_RATIO;if(batteryV<5.f||batteryV<BATTERY_STOP_V)batteryLow=true;else if(batteryV>BATTERY_RESUME_V)batteryLow=false;}
 void isoNow(char* out){time_t now=time(nullptr);tm utc;gmtime_r(&now,&utc);strftime(out,25,"%Y-%m-%dT%H:%M:%SZ",&utc);}
 bool mqttConnected(){return networkSettings.port==443?secureMqtt::connected.load():mqtt.connected();}
-void publishMqtt(const char* topic,const char* body){
- if(networkSettings.port==443)secureMqtt::publish(topic,body);
- else mqtt.publish(topic,body,true);
+void publishMqtt(const char* topic,const char* body,bool retain=false){
+ if(networkSettings.port==443)secureMqtt::publish(topic,body,1,retain);
+ else mqtt.publish(topic,body,retain);
 }
 void ack(const char* id,const char* status,const char* reason,uint32_t duration=0){
  char at[25];isoNow(at);snprintf(lastAck,sizeof(lastAck),"{\"actuator_id\":\"%s\",\"command_id\":\"%s\",\"state\":\"%s\",\"reason\":\"%s\",\"duration_ms\":%lu,\"at\":\"%s\"}",networkSettings.id,id,status,reason,(unsigned long)duration,at);
@@ -66,7 +66,7 @@ void publishStatus(){
           (unsigned long)mist::SESSION_PAUSE_MS,
           sessionDuration?"true":"false",sensorInbox?"true":"false",sensorFresh?"true":"false",
           localPolicy.revision,localSession?"true":"false",(unsigned long)(millis()/1000),at);
- publishMqtt(statusTopic,body);lastStatus=millis();
+ publishMqtt(statusTopic,body,true);lastStatus=millis();
 }
 void pumpOff(){
  esp_timer_stop(offTimer);timerExpired=false;
@@ -187,8 +187,9 @@ void checkLocalSensor(){
  if(!sensorInbox||xQueueReceive(sensorInbox,&reading,0)!=pdTRUE||!localLink::verify(sensorPeer,reading)||
     !memchr(reading.node,0,sizeof(reading.node))||!offline::sameNode(reading.node,localPolicy.node))return;
  if(reading.boot==sensorBoot&&static_cast<int32_t>(reading.sequence-sensorSeq)<=0)return;
- if(reading.boot!=sensorBoot){consecutive=dangerCount=0;sensorBoot=reading.boot;}
+ if(reading.boot!=sensorBoot){consecutive=dangerCount=0;sensorBoot=reading.boot;prefs.putUInt("esp-boot",sensorBoot);}
  sensorSeq=reading.sequence;
+ prefs.putUInt("esp-seq",sensorSeq);
  if(!isfinite(reading.dust)||reading.dust<0||reading.dust>1000000){
   sensorFresh=false;consecutive=dangerCount=0;
   if(localSession)finishCommand("fault","invalid_sensor");
@@ -226,7 +227,7 @@ void onMessage(char* topic,byte* payload,unsigned int length){
    else if(strcmp(d.commandId,lastDoneId)==0&&mqttConnected())publishMqtt(ackTopic,lastDoneAck);
    return;
   }
-  if(d.commandId[0]&&strcmp(d.reason,"wrong_actuator")!=0){mist::rememberId(state,d.commandId);saveState();ack(d.commandId,"rejected",d.reason);}
+  if(d.commandId[0]&&strcmp(d.reason,"wrong_actuator")!=0){ack(d.commandId,"rejected",d.reason);}
   return;
  }
  if(!d.stop&&strcmp(d.status,"manual")!=0){
@@ -308,7 +309,7 @@ void localButton(){
  buttonStable=raw;if(raw!=LOW)return;
  if(activeCommand[0]){finishCommand("completed","local_stop");return;}
  if(batteryLow||!waterOk())return;
- localUsed=true;lastLocalStart=millis();state.lastPulseEpoch=time(nullptr)>=mist::SYNCED_AFTER?time(nullptr):0;state.cooldownS=mist::MIN_COOLDOWN_S;saveState();
+ localUsed=true;lastLocalStart=millis();if(time(nullptr)>=mist::SYNCED_AFTER){state.lastPulseEpoch=time(nullptr);state.cooldownS=mist::MIN_COOLDOWN_S;saveState();}
  char id[80];snprintf(id,sizeof(id),"local-%lu",(unsigned long)millis());startCommand(id,LOCAL_PULSE_MS,false,"local_button");
 }
 void setup(){
@@ -338,6 +339,8 @@ void setup(){
   }
  }
  if(prefs.getBytesLength("esp-policy")==sizeof(localPolicy))prefs.getBytes("esp-policy",&localPolicy,sizeof(localPolicy));
+ sensorBoot=prefs.getUInt("esp-boot",0);
+ sensorSeq=prefs.getUInt("esp-seq",0);
  localBlockMs=prefs.getUInt("esp-lock",0);
  localLock=localBlockMs!=0;localLockAt=millis();
  snprintf(commandTopic,sizeof(commandTopic),"aerosense/actuators/%s/command",networkSettings.id);snprintf(ackTopic,sizeof(ackTopic),"aerosense/actuators/%s/ack",networkSettings.id);snprintf(statusTopic,sizeof(statusTopic),"aerosense/actuators/%s/status",networkSettings.id);

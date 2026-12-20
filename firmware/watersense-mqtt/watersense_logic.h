@@ -76,7 +76,7 @@ inline bool parseIsoUtc(const char* s, int64_t& out) {
   const char* rest = s + used;
   if (*rest == '.') { rest++; int digits = 0; while (*rest >= '0' && *rest <= '9') { rest++; digits++; } if (!digits) return false; }
   if (rest[0] != 'Z' || rest[1] != '\0') return false;
-  if (y < 2020 || mo < 1 || mo > 12 || d < 1 || d > 31 || h > 23 || mi > 59 || se > 60) return false;
+  if (y < 2020 || mo < 1 || mo > 12 || d < 1 || d > 31 || h < 0 || h > 23 || mi < 0 || mi > 59 || se < 0 || se > 60) return false;
   out = daysFromCivil(y, mo, d) * 86400 + h * 3600 + mi * 60 + se;
   return true;
 }
@@ -108,7 +108,15 @@ inline Decision evaluate(const char* payload, size_t length, const Inputs& in, c
   if (!d.session && strcmp(action,"pulse")!=0 && strcmp(action,"stop")!=0) return reject(d,"unsupported_action");
   if (seen(st, id)) return reject(d, "duplicate");
 
-  if (strcmp(action,"stop")==0) { d.accept=true; d.stop=true; d.stopEpoch=in.now; int64_t issuedStop=0; if(parseIsoUtc(doc["issued_at"].as<const char*>(),issuedStop)&&issuedStop>d.stopEpoch)d.stopEpoch=issuedStop; d.reason="remote_stop"; return d; }
+  if (strcmp(action,"stop")==0) {
+    d.accept=true; d.stop=true; d.stopEpoch=in.now;
+    int64_t issuedStop=0;
+    if (parseIsoUtc(doc["issued_at"].as<const char*>(), issuedStop) && issuedStop > d.stopEpoch) {
+      const int64_t maxEpoch = in.now >= SYNCED_AFTER ? in.now + CLOCK_SKEW_S : d.stopEpoch;
+      d.stopEpoch = issuedStop > maxEpoch ? maxEpoch : issuedStop;
+    }
+    d.reason="remote_stop"; return d;
+  }
   if (!in.batteryOk) return reject(d,"battery_low");
   if (in.manualOff) return reject(d, "manual_off");
   if (!in.waterOk) return reject(d, "water_low");

@@ -2,6 +2,8 @@
 """Forward one AEROSENSE LoRa node to the gateway telemetry API."""
 
 import argparse
+import hashlib
+import hmac
 import json
 import logging
 import math
@@ -23,9 +25,21 @@ FIELDS = (
 )
 
 
-def parse_frame(raw, radio_node):
+def parse_frame(raw, radio_node, lora_key=""):
     try:
-        node, counter, *values = raw.decode("ascii").strip().split(",")
+        line = raw.decode("ascii").strip()
+        if lora_key:
+            if "#" not in line:
+                return None
+            body, tag = line.rsplit("#", 1)
+            expected = hmac.new(lora_key.encode("utf-8"), body.encode("ascii"), hashlib.sha256).hexdigest()[:16]
+            if not hmac.compare_digest(tag.lower(), expected):
+                logging.warning("LoRa HMAC tidak valid untuk %s", radio_node)
+                return None
+            line = body
+        elif "#" in line:
+            line, _ = line.rsplit("#", 1)
+        node, counter, *values = line.split(",")
         if node != radio_node or len(values) != len(FIELDS) or not counter.isdecimal():
             return None
         sequence = int(counter)
@@ -61,7 +75,7 @@ def upload(api, gateway, key, payload):
     for attempt in range(3):
         try:
             with opener.open(request, timeout=5) as response:
-                return response.status == 200
+                return 200 <= response.status < 300
         except HTTPError as error:
             logging.warning("API HTTP %s", error.code)
             if error.code != 429 and error.code < 500:
@@ -84,45 +98,51 @@ def main():
     parser.add_argument("--listen-only", action="store_true")
     args = parser.parse_args()
     key = os.environ.get("AEROSENSE_GATEWAY_KEY", "")
+    lora_key = os.environ.get("AEROSENSE_LORA_KEY", "")
     if not args.listen_only and (not key or urlsplit(args.api).scheme != "https"):
         parser.error("Mode upload memerlukan AEROSENSE_GATEWAY_KEY dan URL HTTPS")
 
     import serial
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    with serial.Serial(args.port, args.baud, timeout=2, write_timeout=1, exclusive=True) as radio:
-        logging.info("Mendengarkan %s @ %s, node %s", args.port, args.baud, args.radio_node)
-        boot_id, previous, delivered = uuid.uuid4().hex, None, False
-        while True:
-            raw = radio.read_until(b"\n", size=128)
-            if not raw.endswith(b"\n"):
-                if len(raw) == 128:
-                    radio.read_until(b"\n", size=128)
-                continue
-            frame = parse_frame(raw, args.radio_node)
-            if frame is None:
-                continue
-            sequence, metrics = frame
-            if sequence == previous and delivered:
-                continue
-            if previous is not None and sequence < previous:
-                boot_id = uuid.uuid4().hex
-            previous = sequence
-            delivered = False
-            logging.info("LoRa RX %s #%s %s", args.radio_node, sequence, metrics)
-            if args.listen_only:
-                delivered = True
-                continue
-            payload = {
-                "node_id": args.node_id,
-                "boot_id": boot_id,
-                "sequence": sequence,
-                "observed_at": datetime.now(timezone.utc).isoformat(),
-                "metrics": metrics,
-            }
-            delivered = upload(args.api, args.gateway_id, key, payload)
-            if delivered:
-                logging.info("API menerima %s #%s", args.node_id, sequence)
+    boot_id, previous, delivered = uuid.uuid4().hex, None, False
+    while True:
+        try:
+            with serial.Serial(args.port, args.baud, timeout=2, write_timeout=1, exclusive=True) as radio:
+                logging.info("Mendengarkan %s @ %s, node %s", args.port, args.baud, args.radio_node)
+                while True:
+                    raw = radio.read_until(b"\n", size=128)
+                    if not raw.endswith(b"\n"):
+                        if len(raw) == 128:
+                            radio.read_until(b"\n", size=128)
+                        continue
+                    frame = parse_frame(raw, args.radio_node, lora_key)
+                    if frame is None:
+                        continue
+                    sequence, metrics = frame
+                    if sequence == previous and delivered:
+                        continue
+                    if previous is not None and sequence < previous:
+                        boot_id = uuid.uuid4().hex
+                    previous = sequence
+                    delivered = False
+                    logging.info("LoRa RX %s #%s %s", args.radio_node, sequence, metrics)
+                    if args.listen_only:
+                        delivered = True
+                        continue
+                    payload = {
+                        "node_id": args.node_id,
+                        "boot_id": boot_id,
+                        "sequence": sequence,
+                        "observed_at": datetime.now(timezone.utc).isoformat(),
+                        "metrics": metrics,
+                    }
+                    delivered = upload(args.api, args.gateway_id, key, payload)
+                    if delivered:
+                        logging.info("API menerima %s #%s", args.node_id, sequence)
+        except serial.SerialException as error:
+            logging.warning("Serial terputus (%s), mencoba sambung ulang dalam 5 detik", error)
+            time.sleep(5)
 
 
 if __name__ == "__main__":

@@ -72,7 +72,7 @@ inline bool start(const NetworkSettings& settings, const char* command, const ch
   return false;
 }
 
-inline void publish(const char* topic, const char* body) {
-  if (connected) esp_mqtt_client_enqueue(client, topic, body, 0, 0, 1, true);
+inline void publish(const char* topic, const char* body, int qos = 1, bool retain = false) {
+  if (connected) esp_mqtt_client_enqueue(client, topic, body, 0, qos, retain ? 1 : 0, true);
 }
 }
