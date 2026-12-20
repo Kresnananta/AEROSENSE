@@ -102,7 +102,10 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
       : node
         ? `/v1/environment?node_id=${encodeURIComponent(node.id)}`
         : null;
-  const { data, error, loading, refresh } = useLiveData<EnvironmentResponse>(envUrl, 60000);
+  const { data: liveData, error, loading, refresh } = useLiveData<EnvironmentResponse>(envUrl, 60000);
+  const lastDataRef = useRef<EnvironmentResponse | null>(null);
+  if (liveData) lastDataRef.current = liveData;
+  const data = liveData ?? lastDataRef.current;
   const category = categories.some((c) => c.id === params.get("topic"))
     ? params.get("topic")!
     : "weather";

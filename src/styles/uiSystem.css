@@ -1375,6 +1375,10 @@ dialog.role-dialog {
   color: var(--ui-accent-ink);
 }
 
+body[data-scroll-locked] {
+  overflow-y: clip !important;
+}
+
 .app-shell .environment-hub {
   width: 100%;
   min-width: 0;
@@ -1405,8 +1409,8 @@ dialog.role-dialog {
   background: var(--ui-surface);
   border: 1px solid rgba(11, 65, 148, 0.16);
   border-radius: var(--radius-control);
-  height: 46px;
-  min-width: 46px;
+  height: 40px;
+  min-width: 40px;
   color: var(--ui-blue-hover);
 }
 
@@ -1442,8 +1446,11 @@ dialog.role-dialog {
 }
 
 .app-shell .environment-hub>.environment-nav .insight-topics button {
-  padding: 8px 10px;
-  font-size: 0.84rem;
+  padding: 7px 9px;
+  font-size: 0.8rem;
+  gap: 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 @media (min-width: 861px) {
@@ -1452,7 +1459,7 @@ dialog.role-dialog {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     padding: 8px 10px;
   }
 
@@ -1465,7 +1472,7 @@ dialog.role-dialog {
   }
 
   .app-shell .environment-hub>.environment-nav .sensor-select--light {
-    width: clamp(176px, 21vw, 240px);
+    width: clamp(142px, 15vw, 184px);
   }
 
   .app-shell .environment-hub>.environment-nav .topic-vignette {
@@ -1475,7 +1482,8 @@ dialog.role-dialog {
   }
 
   .app-shell .environment-hub>.environment-nav .insight-topics {
-    justify-content: flex-start;
+    justify-content: flex-end;
+    gap: 2px;
     max-width: 100%;
   }
 }
