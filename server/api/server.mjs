@@ -3,7 +3,13 @@ import { robotFaceRelay } from "./robotFaceRelay.mjs";
 import { nodeRoutes } from "./nodes.mjs";
 import http from "node:http";
 import { webRoutes } from "./web.mjs";
-import { canViewModel, nodeAccess, PUBLIC_NODE_FIELDS, simpleReading } from "./access.mjs";
+import {
+  canUseRobotScreen,
+  canViewModel,
+  nodeAccess,
+  PUBLIC_NODE_FIELDS,
+  simpleReading,
+} from "./access.mjs";
 import { browserVoiceRoutes, defaultStyle } from "./browserVoice.mjs";
 import { accountRoutes } from "./accounts.mjs";
 import { heatmapRoutes } from "./heatmap.mjs";
@@ -331,6 +337,23 @@ async function deliver(j, nativeAudio) {
 }
 
 const buckets = new Map();
+const MAX_BUCKETS = 10000;
+function clientIp(req) {
+  const real = req.headers?.["x-real-ip"];
+  if (typeof real === "string" && real.trim()) return real.trim();
+  const fwd = req.headers?.["x-forwarded-for"];
+  if (typeof fwd === "string" && fwd.trim()) {
+    const parts = fwd.split(",").map((s) => s.trim()).filter(Boolean);
+    if (parts.length) return parts[parts.length - 1];
+  }
+  return req.socket?.remoteAddress || "unknown";
+}
+function sweepBuckets() {
+  const now = Date.now();
+  for (const [k, v] of buckets) if (v.until < now) buckets.delete(k);
+}
+const bucketSweepTimer = setInterval(sweepBuckets, 60000);
+bucketSweepTimer.unref();
 function rate(key, max, period = 60000) {
   const now = Date.now();
   let b = buckets.get(key);
@@ -338,15 +361,33 @@ function rate(key, max, period = 60000) {
   if (++b.count > max)
     throw Object.assign(new Error("Terlalu banyak permintaan"), {
       status: 429,
+      publicMessage: "Terlalu banyak permintaan. Coba lagi sebentar.",
     });
+  buckets.delete(key);
   buckets.set(key, b);
-
-  if (buckets.size > 10000) for (const [k, v] of buckets) if (v.until < now) buckets.delete(k);
+  while (buckets.size > MAX_BUCKETS) {
+    const oldest = buckets.keys().next().value;
+    if (oldest === undefined) break;
+    buckets.delete(oldest);
+  }
 }
+const JWT_SHAPE = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/;
 async function user(req) {
   const token = req.headers.authorization;
   if (!token?.startsWith("Bearer "))
-    throw Object.assign(new Error("Login diperlukan"), { status: 401 });
+    throw Object.assign(new Error("Login diperlukan"), {
+      status: 401,
+      publicMessage: "Login diperlukan",
+    });
+  const jwt = token.slice(7).trim();
+  if (!JWT_SHAPE.test(jwt)) {
+    rate("auth-bad:" + clientIp(req), 20);
+    throw Object.assign(new Error("Sesi tidak valid"), {
+      status: 401,
+      publicMessage: "Sesi tidak valid",
+    });
+  }
+  rate("auth-ip:" + clientIp(req), 240);
   const u = await request(e.SUPABASE_URL + "/auth/v1/user", {
     headers: { apikey: e.SUPABASE_ANON_KEY, Authorization: token },
   });
@@ -362,10 +403,11 @@ async function reader(u, nodeId) {
 }
 function device(req, type) {
   const id = req.headers["x-device-id"];
-  const d = devices[id];
+  const d = typeof id === "string" && Object.hasOwn(devices, id) ? devices[id] : null;
   if (!d || d.type !== type || !equal(req.headers["x-device-key"], d.key))
     throw Object.assign(new Error("Perangkat tidak diizinkan"), {
       status: 401,
+      publicMessage: "Perangkat tidak diizinkan",
     });
   rate(type + ":" + id, type === "robot" ? 180 : 120);
   return { ...d, id };
@@ -476,7 +518,17 @@ async function inbox(j) {
     { phone, last_inbound_at: new Date(inboundTime).toISOString() },
     "resolution=merge-duplicates,return=representation",
   );
-  const text = m.type === "text" ? m.text?.body : "";
+  const text =
+    m.type === "text"
+      ? m.text?.body || ""
+      : m.type === "interactive"
+        ? m.interactive?.list_reply?.title ||
+          m.interactive?.button_reply?.title ||
+          m.interactive?.list_reply?.id ||
+          m.interactive?.button_reply?.id ||
+          m.text?.body ||
+          ""
+        : "";
   if (/^(STOP|BERHENTI)$/i.test(text.trim())) {
     await db("ae_subscriptions", "phone=eq." + filter(phone), "PATCH", {
       active: false,
@@ -964,10 +1016,10 @@ const voiceRoutes = browserVoiceRoutes({
 });
 const accounts = accountRoutes({ db, one, rpc, user, send, filter, rawBody, rate, request });
 const openMeteo = openMeteoRequest({ request });
-const heatmap = heatmapRoutes({ send, rate, request: openMeteo });
+const heatmap = heatmapRoutes({ send, rate, request: openMeteo, clientIp });
 const weather = weatherService({ request, openMeteo });
-const weatherApi = weatherRoutes({ service: weather, send, rate });
-const guestChat = guestChatRoutes({ one, filter, enqueue, rawBody, send, rate });
+const weatherApi = weatherRoutes({ service: weather, send, rate, clientIp });
+const guestChat = guestChatRoutes({ one, filter, enqueue, rawBody, send, rate, clientIp });
 const browserRoutes = webRoutes({
   db,
   one,
@@ -978,6 +1030,8 @@ const browserRoutes = webRoutes({
   filter,
   env: e,
   openMeteo,
+  rate,
+  clientIp,
 });
 const sprinklerRoutes = actuatorRoutes({
   db,
@@ -992,23 +1046,38 @@ const sprinklerRoutes = actuatorRoutes({
   env: e,
   equal,
 });
+let disastersCache = { data: null, until: 0 };
 const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, "http://localhost");
-  const path = url.pathname;
-  const origin = req.headers.origin;
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "DENY");
+  let url;
+  let path = "/";
+  try {
+    url = new URL(req.url || "/", "http://localhost");
+    path = url.pathname;
+  } catch {
+    return send(res, 400, { error: "URL tidak valid" });
+  }
+  const origin = req.headers.origin;
   if (origin && (e.WEB_ORIGINS || "").split(",").includes(origin)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Vary", "Origin");
-    res.setHeader("Access-Control-Allow-Headers", "Authorization,Content-Type,Idempotency-Key");
-    res.setHeader("Access-Control-Allow-Methods", "GET,POST,PATCH,DELETE,OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Authorization,Content-Type,Idempotency-Key,X-Guest-Token");
+    res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
   } else if (origin) return send(res, 403, { error: "Origin not allowed" });
   if (req.method === "OPTIONS") return send(res, 204, null);
   try {
     if (path === "/health") return send(res, 200, { status: "ok" });
     if (path.startsWith("/v1/")) res.setHeader("Cache-Control", "no-store");
-    if (path === "/v1/disasters" && req.method === "GET") return send(res, 200, await news.read());
+    if (path === "/v1/disasters" && req.method === "GET") {
+      rate("disasters:" + clientIp(req), 40);
+      if (disastersCache.data && disastersCache.until > Date.now()) {
+        return send(res, 200, disastersCache.data);
+      }
+      const data = await news.read();
+      disastersCache = { data, until: Date.now() + 15000 };
+      return send(res, 200, data);
+    }
     if (await faceRelay(req, res, url)) return;
     if (await registrationRoutes(req, res, url)) return;
     if (await voiceRoutes(req, res, url)) return;
@@ -1162,8 +1231,17 @@ const server = http.createServer(async (req, res) => {
         });
       }
       if (path === "/v1/latest" && req.method === "GET") {
-        await reader(u, nodeId);
-        return send(res, 200, { data: await context([nodeId]) });
+        const n = await reader(u, nodeId);
+        const rows = await context([nodeId]);
+        return send(res, 200, {
+          data: canViewModel(n.member_role)
+            ? rows
+            : rows.map((row) => ({
+                ...row,
+                gru: null,
+                quality: { invalid: row.quality?.invalid === true },
+              })),
+        });
       }
       if (path === "/v1/history" && req.method === "GET") {
         const n = await reader(u, nodeId);
@@ -1199,12 +1277,25 @@ const server = http.createServer(async (req, res) => {
             u.id +
             "&kind=in.(web_chat,robot_chat)&select=id,status,result,node_ids:body->node_ids",
         );
-        if (j) await Promise.all((j.node_ids || j.body?.node_ids || []).map((node) => reader(u, node)));
+        const nodeIds = j ? j.node_ids || j.body?.node_ids || [] : [];
+        const allowedNodes = j ? await Promise.all(nodeIds.map((node) => reader(u, node))) : [];
+        const allowModel = allowedNodes.every((n) => canViewModel(n.member_role));
+        const safeResult =
+          j?.result && !allowModel && Array.isArray(j.result.sensor_context)
+            ? {
+                ...j.result,
+                sensor_context: j.result.sensor_context.map((row) => ({
+                  ...row,
+                  gru: null,
+                  quality: { invalid: row?.quality?.invalid === true },
+                })),
+              }
+            : j?.result;
         return j
           ? send(res, 200, {
               id: j.id,
               status: j.status,
-              result: j.result,
+              result: safeResult,
               error: j.status === "failed" ? "Permintaan belum dapat diproses" : null,
             })
           : send(res, 404, { error: "Not found" });
@@ -1316,7 +1407,9 @@ const server = http.createServer(async (req, res) => {
         if (path === "/v1/robot/touch") {
           const rob = await one("ae_robots", "id=eq." + filter(p.robot_id));
           if (!rob?.enabled) return send(res, 404, { error: "Robot not available" });
-          await member(u, rob.node_id);
+          const n = await member(u, rob.node_id);
+          if (!canUseRobotScreen(n.member_role))
+            return send(res, 403, { error: "Interaksi robot hanya tersedia untuk akun robot, operator, dan admin." });
           rate("robot-chat:" + u.id, 8);
           const key = req.headers["idempotency-key"] || randomUUID();
           if (!/^[a-zA-Z0-9_-]{1,80}$/.test(key)) throw new Error("Invalid idempotency key");
@@ -1337,7 +1430,9 @@ const server = http.createServer(async (req, res) => {
           rate("listen:" + u.id, 6);
           const rob = await one("ae_robots", "id=eq." + filter(p.robot_id));
           if (!rob?.enabled) return send(res, 404, { error: "Robot not available" });
-          await member(u, rob.node_id);
+          const n = await member(u, rob.node_id);
+          if (!canUseRobotScreen(n.member_role))
+            return send(res, 403, { error: "Aktivasi mikrofon robot hanya tersedia untuk akun robot, operator, dan admin." });
           const rows = await db("ae_commands", "", "POST", {
             robot_id: rob.id,
             dedupe_key: "listen:" + randomUUID(),
@@ -1382,7 +1477,7 @@ const server = http.createServer(async (req, res) => {
       }),
     );
     if (!res.headersSent)
-      send(res, err.status && err.status >= 400 && err.status < 600 ? err.status : 400, {
+      send(res, err.status && err.status >= 400 && err.status < 600 ? err.status : 500, {
         error:
           typeof err.publicMessage === "string"
             ? err.publicMessage
@@ -1420,6 +1515,7 @@ const moodTimer =
 server.on("close", () => {
   clearInterval(newsTimer);
   clearInterval(moodTimer);
+  clearInterval(bucketSweepTimer);
 });
 server.listen(Number(e.PORT || 8080), "0.0.0.0", () =>
   console.log("AEROSENSE API listening on " + (e.PORT || 8080)),

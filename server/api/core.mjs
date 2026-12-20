@@ -53,7 +53,7 @@ export function validateTelemetry(p, node, now = Date.now()) {
     throw new Error("Metrics tidak valid");
   for (const [key, value] of Object.entries(p.metrics)) {
     if (
-      !LIMITS[key] ||
+      !Object.hasOwn(LIMITS, key) ||
       typeof value !== "number" ||
       !Number.isFinite(value) ||
       value < LIMITS[key][0] ||
@@ -75,7 +75,7 @@ export function validateTelemetry(p, node, now = Date.now()) {
     if (
       p.gru.input_features != null &&
       (!Array.isArray(p.gru.input_features.names) ||
-        p.gru.input_features.names.some((k) => !LIMITS[k]))
+        p.gru.input_features.names.some((k) => !Object.hasOwn(LIMITS, k)))
     )
       throw new Error("Invalid feature names");
     for (const key of ["input_features", "normalized_input"]) {

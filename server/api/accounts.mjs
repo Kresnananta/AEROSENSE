@@ -1,4 +1,5 @@
-const fail = (message, status = 400) => Object.assign(new Error(message), { status });
+const fail = (message, status = 400) =>
+  Object.assign(new Error(message), { status, publicMessage: message });
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const REQUESTABLE_ROLES = ["operator", "auditor", "admin"];
 const EDITABLE_ROLES = ["viewer", "robot", "operator", "auditor"];
@@ -104,7 +105,7 @@ export function accountRoutes({ db, one, rpc, user, send, filter, rawBody, rate,
     if (path === "/v1/geocode" && req.method === "GET") {
       const q = text(url.searchParams.get("q"), 160);
       if (!q || q.length < 3) throw fail("Ketik minimal 3 huruf alamat.");
-      const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "").split(",")[0];
+      const ip = String(req.headers["x-real-ip"] || req.socket?.remoteAddress || "unknown").trim();
       rate("geo:" + ip, 20);
       const key = q.toLowerCase();
       const hit = geoCache.get(key);

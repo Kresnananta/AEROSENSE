@@ -1,7 +1,8 @@
 import { canManage } from "./access.mjs";
 
 const idPattern = /^[a-zA-Z0-9_-]{1,40}$/;
-const fail = (message, status = 400) => Object.assign(new Error(message), { status });
+const fail = (message, status = 400) =>
+  Object.assign(new Error(message), { status, publicMessage: message });
 
 export function nodeRoutes({ db, user, send, filter, rawBody, rate, devices }) {
   return async (req, res, url) => {
@@ -15,8 +16,13 @@ export function nodeRoutes({ db, user, send, filter, rawBody, rate, devices }) {
       canManage(m.role),
     );
     if (!memberships.length) throw fail("Hanya pengelola lokasi yang dapat menambah node.", 403);
+    const allowedLocationIds = new Set(memberships.map((m) => m.location_id));
     const gateways = Object.entries(devices)
-      .filter(([, d]) => d.type === "gateway")
+      .filter(
+        ([, d]) =>
+          d.type === "gateway" &&
+          (!d.location_id || allowedLocationIds.has(d.location_id)),
+      )
       .map(([id]) => id);
     if (options) {
       const nodes = await db(
@@ -81,6 +87,9 @@ export function nodeRoutes({ db, user, send, filter, rawBody, rate, devices }) {
       typeof p.public_read !== "boolean"
     )
       throw fail("Periksa identitas, gateway, dan koordinat node.");
+    const gatewayConfig = Object.hasOwn(devices, p.gateway_id) ? devices[p.gateway_id] : null;
+    if (gatewayConfig?.location_id && gatewayConfig.location_id !== membership.location_id)
+      throw fail("Gateway ini terikat pada lokasi lain.", 403);
     if (p.public_read && membership.role !== "admin")
       throw fail("Publikasi lokasi hanya dapat dilakukan admin.", 403);
     let rows;

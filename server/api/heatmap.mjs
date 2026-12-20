@@ -86,7 +86,7 @@ export function heatGrid(south, west, north, east, minStep = 0.1) {
   return { south: r(firstRow * step), west: r(firstCol * step), step: r(step), rows, cols };
 }
 
-export function heatmapRoutes({ send, rate, request, now = Date.now }) {
+export function heatmapRoutes({ send, rate, request, now = Date.now, clientIp }) {
   const cache = new Map();
   const pending = new Map();
   const reservations = [];
@@ -158,7 +158,9 @@ export function heatmapRoutes({ send, rate, request, now = Date.now }) {
     const canServePartial = freshCount >= Math.ceil(points.length * 0.5);
     let fetchError = null;
     if (missing.length) {
-      const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "").split(",")[0];
+      const ip = clientIp
+        ? clientIp(req)
+        : String(req.headers["x-real-ip"] || req.socket?.remoteAddress || "unknown").trim();
       const newPoints = [...new Map(missing.filter(({ key }) => !pending.has(key)).map((point) => [point.key, point])).values()];
       if (newPoints.length) {
         try {

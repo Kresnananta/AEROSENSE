@@ -1,4 +1,5 @@
-const fail = (message, status = 400) => Object.assign(new Error(message), { status });
+const fail = (message, status = 400) =>
+  Object.assign(new Error(message), { status, publicMessage: message });
 
 const WMO = [
   [[0], "Cerah", "clear"],
@@ -471,9 +472,11 @@ export function weatherService({ request, now = Date.now, openMeteo = openMeteoR
   return { outlook, hazards };
 }
 
-export function weatherRoutes({ service, send, rate }) {
+export function weatherRoutes({ service, send, rate, clientIp }) {
   return async (req, res, url) => {
-    const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "").split(",")[0];
+    const ip = clientIp
+      ? clientIp(req)
+      : String(req.headers["x-real-ip"] || req.socket?.remoteAddress || "unknown").trim();
     if (url.pathname === "/v1/weather" && req.method === "GET") {
       const lat = Number(url.searchParams.get("lat")),
         lng = Number(url.searchParams.get("lng"));

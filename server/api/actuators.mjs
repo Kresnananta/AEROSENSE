@@ -3,7 +3,7 @@ import { canManage } from "./access.mjs";
 const idPattern = /^[a-z0-9-]{1,40}$/;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const fail = (message, status = 400) => {
-  throw Object.assign(Error(message), { status });
+  throw Object.assign(Error(message), { status, publicMessage: message });
 };
 export function actuatorView(a, commands = [], now = Date.now()) {
   const online =

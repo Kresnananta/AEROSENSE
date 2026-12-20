@@ -18,12 +18,12 @@ const reportScope = {
   excludes: ["esg_rating", "regulatory_compliance", "corporate_emissions_inventory"],
 };
 
-export function webRoutes({ db, one, user, member, reader = member, send, filter, env, openMeteo }) {
+export function webRoutes({ db, one, user, member, reader = member, send, filter, env, openMeteo, rate, clientIp }) {
   return async (req, res, url) => {
     const path = url.pathname;
     if (
       await publicMonitoring(
-        { db, one, send, filter, readEnvironment, readEnvironmentForPoint, openMeteo },
+        { db, one, send, filter, readEnvironment, readEnvironmentForPoint, openMeteo, rate, clientIp },
         req,
         res,
         url,
@@ -267,12 +267,22 @@ export async function readEnvironment({ db, one, node }, now = Date.now()) {
 }
 
 const pointEnvCache = new Map();
+const pointEnvPending = new Map();
 
 export async function readEnvironmentForPoint({ lat, lng, openMeteo }, now = Date.now()) {
   if (!openMeteo) throw Object.assign(new Error("Layanan cuaca wilayah belum aktif"), { status: 503 });
   const cacheKey = `${lat.toFixed(2)},${lng.toFixed(2)}`;
   const cached = pointEnvCache.get(cacheKey);
   if (cached && cached.until > now) return cached.value;
+  if (pointEnvPending.has(cacheKey)) return pointEnvPending.get(cacheKey);
+  const task = loadEnvironmentForPoint({ lat, lng, openMeteo }, cacheKey, now).finally(() => {
+    pointEnvPending.delete(cacheKey);
+  });
+  pointEnvPending.set(cacheKey, task);
+  return task;
+}
+
+async function loadEnvironmentForPoint({ lat, lng, openMeteo }, cacheKey, now) {
 
   const areaId = "user-location";
   const area = {

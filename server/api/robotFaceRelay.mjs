@@ -1,9 +1,10 @@
-﻿import { canUseRobotScreen } from "./access.mjs";
+import { canUseRobotScreen } from "./access.mjs";
 
 export function robotFaceRelay({ user, db, filter, rawBody, send, rate }) {
   const screens = new Map();
   const lastState = new Map();
-  const fail = (message, status) => Object.assign(new Error(message), { status });
+  const fail = (message, status) =>
+    Object.assign(new Error(message), { status, publicMessage: message });
   async function authorize(req) {
     const account = await user(req);
     const roles = await db("ae_members", "user_id=eq." + filter(account.id));
@@ -76,11 +77,18 @@ export function robotFaceRelay({ user, db, filter, rawBody, send, rate }) {
         event.audioBase64 = body.audioBase64;
         event.mime = "audio/wav";
       }
-      if (event.action === "wake" || event.action === "sleep")
+      if (event.action === "wake" || event.action === "sleep") {
+        lastState.delete(scope);
         lastState.set(scope, { action: event.action, monitorOnly: true });
+        while (lastState.size > 200) {
+          const oldest = lastState.keys().next().value;
+          if (oldest === undefined) break;
+          lastState.delete(oldest);
+        }
+      }
       const packet = `data: ${JSON.stringify(event)}\n\n`;
       for (const screen of clients) {
-        if (screen.writableLength > 2000000) screen.end();
+        if (screen.writableLength > 2000000) screen.destroy();
         else screen.write(packet);
       }
       send(res, 202, {

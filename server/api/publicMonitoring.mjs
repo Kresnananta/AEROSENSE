@@ -28,17 +28,29 @@ const context = (row) =>
     : null;
 const allowed = new Set(["dashboard", "nodes", "history", "rules", "alerts", "environment"]);
 
-export async function publicMonitoring({ db, one, send, filter, readEnvironment, readEnvironmentForPoint, openMeteo }, req, res, url) {
+const publicDashboardCache = new Map();
+
+export async function publicMonitoring(
+  { db, one, send, filter, readEnvironment, readEnvironmentForPoint, openMeteo, rate, clientIp },
+  req,
+  res,
+  url,
+) {
   const resource = url.pathname.slice("/v1/public/".length);
   if (!url.pathname.startsWith("/v1/public/")) return false;
   if (req.method !== "GET" || !allowed.has(resource)) {
     send(res, 404, { error: "Not found" });
     return true;
   }
+  const ip = clientIp
+    ? clientIp(req)
+    : String(req.headers["x-real-ip"] || req.socket?.remoteAddress || "unknown").trim();
+  if (rate) rate("pub:" + ip, 60);
   if (resource === "environment") {
     const latParam = url.searchParams.get("lat");
     const lngParam = url.searchParams.get("lng");
     if (latParam !== null && lngParam !== null && readEnvironmentForPoint) {
+      if (rate) rate("pub-env:" + ip, 20);
       const lat = Number(latParam);
       const lng = Number(lngParam);
       if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -85 || lat > 85 || lng < -180 || lng > 180) {
@@ -53,6 +65,14 @@ export async function publicMonitoring({ db, one, send, filter, readEnvironment,
   if (!["dashboard", "nodes"].includes(resource) && (!id || !/^[a-zA-Z0-9_-]{1,40}$/.test(id))) {
     send(res, 400, { error: "Pilih node publik terlebih dahulu" });
     return true;
+  }
+  const cacheKey = id || "__all__";
+  if (["dashboard", "nodes"].includes(resource)) {
+    const cached = publicDashboardCache.get(cacheKey);
+    if (cached && cached.until > Date.now()) {
+      send(res, 200, cached.payload);
+      return true;
+    }
   }
   const nodes = (
     await db("ae_nodes", "public_read=eq.true&enabled=eq.true" + (id ? "&id=eq." + filter(id) : ""))
@@ -79,7 +99,11 @@ export async function publicMonitoring({ db, one, send, filter, readEnvironment,
           Number(!b.latest?.reading_id || !!b.latest?.stale) ||
         (Date.parse(b.latest?.observed_at) || 0) - (Date.parse(a.latest?.observed_at) || 0),
     );
-    send(res, 200, { nodes: data, refreshed_at: new Date().toISOString() });
+    const payload = { nodes: data, refreshed_at: new Date().toISOString() };
+    if (publicDashboardCache.size >= 100)
+      publicDashboardCache.delete(publicDashboardCache.keys().next().value);
+    publicDashboardCache.set(cacheKey, { payload, until: Date.now() + 15000 });
+    send(res, 200, payload);
     return true;
   }
   const node = nodes[0];
