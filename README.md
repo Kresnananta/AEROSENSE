@@ -46,3 +46,7 @@ npm --prefix aerobot/display run check
 python -m unittest discover -s gateway/lora-receiver/tests -v
 python -m unittest discover -s gateway/lora-receiver/tests -v
 ```
+
+## Dokumentasi Lengkap
+
+Lihat [Panduan Penggunaan Monorepo](docs/repo-guide.md) untuk cara mengakses, mengonfigurasi, menjalankan, menguji, dan melakukan deployment setiap proyek (`web`, `firmware`, `aerobot`, `gateway`, `packages`, dan `infra`).
