@@ -18,11 +18,11 @@ jobs:
           node-version: "22"
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec tsc -b --noEmit
+      - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm build
-      - run: npm --prefix server test
-      - run: npm --prefix robot-display run check
+      - run: pnpm test:backend
+      - run: pnpm test:robot
 
   python-edge:
     runs-on: ubuntu-latest
@@ -31,5 +31,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m py_compile gateway/lora_receiver.py aerobot-vision/aerobot_vision/sse_server.py
-      - run: python -m unittest discover -s gateway/tests -v
+      - run: python -m py_compile gateway/lora-receiver/lora_receiver.py gateway/raspi-gru/*.py aerobot/vision/aerobot_vision/*.py
+      - run: python -m unittest discover -s gateway/lora-receiver/tests -v

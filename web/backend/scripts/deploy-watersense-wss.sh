@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../../.."
 
 broker=aerosense-mqtt
 config=/mosquitto/config/mosquitto.conf
 baseline=$(git show c3553a0:deploy/mqtt/mosquitto.conf)
 installed=$(docker exec "$broker" cat "$config")
-if [[ "$installed" != "$baseline" && "$installed" != "$(cat deploy/mqtt/mosquitto.conf)" ]]; then
+if [[ "$installed" != "$baseline" && "$installed" != "$(cat infra/mqtt/mosquitto.conf)" ]]; then
   echo "Konfigurasi broker berbeda dari versi AEROSENSE. Periksa perubahan lokal sebelum memasang WSS." >&2
   exit 1
 fi
 
-docker compose build web
+docker compose -f infra/compose/compose.web.yaml build web
 backup=$(mktemp -d)
 trap 'rm -f "$backup/mosquitto.conf"; rmdir "$backup"' EXIT
 docker cp "$broker:$config" "$backup/mosquitto.conf"
-docker cp deploy/mqtt/mosquitto.conf "$broker:/tmp/watersense-mosquitto.conf"
+docker cp infra/mqtt/mosquitto.conf "$broker:/tmp/watersense-mosquitto.conf"
 docker exec -i -u 0 "$broker" sh -se <<'SH'
 cd /mosquitto/config
 sed '/^n8n-aerosense:/d' passwd > device-passwd.new
@@ -38,7 +38,7 @@ if ! docker restart "$broker" || ! (for _ in {1..8}; do listener_ready && exit 0
   exit 1
 fi
 
-docker compose up -d --no-build web
+docker compose -f infra/compose/compose.web.yaml up -d --no-build web
 curl --fail --max-time 5 --retry 5 --retry-delay 1 --retry-all-errors http://127.0.0.1:8082/api/health
 
 status=$(curl --silent --http1.1 --max-time 3 --output /dev/null --write-out '%{http_code}' \

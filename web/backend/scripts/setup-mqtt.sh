@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
-repo="$(cd "$(dirname "$0")/../.." && pwd)"
+repo="$(cd "$(dirname "$0")/../../.." && pwd)"
 mqtt_home="${MQTT_HOME:-$HOME/aerosense-mqtt}"
 image="eclipse-mosquitto:2.0.20"
 rotate=false
 if [[ "${1:-}" == "--rotate" ]]; then rotate=true; shift; fi
-[[ $# -ge 1 ]] || { echo "Usage: bash server/scripts/setup-mqtt.sh ACTUATOR_ID [ACTUATOR_ID ...]" >&2; exit 1; }
+[[ $# -ge 1 ]] || { echo "Usage: bash web/backend/scripts/setup-mqtt.sh ACTUATOR_ID [ACTUATOR_ID ...]" >&2; exit 1; }
 for id in "$@"; do
   [[ "$id" =~ ^[a-z0-9-]{1,40}$ ]] || { echo "actuator_id tidak valid: $id (pakai huruf kecil, angka, dan tanda -)" >&2; exit 1; }
   [[ "$id" != "n8n-aerosense" ]] || { echo "Nama n8n-aerosense dipakai n8n." >&2; exit 1; }
@@ -30,7 +30,7 @@ while IFS='=' read -r key value; do
   user="$(echo "${key#MQTT_PASSWORD_}" | tr 'A-Z_' 'a-z-')"
   args+=("$user" "$value")
 done < "$creds"
-docker run --rm -i -v "$mqtt_home/config:/mosquitto/config" -v "$repo/deploy/mqtt:/src:ro" -v "$mqtt_home/data:/mosquitto/data" "$image" sh -s "${args[@]}" <<'SH'
+docker run --rm -i -v "$mqtt_home/config:/mosquitto/config" -v "$repo/infra/mqtt:/src:ro" -v "$mqtt_home/data:/mosquitto/data" "$image" sh -s "${args[@]}" <<'SH'
 set -e
 cp /src/mosquitto.conf /src/acl /mosquitto/config/
 rm -f /mosquitto/config/passwd
@@ -42,10 +42,10 @@ chown -R mosquitto:mosquitto /mosquitto/config /mosquitto/data
 chmod 0700 /mosquitto/config/passwd /mosquitto/config/device-passwd /mosquitto/config/acl
 SH
 export MQTT_HOME="$mqtt_home"
-docker compose -f "$repo/deploy/mqtt/compose.yaml" up -d
+docker compose -f "$repo/infra/compose/compose.mqtt.yaml" up -d
 docker restart aerosense-mqtt >/dev/null  # reload passwd and acl
 sleep 2
-docker compose -f "$repo/deploy/mqtt/compose.yaml" ps || true
+docker compose -f "$repo/infra/compose/compose.mqtt.yaml" ps || true
 docker logs --tail 5 aerosense-mqtt 2>&1 || true
 echo
 echo "Broker berjalan. Host untuk n8n: aerosense-mqtt port 1883. Host untuk ESP32: IP LAN server ini port 1883."

@@ -36,12 +36,13 @@ pnpm install
 pnpm dev
 
 # Typecheck, lint & production build
-pnpm exec tsc -b --noEmit
+pnpm typecheck
 pnpm lint
 pnpm build
 
 # Jalankan seluruh test otomatis
 npm --prefix web/backend test
 npm --prefix aerobot/display run check
+python -m unittest discover -s gateway/lora-receiver/tests -v
 python -m unittest discover -s gateway/lora-receiver/tests -v
 ```

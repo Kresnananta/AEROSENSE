@@ -11,5 +11,5 @@ COPY aerobot/display/screen ./aerobot/display/screen
 RUN pnpm --filter @aerosense/web-frontend build && chmod -R a+rX web/frontend/dist
 
 FROM nginx:alpine
-COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
+COPY infra/nginx/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/web/frontend/dist /usr/share/nginx/html

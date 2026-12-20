@@ -9,7 +9,7 @@ function arg(name) {
 
 async function loadEnv() {
   for (const candidate of [
-    path.resolve("server/.env"),
+    path.resolve("web/backend/.env"),
     path.resolve(".env"),
     path.resolve(".env.local"),
   ]) {

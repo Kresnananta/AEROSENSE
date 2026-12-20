@@ -2,7 +2,7 @@ name: aerosense-web
 services:
   web:
     build:
-      context: .
+      context: ../..
       dockerfile: web/frontend/Dockerfile
     restart: unless-stopped
     ports:

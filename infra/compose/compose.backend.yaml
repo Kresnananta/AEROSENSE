@@ -2,9 +2,9 @@ name: aerosense-backend
 services:
   aerosense-api:
     build:
-      context: ..
+      context: ../..
       dockerfile: web/backend/Dockerfile
-    env_file: .env
+    env_file: ../../web/backend/.env
     restart: unless-stopped
     ports:
       - "127.0.0.1:8080:8080"

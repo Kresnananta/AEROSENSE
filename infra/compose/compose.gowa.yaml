@@ -7,7 +7,7 @@ services:
     environment:
       APP_PORT: "3000"
       APP_DEBUG: "false"
-      APP_BASIC_AUTH: "${GOWA_BASIC_AUTH:?Run scripts/setup-gowa.sh install}"
+      APP_BASIC_AUTH: "${GOWA_BASIC_AUTH:?Run web/backend/scripts/setup-gowa.sh install}"
       WHATSAPP_WEBHOOK: http://aerosense-api:8080/webhooks/gowa
       WHATSAPP_WEBHOOK_SECRET: "${GOWA_WEBHOOK_SECRET:?Generate a webhook secret}"
       WHATSAPP_WEBHOOK_EVENTS: message,message.ack

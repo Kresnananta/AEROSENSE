@@ -1,4 +1,4 @@
-# MQTT broker for AEROSENSE actuators (mist sprinkler). Started by server/scripts/setup-mqtt.sh.
+# MQTT broker for AEROSENSE actuators (mist sprinkler). Started by web/backend/scripts/setup-mqtt.sh.
 name: aerosense-mqtt
 services:
   mqtt:
