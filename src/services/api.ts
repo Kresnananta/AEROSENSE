@@ -2,6 +2,7 @@ import { API_CONFIG } from "@/lib/constants";
 import { getSupabase } from "./supabase";
 import { DEMO_MODE } from "@/lib/demoMode";
 import { visibleSensorResponse } from "@/lib/sensorPresentation";
+import { withTimeoutSignal } from "@/lib/abortSignal";
 
 export async function apiRequest<T>(
   endpoint: string,
@@ -43,7 +44,7 @@ export async function apiRequest<T>(
     response = await fetch(`${API_CONFIG.baseUrl}${endpoint}`, {
       ...options,
       headers,
-      signal: options.signal ?? AbortSignal.timeout(20000),
+      signal: withTimeoutSignal(20000, options.signal ?? undefined),
     });
   } catch (error) {
     if (error instanceof Error && error.name === "TimeoutError")

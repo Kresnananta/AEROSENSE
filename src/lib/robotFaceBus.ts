@@ -1,4 +1,4 @@
-﻿import { apiRequest } from "@/services/api";
+import { apiRequest } from "@/services/api";
 import { clockOffset, envelopeFor } from "../../robot-display/screen/timeline.js";
 
 let channel: BroadcastChannel | undefined;
@@ -49,9 +49,10 @@ export function publishRobotFace(
     .then(async () => {
       if (cloudOwner !== userId || cloudRobot !== robot) return;
       const robotState = event.action === "wake" || event.action === "sleep";
+      const encodedRobot = encodeURIComponent(cloudRobot);
       if (!robotState && (!cloudConnected || Date.now() - checkedAt > 5000)) {
         const status = await apiRequest<{ connected: boolean }>(
-          "/v1/robot-face/status?robot_id=" + robot,
+          "/v1/robot-face/status?robot_id=" + encodedRobot,
           { signal: AbortSignal.timeout(1500) },
         );
         cloudConnected = status.connected;
@@ -69,7 +70,7 @@ export function publishRobotFace(
         });
       }
       if (cloudOwner !== userId) return;
-      await apiRequest("/v1/robot-face/events?robot_id=" + robot, {
+      await apiRequest("/v1/robot-face/events?robot_id=" + encodedRobot, {
         method: "POST",
         signal: AbortSignal.timeout(1500),
         body: JSON.stringify({
@@ -103,10 +104,11 @@ export async function prepareRobotFaceSpeech(
   clearTimeout(timer!);
   if (!ready) return;
   if (signal.aborted || cloudOwner !== userId || robot !== cloudRobot) return;
+  const encodedRobot = encodeURIComponent(cloudRobot);
   const statusRequest =
     cloudConnected && Date.now() - checkedAt < 5000
       ? Promise.resolve({ connected: true })
-      : apiRequest<{ connected: boolean }>("/v1/robot-face/status?robot_id=" + robot, {
+      : apiRequest<{ connected: boolean }>("/v1/robot-face/status?robot_id=" + encodedRobot, {
           signal: AbortSignal.any([signal, AbortSignal.timeout(1500)]),
         }).catch(() => null);
   let buffer: AudioBuffer;
@@ -131,7 +133,7 @@ export async function prepareRobotFaceSpeech(
     start_at?: number;
     received_at: number;
     server_time: number;
-  }>("/v1/robot-face/events?robot_id=" + robot, {
+  }>("/v1/robot-face/events?robot_id=" + encodedRobot, {
     method: "POST",
     body: JSON.stringify({ owner_id: userId, action: "speak", text, envelope, emotion }),
     signal: AbortSignal.any([signal, AbortSignal.timeout(1500)]),
@@ -139,8 +141,9 @@ export async function prepareRobotFaceSpeech(
   const received = Date.now();
   if (!timing?.screens || !timing.start_at || signal.aborted) return;
   const offset = clockOffset(sent, received, timing.received_at, timing.server_time);
+  const waitMs = Math.min(5000, Math.max(0, timing.start_at! - offset - Date.now()));
   await new Promise<void>((resolve, reject) => {
-    const timer = setTimeout(done, Math.max(0, timing.start_at! - offset - Date.now()));
+    const timer = setTimeout(done, waitMs);
     function done() {
       signal.removeEventListener("abort", abort);
       resolve();

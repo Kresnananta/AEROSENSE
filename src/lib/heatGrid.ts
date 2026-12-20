@@ -13,13 +13,15 @@ export type Grid = {
 };
 
 export function filledGrid(values: (number | null)[][]) {
-  const nilaiTersedia = values.flat().filter((value): value is number => typeof value === "number");
+  const nilaiTersedia = values
+    .flat()
+    .filter((value): value is number => typeof value === "number" && Number.isFinite(value));
   const rataRata =
     nilaiTersedia.length
       ? nilaiTersedia.reduce((total, value) => total + value, 0) / nilaiTersedia.length
       : 0;
   return values.map((row) =>
-    row.map((value) => (typeof value === "number" ? value : rataRata)),
+    row.map((value) => (typeof value === "number" && Number.isFinite(value) ? value : rataRata)),
   );
 }
 export const cr = (p0: number, p1: number, p2: number, p3: number, t: number) =>
@@ -44,9 +46,24 @@ export function mc(p0: number, p1: number, p2: number, p3: number, t: number) {
 }
 
 export function sample(g: Grid, v: number[][], lat: number, lng: number, monotone = false) {
+  if (
+    !(g.step > 0) ||
+    !Number.isFinite(g.step) ||
+    !Number.isFinite(g.south) ||
+    !Number.isFinite(g.west) ||
+    !Number.isFinite(lat) ||
+    !Number.isFinite(lng) ||
+    g.rows < 1 ||
+    g.cols < 1 ||
+    v.length < g.rows ||
+    v[0]?.length < g.cols
+  )
+    return null;
   const posisiBaris = (lat - g.south) / g.step,
     posisiKolom = (lng - g.west) / g.step;
   if (
+    !Number.isFinite(posisiBaris) ||
+    !Number.isFinite(posisiKolom) ||
     posisiBaris < 0 ||
     posisiKolom < 0 ||
     posisiBaris > g.rows - 1 ||
@@ -54,9 +71,10 @@ export function sample(g: Grid, v: number[][], lat: number, lng: number, monoton
   )
     return null;
   const nilaiPada = (baris: number, kolom: number) =>
-    v[Math.min(g.rows - 1, Math.max(0, baris))][Math.min(g.cols - 1, Math.max(0, kolom))];
-  const indeksBaris = Math.min(Math.floor(posisiBaris), g.rows - 2),
-    indeksKolom = Math.min(Math.floor(posisiKolom), g.cols - 2);
+    v[Math.min(g.rows - 1, Math.max(0, baris))]?.[Math.min(g.cols - 1, Math.max(0, kolom))] ?? 0;
+  if (g.rows === 1 && g.cols === 1) return nilaiPada(0, 0);
+  const indeksBaris = Math.max(0, Math.min(Math.floor(posisiBaris), g.rows - 2)),
+    indeksKolom = Math.max(0, Math.min(Math.floor(posisiKolom), g.cols - 2));
   const interpolasi = monotone ? mc : cr;
   const nilaiBaris = (baris: number) =>
     interpolasi(

@@ -107,10 +107,16 @@ export function summarizeMetric(
   const sorted = [...values].sort((a, b) => a - b);
   const rule = rules.find((r) => r.metric === key && r.enabled);
   const threshold = rule && Number.isFinite(rule.high) ? rule.high : null;
-  const danger = rule && typeof rule.danger_high === "number" ? rule.danger_high : null;
+  const danger =
+    rule && typeof rule.danger_high === "number" && Number.isFinite(rule.danger_high)
+      ? rule.danger_high
+      : null;
   const middle = sorted.length >> 1;
   const latestReading = readings.find(
-    (r) => r.quality?.invalid !== true && typeof r.metrics[key] === "number",
+    (r) =>
+      r.quality?.invalid !== true &&
+      typeof r.metrics[key] === "number" &&
+      Number.isFinite(r.metrics[key]),
   );
   return {
     ...meta,
@@ -124,8 +130,8 @@ export function summarizeMetric(
     latest: latestReading ? round(latestReading.metrics[key] as number) : null,
     threshold,
     danger,
-    above_threshold: threshold === null ? 0 : values.filter((v) => v > threshold).length,
-    above_danger: danger === null ? 0 : values.filter((v) => v > danger).length,
+    above_threshold: threshold === null ? 0 : values.filter((v) => v >= threshold).length,
+    above_danger: danger === null ? 0 : values.filter((v) => v >= danger).length,
   };
 }
 
@@ -139,11 +145,16 @@ export function coverageOf(readings: ReportReading[], limit = 288) {
     .map((t, i) => (t - times[i]) / 60000)
     .filter((s) => s > 0);
   const sortedSteps = [...steps].sort((a, b) => a - b);
-  const median = sortedSteps.length ? sortedSteps[sortedSteps.length >> 1] : null;
+  const stepMid = sortedSteps.length >> 1;
+  const median = sortedSteps.length
+    ? sortedSteps.length % 2
+      ? sortedSteps[stepMid]
+      : (sortedSteps[stepMid - 1] + sortedSteps[stepMid]) / 2
+    : null;
 
   const gapLimit = median === null ? null : Math.max(15, median * 3);
   const gaps = gapLimit === null ? [] : steps.filter((s) => s > gapLimit);
-  const clock: Record<string, number> = {};
+  const clock: Record<string, number> = Object.create(null);
   for (const r of readings) {
     const source = r.quality?.clock_source || "tidak tercatat";
     clock[source] = (clock[source] || 0) + 1;

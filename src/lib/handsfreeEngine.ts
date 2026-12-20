@@ -1,4 +1,4 @@
-﻿import {
+import {
   answerChunks,
   concatFrames,
   createVad,
@@ -337,7 +337,7 @@ export function createHandsFreeEngine(callbacks: HandsFreeCallbacks): HandsFreeE
     }
   }
 
-  async function setupAudio(media: MediaStream) {
+  async function setupAudio(media: MediaStream, token: number) {
     const audio = new AudioContext();
     context = audio;
     const source = audio.createMediaStreamSource(media);
@@ -352,6 +352,10 @@ export function createHandsFreeEngine(callbacks: HandsFreeCallbacks): HandsFreeE
         await audio.audioWorklet.addModule(url);
       } finally {
         URL.revokeObjectURL(url);
+      }
+      if (token !== run || audio.state === "closed") {
+        void audio.close().catch(() => undefined);
+        return;
       }
       const worklet = new AudioWorkletNode(audio, "aerosense-mic-tap", {
         numberOfInputs: 1,
@@ -401,8 +405,8 @@ export function createHandsFreeEngine(callbacks: HandsFreeCallbacks): HandsFreeE
           }
         };
       });
-      await setupAudio(media);
-      if (token !== run) return;
+      await setupAudio(media, token);
+      if (token !== run || !context) return;
       if (context!.state !== "running") await context!.resume().catch(() => undefined);
       if (context!.state !== "running") {
         set({ phase: "blocked" });
@@ -448,6 +452,7 @@ export function createHandsFreeEngine(callbacks: HandsFreeCallbacks): HandsFreeE
 
   async function say(text: string) {
     if (!callbacks.fetchAnnouncement || !text.trim()) return;
+    releaseSpeech();
     const previous = state.phase;
     const controller = new AbortController();
     speechController = controller;
@@ -458,9 +463,11 @@ export function createHandsFreeEngine(callbacks: HandsFreeCallbacks): HandsFreeE
     } catch {
       if (!controller.signal.aborted) set({ notice: text });
     } finally {
-      if (speechController === controller) speechController = null;
-      callbacks.onPlayback?.(null, "");
-      if (state.phase === "speaking") set({ phase: previous });
+      if (speechController === controller) {
+        speechController = null;
+        callbacks.onPlayback?.(null, "");
+        if (state.phase === "speaking") set({ phase: previous });
+      }
     }
   }
 
@@ -527,17 +534,20 @@ export function createHandsFreeEngine(callbacks: HandsFreeCallbacks): HandsFreeE
       if (!controller.signal.aborted && token === run)
         set({ error: "Suara AERO-BOT belum tersedia. Teks jawaban tetap dapat dibaca." });
     } finally {
-      clearInterval(thinkingTimer);
-      if (speechController === controller) speechController = null;
-      finishSpeech = null;
-      player?.pause();
-      player = null;
-      if (playerUrl) URL.revokeObjectURL(playerUrl);
-      playerUrl = null;
-      callbacks.onPlayback?.(null, "");
+      if (speechController === controller) {
+        clearInterval(thinkingTimer);
+        speechController = null;
+        finishSpeech = null;
+        player?.pause();
+        player = null;
+        if (playerUrl) URL.revokeObjectURL(playerUrl);
+        playerUrl = null;
+        callbacks.onPlayback?.(null, "");
+      }
     }
 
-    if (token === run) enterWaiting("Ucapkan Halo AERO-BOT untuk pertanyaan berikutnya.");
+    if (token === run && !controller.signal.aborted)
+      enterWaiting("Ucapkan Halo AERO-BOT untuk pertanyaan berikutnya.");
   }
 
   async function announce(text: string) {
@@ -575,6 +585,11 @@ export function createHandsFreeEngine(callbacks: HandsFreeCallbacks): HandsFreeE
     releaseSpeech();
     nodes.forEach((node) => {
       try {
+        if ("port" in node && node.port && typeof (node.port as MessagePort).close === "function") {
+          (node.port as MessagePort).onmessage = null;
+          (node.port as MessagePort).close();
+        }
+        if ("onaudioprocess" in node) (node as ScriptProcessorNode).onaudioprocess = null;
         node.disconnect();
       } catch {
 

@@ -54,7 +54,11 @@ function DashboardShell() {
             </Suspense>
           </div>
         )}
-        {!onChat && <Outlet />}
+        {!onChat && (
+          <Suspense fallback={<DataState loading />}>
+            <Outlet />
+          </Suspense>
+        )}
       </main>
 
       <BottomNav />

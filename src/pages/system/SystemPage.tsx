@@ -17,7 +17,9 @@ export function SystemPage() {
           <h1>Pengaturan</h1>
         </div>
       </header>
-      {!auth.user ? (
+      {auth.isLoading ? (
+        <DataState loading />
+      ) : !auth.user ? (
         <DataState
           title="Masuk untuk membuka pengaturan"
           error={auth.error || "Akun diperlukan untuk mengatur notifikasi dan perangkat."}

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ChevronRight,
   CloudSnow,
@@ -141,6 +141,9 @@ export function WeatherWidget({
 }) {
   const [unitMode, setUnitMode] = useState<"C" | "F">("C");
   const [hourIndex, setHourIndex] = useState(-1);
+  useEffect(() => {
+    setHourIndex(-1);
+  }, [place, outlook.valid_at]);
 
   const today = outlook.daily[0];
   const current = outlook.stale ? undefined : outlook.current;

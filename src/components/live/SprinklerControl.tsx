@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Droplets, Square, Radio, Loader2, MapPin, ArrowUpRight } from "@/components/ui/aeroIcons";
 import { Link } from "react-router-dom";
 import { useLiveData } from "@/hooks/useLiveData";
@@ -76,26 +76,36 @@ function SprinklerCard({ actuator: a, canManage, nodeId }: {
     (a.online && a.status.session_active) || (command &&
     ["queued", "dispatching", "published", "accepted"].includes(command.state) &&
     Date.parse(command.expires_at) > Date.now());
+  const inFlightRef = useRef(false);
+  const requestIdRef = useRef<string | null>(null);
   async function send(action: "session" | "stop") {
+    if (inFlightRef.current) return;
+    inFlightRef.current = true;
     if (action === "stop") setStopping(true);
     else setBusy(true);
     setError("");
+    const requestId =
+      action === "session"
+        ? (requestIdRef.current ??= crypto.randomUUID())
+        : crypto.randomUUID();
     try {
       const result = await api.post<{ command: Command }>("/v1/actuators/commands", {
         actuator_id: a.id,
         action,
         duration_ms: action === "session" ? durationMs : 0,
-        request_id: crypto.randomUUID(),
+        request_id: requestId,
       });
       setPending((previous) =>
         !previous || Date.parse(result.command.issued_at) >= Date.parse(previous.issued_at)
           ? result.command
           : previous,
       );
+      if (action === "session") requestIdRef.current = null;
       setConfirm(false);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Perintah belum dapat dikirim.");
     } finally {
+      inFlightRef.current = false;
       if (action === "stop") setStopping(false);
       else setBusy(false);
     }
@@ -197,16 +207,21 @@ function SprinklerCard({ actuator: a, canManage, nodeId }: {
           </p>
           <div className="sprinkler-actions">
             <button
+              type="button"
               className="live-button"
-              disabled={busy || !a.can_run || !!active || !durationSupported}
-              onClick={() => setConfirm(true)}
+              disabled={busy || stopping || !a.can_run || !!active || !durationSupported}
+              onClick={() => {
+                requestIdRef.current = crypto.randomUUID();
+                setConfirm(true);
+              }}
             >
               <Droplets size={16} aria-hidden="true" />
               Aktifkan sprinkler
             </button>
             <button
+              type="button"
               className="sprinkler-stop"
-              disabled={stopping || !active}
+              disabled={busy || stopping || !active}
               onClick={() => void send("stop")}
             >
               <Square size={16} aria-hidden="true" />
@@ -220,16 +235,21 @@ function SprinklerCard({ actuator: a, canManage, nodeId }: {
               </p>
               <div>
                 <button
+                  type="button"
                   className="live-button"
-                  disabled={busy || !a.can_run || !!active || !durationSupported}
+                  disabled={busy || stopping || !a.can_run || !!active || !durationSupported}
                   onClick={() => void send("session")}
                 >
                   {busy ? <Loader2 size={16} className="animate-spin" /> : null}Ya, mulai sesi
                 </button>
                 <button
+                  type="button"
                   className="live-button secondary"
-                  disabled={busy}
-                  onClick={() => setConfirm(false)}
+                  disabled={busy || stopping}
+                  onClick={() => {
+                    requestIdRef.current = null;
+                    setConfirm(false);
+                  }}
                 >
                   Batal
                 </button>
@@ -273,18 +293,27 @@ function SprinklerSettings({
   const actuator = isAdd ? undefined : actuators.find((item) => item.id === selected) ?? actuators[0];
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     const element = event.currentTarget;
     const form = new FormData(element);
-    const coordinate = (key: string) => {
-      const value = String(form.get(key) || "").trim().replace(",", ".");
-      return /^-?\d+(\.\d+)?$/.test(value) ? Number(value) : null;
+    const coordinate = (key: string): number | null | "invalid" => {
+      const raw = String(form.get(key) || "").trim();
+      if (!raw) return null;
+      const value = raw.replace(",", ".");
+      return /^-?\d+(\.\d+)?$/.test(value) ? Number(value) : "invalid";
     };
+    const lat = coordinate("latitude");
+    const lng = coordinate("longitude");
+    if (lat === "invalid" || lng === "invalid") {
+      setMessage("Format koordinat harus berupa angka desimal yang valid.");
+      return;
+    }
     const values = {
       id: actuator?.id || form.get("id"),
       node_id: nodeId,
       name: form.get("name"),
-      latitude: coordinate("latitude"),
-      longitude: coordinate("longitude"),
+      latitude: lat,
+      longitude: lng,
       enabled: isAdd ? true : form.has("enabled"),
       auto_metric: form.get("auto_metric") || null,
       espnow_auto: form.has("espnow_auto"),
@@ -302,8 +331,10 @@ function SprinklerSettings({
     setBusy(true);
     setMessage("");
     try {
-      if (actuator) await api.patch("/v1/actuators", values);
-      else {
+      if (actuator) {
+        await api.patch("/v1/actuators", values);
+        onSaved?.();
+      } else {
         await api.post("/v1/actuators", values);
         element.reset();
         onSaved?.();
@@ -478,7 +509,7 @@ export function SprinklerControl({ nodeId }: { nodeId: string }) {
   const [adding, setAdding] = useState(false);
   const data = useLiveData<{ actuators: Actuator[]; can_manage: boolean; can_register: boolean; pm25_validated: boolean }>(
     `/v1/actuators?node_id=${encodeURIComponent(nodeId)}`,
-    2000,
+    10000,
   );
   return (
     <section className="sprinkler-section" aria-labelledby="sprinkler-heading">
@@ -565,6 +596,7 @@ export function SprinklerControl({ nodeId }: { nodeId: string }) {
           actuators={data.data.actuators}
           pm25={data.data.pm25_validated}
           mode="edit"
+          onSaved={data.refresh}
         />
       )}
     </section>

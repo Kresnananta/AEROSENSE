@@ -18,12 +18,14 @@ export function AccountPreferences({ embedded = false }: { embedded?: boolean })
   const [error, setError] = useState("");
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     setBusy(true);
     setStatus("");
     setError("");
     try {
       await api.patch("/v1/me/profile", Object.fromEntries(new FormData(event.currentTarget)));
       setStatus("Profil tersimpan.");
+      me.refresh();
     } catch (error) {
       setError(error instanceof Error ? error.message : "Profil belum tersimpan.");
     } finally {
@@ -64,6 +66,7 @@ function LocationMembers({ embedded = false }: { embedded?: boolean }) {
 
   async function save(event: FormEvent<HTMLFormElement>, member: Member) {
     event.preventDefault();
+    if (busy) return;
     const data = new FormData(event.currentTarget);
     const role = String(data.get("role"));
     if (role === member.role || (!role && !window.confirm("Cabut akses " + member.name + " dari kawasan ini?"))) return;

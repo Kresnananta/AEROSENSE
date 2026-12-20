@@ -103,9 +103,12 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
         ? `/v1/environment?node_id=${encodeURIComponent(node.id)}`
         : null;
   const { data: liveData, error, loading, refresh } = useLiveData<EnvironmentResponse>(envUrl, 60000);
-  const lastDataRef = useRef<EnvironmentResponse | null>(null);
-  if (liveData) lastDataRef.current = liveData;
-  const data = liveData ?? lastDataRef.current;
+  const lastDataRef = useRef<{ url: string | null; data: EnvironmentResponse } | null>(null);
+  useEffect(() => {
+    if (liveData) lastDataRef.current = { url: envUrl, data: liveData };
+  }, [envUrl, liveData]);
+  const data =
+    liveData ?? (lastDataRef.current?.url === envUrl ? lastDataRef.current.data : null);
   const category = categories.some((c) => c.id === params.get("topic"))
     ? params.get("topic")!
     : "weather";
@@ -186,8 +189,10 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
 
   useEffect(() => {
     if (compact || params.get("node_id") || !navigator.geolocation) return;
+    let active = true;
     navigator.geolocation.getCurrentPosition(
       (result) => {
+        if (!active) return;
         const point = {
           latitude: result.coords.latitude,
           longitude: result.coords.longitude,
@@ -201,6 +206,9 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
       () => {},
       { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 },
     );
+    return () => {
+      active = false;
+    };
   }, [compact]);
 
   function requestDeviceLocation() {

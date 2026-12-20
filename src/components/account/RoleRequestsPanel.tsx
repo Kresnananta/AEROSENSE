@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ChevronDown } from "@/components/ui/aeroIcons";
 import { useLiveData } from "@/hooks/useLiveData";
 import { api } from "@/services/api";
@@ -22,7 +22,8 @@ const ROLES = [
 
 export function RoleRequestsPanel() {
   const antreanPermintaan = useLiveData<Queue>("/v1/role-requests", 60000);
-  const [permintaanDiproses, setPermintaanDiproses] = useState("");
+  const [permintaanDiproses, setPermintaanDiproses] = useState<Set<string>>(() => new Set());
+  const inFlightRef = useRef<Set<string>>(new Set());
   const [pesanStatus, setPesanStatus] = useState("");
   if (antreanPermintaan.error || !antreanPermintaan.data) return null;
   async function tinjauPermintaan(
@@ -30,11 +31,13 @@ export function RoleRequestsPanel() {
     form: HTMLFormElement,
     action: "approve" | "reject",
   ) {
+    if (inFlightRef.current.has(permintaan.id)) return;
+    inFlightRef.current.add(permintaan.id);
+    setPermintaanDiproses(new Set(inFlightRef.current));
     const dataForm = new FormData(form);
-    setPermintaanDiproses(permintaan.id);
     setPesanStatus("");
     try {
-      await api.post("/v1/role-requests/" + permintaan.id, {
+      await api.post("/v1/role-requests/" + encodeURIComponent(permintaan.id), {
         action,
         location_id: String(dataForm.get("location") || "").trim(),
         role: dataForm.get("role"),
@@ -45,7 +48,8 @@ export function RoleRequestsPanel() {
     } catch (galat) {
       setPesanStatus(galat instanceof Error ? galat.message : "Belum tersimpan.");
     } finally {
-      setPermintaanDiproses("");
+      inFlightRef.current.delete(permintaan.id);
+      setPermintaanDiproses(new Set(inFlightRef.current));
     }
   }
   return (
@@ -71,7 +75,12 @@ export function RoleRequestsPanel() {
               <dt>Pemohon</dt>
               <dd>{permintaan.applicant.name || "Tanpa nama"} · {permintaan.applicant.email}</dd>
               {permintaan.applicant.organization && (<><dt>Instansi</dt><dd>{permintaan.applicant.organization}</dd></>)}
-              {permintaan.applicant.phone && (<><dt>Telepon</dt><dd>+{permintaan.applicant.phone}</dd></>)}
+              {permintaan.applicant.phone && (
+                <>
+                  <dt>Telepon</dt>
+                  <dd>{permintaan.applicant.phone.startsWith("+") ? permintaan.applicant.phone : `+${permintaan.applicant.phone}`}</dd>
+                </>
+              )}
               {permintaan.applicant.address && (<><dt>Alamat</dt><dd>{permintaan.applicant.address}</dd></>)}
               <dt>Diminta</dt>
               <dd>{ROLES.find(([v]) => v === permintaan.requested_role)?.[1]} · {new Date(permintaan.created_at).toLocaleString("id-ID")}</dd>
@@ -95,11 +104,11 @@ export function RoleRequestsPanel() {
               <input name="note" maxLength={500} />
             </label>
             <div className="role-request-actions">
-              <button type="button" className="live-button" disabled={permintaanDiproses === permintaan.id}
+              <button type="button" className="live-button" disabled={permintaanDiproses.has(permintaan.id)}
                 onClick={(e) => { const form = e.currentTarget.form!; if (form.reportValidity()) void tinjauPermintaan(permintaan, form, "approve"); }}>
                 Setujui
               </button>
-              <button type="button" className="live-button secondary" disabled={permintaanDiproses === permintaan.id}
+              <button type="button" className="live-button secondary" disabled={permintaanDiproses.has(permintaan.id)}
                 onClick={(e) => void tinjauPermintaan(permintaan, e.currentTarget.form!, "reject")}>
                 Tolak
               </button>

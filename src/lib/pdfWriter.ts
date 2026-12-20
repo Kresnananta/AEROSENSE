@@ -75,6 +75,22 @@ export function textWidth(text: string, size: number, font: FontName = "regular"
   return (total * size) / 1000;
 }
 
+function splitLongWord(word: string, width: number, size: number, font: FontName): string[] {
+  if (textWidth(word, size, font) <= width) return [word];
+  const chunks: string[] = [];
+  let current = "";
+  for (const ch of word) {
+    const next = current + ch;
+    if (textWidth(next, size, font) <= width || !current) current = next;
+    else {
+      chunks.push(current);
+      current = ch;
+    }
+  }
+  if (current) chunks.push(current);
+  return chunks;
+}
+
 export function wrapText(
   text: string,
   width: number,
@@ -84,12 +100,14 @@ export function wrapText(
   const lines: string[] = [];
   for (const paragraph of text.split("\n")) {
     let line = "";
-    for (const word of paragraph.split(/\s+/).filter(Boolean)) {
-      const next = line ? line + " " + word : word;
-      if (textWidth(next, size, font) <= width || !line) line = next;
-      else {
-        lines.push(line);
-        line = word;
+    for (const rawWord of paragraph.split(/\s+/).filter(Boolean)) {
+      for (const word of splitLongWord(rawWord, width, size, font)) {
+        const next = line ? line + " " + word : word;
+        if (textWidth(next, size, font) <= width || !line) line = next;
+        else {
+          lines.push(line);
+          line = word;
+        }
       }
     }
     lines.push(line);
@@ -97,8 +115,9 @@ export function wrapText(
   return lines;
 }
 
-const color = (c: Rgb) => c.map((v) => (Math.round(v * 1000) / 1000).toString()).join(" ");
-const num = (v: number) => (Math.round(v * 100) / 100).toString();
+const color = (c: Rgb) =>
+  c.map((v) => (Number.isFinite(v) ? Math.round(v * 1000) / 1000 : 0).toString()).join(" ");
+const num = (v: number) => (Number.isFinite(v) ? Math.round(v * 100) / 100 : 0).toString();
 
 export interface TextOptions {
   size?: number;

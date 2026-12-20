@@ -59,15 +59,24 @@ export function useChatVoice(userId: string | undefined, onTranscript: (text: st
       cancelSession();
     };
   }, [userId]);
+  const onTranscriptRef = useRef(onTranscript);
+  onTranscriptRef.current = onTranscript;
+  const transcribeController = useRef<AbortController | null>(null);
   function cancelSession() {
     ++generation.current;
     clearTimeout(timeout.current);
+    transcribeController.current?.abort();
+    transcribeController.current = null;
     releaseMic();
     stopSpeaker();
+    setRecording(false);
+    setTranscribing(false);
   }
   function releaseMic() {
     if (recorder.current?.state === "recording") recorder.current.stop();
+    recorder.current = null;
     mic.current?.getTracks().forEach((track) => track.stop());
+    mic.current = null;
   }
 
   async function toggleRecording() {
@@ -117,20 +126,24 @@ export function useChatVoice(userId: string | undefined, onTranscript: (text: st
         void (async () => {
           try {
             const blob = new Blob(chunks, { type: mimeType });
+            if (blob.size === 0) throw new Error("Rekaman kosong. Coba tekan dan bicara lagi.");
             if (blob.size > 1000000)
               throw new Error("Rekaman terlalu besar. Coba pertanyaan lebih singkat.");
             const base64 = await new Promise<string>((resolve, reject) => {
               const reader = new FileReader();
-              reader.onload = () => resolve(String(reader.result).split(",")[1]);
+              reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
               reader.onerror = reject;
               reader.readAsDataURL(blob);
             });
+            if (!base64) throw new Error("Rekaman belum dapat dibaca.");
+            const uploadController = new AbortController();
+            transcribeController.current = uploadController;
             const result = await apiRequest<{ text: string }>("/v1/voice/transcribe", {
               method: "POST",
               body: JSON.stringify({ mime_type: mimeType, audio_base64: base64 }),
-              signal: AbortSignal.timeout(60000),
+              signal: uploadController.signal,
             });
-            if (run === generation.current) onTranscript(result.text);
+            if (run === generation.current) onTranscriptRef.current(result.text);
           } catch (failure) {
             if (run === generation.current)
               setError(failure instanceof Error ? failure.message : "Rekaman belum dapat dibaca.");

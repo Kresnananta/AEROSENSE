@@ -45,7 +45,8 @@ export type Highlight = { label: string; value: string; unit: string };
 
 const number = (n: number) => n.toLocaleString("id-ID", { maximumFractionDigits: 2 });
 const riverDay = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", timeZone: "UTC" });
-export const riverDayLabel = (at: string) => riverDay.format(new Date(at));
+export const riverDayLabel = (at: string) =>
+  Number.isFinite(Date.parse(at)) ? riverDay.format(new Date(at)) : "—";
 
 const REGION_EXPAND: Record<string, string> = {
   NTT: "NTT",

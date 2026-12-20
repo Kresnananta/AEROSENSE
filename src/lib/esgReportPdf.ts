@@ -235,7 +235,12 @@ class Layout {
     page.text(metric.unit, x + w - 10, y + 16, { size: 8, color: MUTED, align: "right" });
     const points = [...readings]
       .reverse()
-      .filter((r) => r.quality?.invalid !== true && typeof r.metrics[metric.key] === "number")
+      .filter(
+        (r) =>
+          r.quality?.invalid !== true &&
+          typeof r.metrics[metric.key] === "number" &&
+          Number.isFinite(r.metrics[metric.key]),
+      )
       .map((r) => ({ t: Date.parse(r.observed_at), v: r.metrics[metric.key] as number }))
       .filter((p) => Number.isFinite(p.t));
     const plot = { x: x + 34, y: y + 28, w: w - 46, h: h - 50 };

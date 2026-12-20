@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiRequest } from "@/services/api";
+import { withTimeoutSignal } from "@/lib/abortSignal";
 
 type CacheEntry = { data: unknown; at: number };
 const CACHE_PREFIX = "ae_live_v1:";
@@ -120,10 +121,7 @@ export function useLiveData<T>(path: string | null, interval = 30000, authentica
         const hasil = await apiRequest<T>(
           path!,
           {
-            signal: AbortSignal.any([
-              pengendaliPermintaan.signal,
-              AbortSignal.timeout(20000),
-            ]),
+            signal: withTimeoutSignal(20000, pengendaliPermintaan.signal),
           },
           authenticated,
         );

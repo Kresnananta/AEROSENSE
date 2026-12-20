@@ -6,7 +6,7 @@ type Cell = string | number | boolean | null | undefined;
 export function csvCell(value: Cell): string {
   if (value == null || (typeof value === "number" && !Number.isFinite(value))) return '""';
   let teks = String(value);
-  if (typeof value === "string" && /^\s*[=+@\-\t\r\n]/.test(value)) teks = "'" + teks;
+  if (typeof value === "string" && /^[\s\x00-\x1f]*[=+@\-|\t\r\n]/.test(value)) teks = "'" + teks;
   return '"' + teks.replace(/"/g, '""') + '"';
 }
 
@@ -134,7 +134,7 @@ export function downloadCsv(content: string, filename: string) {
   const url = URL.createObjectURL(new Blob([content], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = filename.replace(/[^a-zA-Z0-9._-]/g, "-");
+  link.download = filename.replace(/[^a-zA-Z0-9._-]/g, "-").replace(/^\.+/, "") || "export.csv";
   document.body.appendChild(link);
   link.click();
   link.remove();
