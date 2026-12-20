@@ -30,9 +30,13 @@ input {
   outline: 2px solid rgba(9, 108, 240, 0.45);
   outline-offset: 2px;
 }
-:is(input, select, textarea):focus-visible {
+:is(input:not([type="checkbox"], [type="radio"]), select, textarea):focus-visible {
   outline: none;
   border-color: #096cf0;
+}
+input:is([type="checkbox"], [type="radio"]):focus-visible {
+  outline: 2px solid rgba(9, 108, 240, 0.45);
+  outline-offset: 2px;
 }
 .app-shell {
   --section-gap: clamp(16px, 2.4vw, 24px);

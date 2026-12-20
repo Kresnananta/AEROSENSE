@@ -149,10 +149,15 @@ body:has(.login-page) {
   outline-offset: 2px;
   transition: none;
 }
-.app-shell :is(select, input, textarea):focus-visible,
-.login-page :is(select, input, textarea):focus-visible {
+.app-shell :is(select, input:not([type="checkbox"], [type="radio"]), textarea):focus-visible,
+.login-page :is(select, input:not([type="checkbox"], [type="radio"]), textarea):focus-visible {
   outline: none;
   border-color: var(--ui-blue);
+}
+.app-shell input:is([type="checkbox"], [type="radio"]):focus-visible,
+.login-page input:is([type="checkbox"], [type="radio"]):focus-visible {
+  outline: 2px solid rgba(9, 108, 240, 0.45);
+  outline-offset: 2px;
 }
 
 .app-shell :is(button, a, .dock-item, .app-dock-sheet-item, .env-pillar-card, .wx-card),

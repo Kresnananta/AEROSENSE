@@ -1264,7 +1264,9 @@ const server = http.createServer(async (req, res) => {
 
         return send(res, 200, {
           alerts: n.public_access
-            ? alerts.map(({ acknowledged_by, reading_id, rule_id, ...a }) => a)
+            ? alerts.map(
+                ({ acknowledged_by: _acknowledged_by, reading_id: _reading_id, rule_id: _rule_id, ...a }) => a,
+              )
             : alerts,
         });
       }

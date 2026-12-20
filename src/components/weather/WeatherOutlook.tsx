@@ -345,6 +345,7 @@ export function QuakeHazardPanel() {
         id="wx-quake-list-drawer"
         className={`wx-quake-drawer ${quakesOpen ? "is-open" : ""}`}
         aria-hidden={!quakesOpen}
+        inert={!quakesOpen || undefined}
       >
         <div className="wx-quake-drawer-inner">
           <ul className="wx-hazards">
@@ -358,7 +359,7 @@ export function QuakeHazardPanel() {
             </p>
           )}
           <div className="wx-foot">
-            <a className="insight-text-link" href={BMKG_EARTHQUAKES_URL} target="_blank" rel="noreferrer">
+            <a className="insight-text-link" href={BMKG_EARTHQUAKES_URL} target="_blank" rel="noopener noreferrer">
               Data BMKG <ArrowUpRight size={15} aria-hidden="true" />
             </a>
           </div>
