@@ -7,7 +7,7 @@ COPY packages/robot-shared/package.json ./packages/robot-shared/
 RUN pnpm install --frozen-lockfile --filter @aerosense/web-frontend...
 COPY web/frontend ./web/frontend
 COPY packages/robot-shared ./packages/robot-shared
-COPY robot-display/screen ./robot-display/screen
+COPY aerobot/display/screen ./aerobot/display/screen
 RUN pnpm --filter @aerosense/web-frontend build && chmod -R a+rX web/frontend/dist
 
 FROM nginx:alpine

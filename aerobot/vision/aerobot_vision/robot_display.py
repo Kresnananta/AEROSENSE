@@ -42,7 +42,7 @@ class RobotDisplayPresence:
             msg = str(getattr(e, "reason", e))
             if msg != self._last_error:  # jangan banjiri terminal dengan error yang sama
                 print(f"[warn] robot-display tidak bisa dihubungi ({msg}). "
-                      "Pastikan `npm start` di robot-display berjalan.", flush=True)
+                      "Pastikan `npm start` di aerobot/display berjalan.", flush=True)
             self._last_error = msg
 
     def _loop(self) -> None:

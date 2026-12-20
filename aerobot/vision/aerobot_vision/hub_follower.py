@@ -1,4 +1,4 @@
-﻿"""
+"""
 Mode hub: monitor dada mengikuti keputusan bangun/tidur dari robot-display (start.mjs).
 
 start.mjs (AEROBOT_PRESENCE=camera) menerima deteksi kamera lewat POST /presence dan
@@ -105,4 +105,4 @@ class HubFollower:
             print("[info] Tersambung ke hub robot-display", flush=True)
         else:
             print(f"[warn] Hub robot-display belum bisa dihubungi ({reason}). "
-                  "Jalankan `npm start` di robot-display dengan AEROBOT_PRESENCE=camera.", flush=True)
+                  "Jalankan `npm start` di aerobot/display dengan AEROBOT_PRESENCE=camera.", flush=True)

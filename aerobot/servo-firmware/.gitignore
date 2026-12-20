@@ -1,0 +1,7 @@
+.pio/
+config.h
+include/config.h
+*.bin
+*.elf
+.vscode/*
+!.vscode/extensions.json
