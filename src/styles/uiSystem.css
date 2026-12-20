@@ -1459,7 +1459,7 @@ body[data-scroll-locked] {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 12px;
     padding: 8px 10px;
   }
 
@@ -1468,11 +1468,12 @@ body[data-scroll-locked] {
     flex: 0 0 auto;
     width: auto;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
   }
 
   .app-shell .environment-hub>.environment-nav .sensor-select--light {
-    width: clamp(142px, 15vw, 184px);
+    width: clamp(190px, 21vw, 248px);
+    min-width: 190px;
   }
 
   .app-shell .environment-hub>.environment-nav .topic-vignette {
@@ -1483,7 +1484,7 @@ body[data-scroll-locked] {
 
   .app-shell .environment-hub>.environment-nav .insight-topics {
     justify-content: flex-end;
-    gap: 2px;
+    gap: 3px;
     max-width: 100%;
   }
 }

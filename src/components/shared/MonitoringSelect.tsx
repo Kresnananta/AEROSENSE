@@ -20,6 +20,7 @@ export function MonitoringSelect({
   disabled = false,
   className,
   onPreviewChange,
+  onOpenChange,
 }: {
   id?: string;
   name?: string;
@@ -31,6 +32,7 @@ export function MonitoringSelect({
   disabled?: boolean;
   className?: string;
   onPreviewChange?: (value: string | null) => void;
+  onOpenChange?: (open: boolean) => void;
 }) {
   const [internalValue, setInternalValue] = useState(defaultValue);
   const currentValue = value !== undefined ? value : internalValue;
@@ -49,7 +51,10 @@ export function MonitoringSelect({
           onValueChange?.(next);
         }}
         disabled={disabled}
-        onOpenChange={(open) => onPreviewChange?.(open ? currentValue : null)}
+        onOpenChange={(open) => {
+          onOpenChange?.(open);
+          onPreviewChange?.(open ? currentValue : null);
+        }}
       >
         <SelectTrigger
           id={id}

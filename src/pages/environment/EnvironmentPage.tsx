@@ -247,6 +247,11 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
           label="Acuan lokasi"
           value={locationMode === "device" ? "__device__" : node?.id || "__device__"}
           disabled={locating}
+          onOpenChange={(open) => {
+            if (open && typeof window !== "undefined" && window.scrollY > 40) {
+              window.scrollTo({ top: 0, behavior: "auto" });
+            }
+          }}
           options={[
             { value: "__device__", label: "Lokasi saya" },
             ...nodes.map((n) => ({ value: n.id, label: n.name })),
