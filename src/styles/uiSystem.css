@@ -1472,8 +1472,8 @@ body[data-scroll-locked] {
   }
 
   .app-shell .environment-hub>.environment-nav .sensor-select--light {
-    width: clamp(190px, 21vw, 248px);
-    min-width: 190px;
+    width: clamp(164px, 17vw, 208px);
+    min-width: 164px;
   }
 
   .app-shell .environment-hub>.environment-nav .topic-vignette {
@@ -1483,8 +1483,10 @@ body[data-scroll-locked] {
   }
 
   .app-shell .environment-hub>.environment-nav .insight-topics {
-    justify-content: flex-end;
-    gap: 3px;
+    justify-content: flex-start;
+    width: max-content;
+    margin-left: auto;
+    gap: 2px;
     max-width: 100%;
   }
 }
