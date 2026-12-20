@@ -1,7 +1,9 @@
 name: aerosense-web
 services:
   web:
-    build: .
+    build:
+      context: .
+      dockerfile: web/frontend/Dockerfile
     restart: unless-stopped
     ports:
       - "127.0.0.1:8082:80"

@@ -5,7 +5,7 @@ import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 
 test("n8n environment-normalizer exposes pm25Ispu at top-level scope", () => {
   const src = fs.readFileSync(path.join(root, "n8n/environment-normalizer.js"), "utf8");

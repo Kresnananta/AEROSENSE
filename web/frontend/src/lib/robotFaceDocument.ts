@@ -1,9 +1,9 @@
-import artwork from "../../robot-display/screen/face.svg?raw";
-import styles from "../../robot-display/screen/screen.css?raw";
-import expression from "../../robot-display/screen/expression.js?raw";
-import timeline from "../../robot-display/screen/timeline.js?raw";
-import runtime from "../../robot-display/screen/screen.js?raw";
-import document from "../../robot-display/screen/index.html?raw";
+import artwork from "../../../../robot-display/screen/face.svg?raw";
+import styles from "../../../../robot-display/screen/screen.css?raw";
+import expression from "../../../../robot-display/screen/expression.js?raw";
+import timeline from "../../../../robot-display/screen/timeline.js?raw";
+import runtime from "../../../../robot-display/screen/screen.js?raw";
+import document from "../../../../robot-display/screen/index.html?raw";
 
 export function robotFaceDocument(parentOrigin = "") {
   const expressions = expression.replace(/^export /gm, "");

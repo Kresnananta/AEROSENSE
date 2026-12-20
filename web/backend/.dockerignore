@@ -2,7 +2,7 @@
 !Dockerfile
 !package.json
 !package-lock.json
-!api/
-!api/**
+!src/
+!src/**
 !scripts/
 !scripts/**

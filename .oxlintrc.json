@@ -7,7 +7,7 @@
   },
   "overrides": [
     {
-      "files": ["server/**", "n8n/**", "scripts/**"],
+      "files": ["web/backend/**", "server/**", "n8n/**", "gateway/**", "scripts/**"],
       "rules": {
         "react/rules-of-hooks": "off"
       }

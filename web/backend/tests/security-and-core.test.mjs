@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { validateTelemetry } from "../api/core.mjs";
-import { guestChatRoutes } from "../api/guestChat.mjs";
-import { publicMonitoring } from "../api/publicMonitoring.mjs";
-import { nodeRoutes } from "../api/nodes.mjs";
-import { canAuditEsg, canManage, canUseRobotScreen, canViewModel } from "../api/access.mjs";
+import { validateTelemetry } from "../src/core.mjs";
+import { guestChatRoutes } from "../src/guestChat.mjs";
+import { publicMonitoring } from "../src/publicMonitoring.mjs";
+import { nodeRoutes } from "../src/nodes.mjs";
+import { canAuditEsg, canManage, canUseRobotScreen, canViewModel } from "../src/access.mjs";
 
 test("access role capability hierarchy", () => {
   assert.equal(canViewModel("viewer"), false);

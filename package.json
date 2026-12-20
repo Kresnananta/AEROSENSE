@@ -1,42 +1,19 @@
 {
-  "name": "aerosense-web",
+  "name": "aerosense-monorepo",
   "private": true,
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "lint": "oxlint",
-    "preview": "vite preview",
-    "demo:build": "tsc -b && vite build --mode demo --outDir dist-demo"
-  },
-  "dependencies": {
-    "@radix-ui/react-slot": "^1.1.0",
-    "@supabase/supabase-js": "^2.118.0",
-    "@tailwindcss/vite": "^4.3.3",
-    "bootstrap": "^5.3.9",
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
-    "gsap": "^3.15.1",
-    "leaflet": "^1.9.4",
-    "radix-ui": "^1.6.5",
-    "react": "^19.2.7",
-    "react-dom": "^19.2.7",
-    "react-leaflet": "^5.0.0",
-    "react-router-dom": "^7.1.0",
-    "recharts": "3.8.0",
-    "tailwind-merge": "^2.6.0",
-    "tailwindcss": "^4.3.3"
+    "dev": "pnpm --filter @aerosense/web-frontend dev",
+    "build": "pnpm --filter @aerosense/web-frontend build",
+    "demo:build": "pnpm --filter @aerosense/web-frontend demo:build",
+    "typecheck": "pnpm --filter @aerosense/web-frontend typecheck",
+    "lint": "oxlint web/frontend/src web/backend/src packages",
+    "test:backend": "pnpm --filter @aerosense/web-backend test",
+    "test:robot": "pnpm --filter aerobot-physical-face run check"
   },
   "devDependencies": {
-    "@types/leaflet": "^1.9.21",
-    "@types/node": "^22.10.0",
-    "@types/react": "^19.2.17",
-    "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^6.0.3",
-    "oxlint": "^1.71.0",
-    "typescript": "~5.7.0",
-    "vite": "^8.1.1"
+    "oxlint": "^1.71.0"
   },
   "packageManager": "pnpm@11.25.0",
   "engines": {

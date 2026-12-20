@@ -3,7 +3,7 @@ import { ArrowUpRight, Hand, MapPin } from "@/components/ui/aeroIcons";
 import { Link } from "react-router-dom";
 import { AeroMascot, GREETING_MS, type MascotPose } from "@/components/environment/AeroMascot";
 import type { LiveNode } from "@/types/live.types";
-import { robotCondition } from "../../../packages/robot-shared/robotCondition.mjs";
+import { robotCondition } from "../../../../../packages/robot-shared/robotCondition.mjs";
 
 const number = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 });
 const time = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });

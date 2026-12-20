@@ -1,5 +1,5 @@
 import { apiRequest } from "@/services/api";
-import { clockOffset, envelopeFor } from "../../robot-display/screen/timeline.js";
+import { clockOffset, envelopeFor } from "../../../../robot-display/screen/timeline.js";
 
 let channel: BroadcastChannel | undefined;
 let cloudOwner: string | undefined;

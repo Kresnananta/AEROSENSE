@@ -6,7 +6,7 @@ import { getSupabase } from "@/services/supabase";
 import { API_CONFIG } from "@/lib/constants";
 import { robotFaceDocument } from "@/lib/robotFaceDocument";
 import { apiRequest } from "@/services/api";
-import { clockOffset } from "../../../robot-display/screen/timeline.js";
+import { clockOffset } from "../../../../../robot-display/screen/timeline.js";
 import { ROBOT_SLOTS, useRobotSlot } from "@/hooks/useRobotSlot";
 import { MonitoringSelect } from "@/components/shared/MonitoringSelect";
 
