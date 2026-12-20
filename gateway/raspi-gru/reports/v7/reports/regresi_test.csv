@@ -1,0 +1,6 @@
+kanal,MAE bacaan rusak,MAE estimasi GRU (rusak),MAE bacaan normal,MAE estimasi GRU (normal)
+Debu (V),0.442,0.161,0.000,0.035
+TVOC (ppb),1313.477,807.082,0.003,291.700
+eCO2 (ppm),426.177,243.371,0.025,74.845
+Suhu (°C),6.132,1.224,0.002,0.150
+RH (%),19.481,4.220,0.009,0.786

@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 
 test("n8n environment-normalizer exposes pm25Ispu at top-level scope", () => {
-  const src = fs.readFileSync(path.join(root, "n8n/environment-normalizer.js"), "utf8");
+  const src = fs.readFileSync(path.join(root, "gateway/flows/environment-normalizer.js"), "utf8");
   const body = src.replace(/\r\n/g, "\n").replace(/\nreturn [^\n]+;\s*$/, "\n");
   const now = Date.now();
   const ctx = {
@@ -39,7 +39,7 @@ test("n8n environment-normalizer exposes pm25Ispu at top-level scope", () => {
 });
 
 test("n8n mist-decision supports 300s sensor intervals and enforces 600s min cooldown", () => {
-  const src = fs.readFileSync(path.join(root, "n8n/mist-decision.js"), "utf8");
+  const src = fs.readFileSync(path.join(root, "gateway/flows/mist-decision.js"), "utf8");
   const body = src.replace(/\r\n/g, "\n").replace(/\nconst config =[\s\S]*$/, "\n");
   const ctx = { Date, Math, Number, String, Array, Object, Set, Map, JSON, RegExp };
   vm.runInNewContext(body + "\nthis.decideMist = decideMist;", ctx);
@@ -93,7 +93,7 @@ test("n8n mist-decision supports 300s sensor intervals and enforces 600s min coo
 });
 
 test("n8n robot-interaction aligns all 6 moods and fault expression", () => {
-  const src = fs.readFileSync(path.join(root, "n8n/robot-interaction.js"), "utf8");
+  const src = fs.readFileSync(path.join(root, "gateway/flows/robot-interaction.js"), "utf8");
   const body = src.replace(/\r\n/g, "\n").replace(/\nreturn \{ json: planRobot[\s\S]*$/, "\n");
   const ctx = { Date, Number, String, Array, Object, Set, Map, JSON, RegExp };
   vm.runInNewContext(body + "\nthis.planRobot = planRobot;", ctx);

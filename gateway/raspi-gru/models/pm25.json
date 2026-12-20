@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "mode": "estimate",
+  "mode_help": "estimate = PM2.5 estimasi dari rumus datasheet dikirim ke Supabase sebagai pm25_ug_m3 (quality.pm25.calibrated=false). calibrated = hanya node dengan profil kalibrasi lolos evaluasi (bagian nodes) yang dikirim.",
+  "nominal": {
+    "zero_dust_v": 0.9,
+    "sensitivity_v_per_0_1mgm3": 0.5,
+    "voltage_gain": 1,
+    "voltage_offset_v": 0
+  },
+  "nominal_nodes": {
+    "node-01": {
+      "zero_dust_v": 0.338,
+      "note": "Koreksi titik nol outdoor 2026-12-03: 115 pasangan vs Hti HT-9600 (HT9600_LAB) di halaman departemen, PM2.5 7-10 ug/m3 (rata2 7.55), dv 0.365-0.413 V (rata2 0.3760 V). zero = rata2(dv) - rata2(PM2.5)/200 = 0.338 V (MAE turun 11.66 -> 1.05 ug/m3, RMSE 1.38 ug/m3). Belum kalibrasi kemiringan."
+    }
+  },
+  "nodes": {},
+  "notes": "Tegangan asli Sharp. Nilai nominal datasheet, belum hasil kalibrasi node. PM2.5 tampil sebagai proxy eksperimen sampai ada pasangan alat pembanding."
+}

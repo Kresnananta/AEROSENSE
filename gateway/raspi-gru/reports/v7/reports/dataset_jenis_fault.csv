@@ -1,0 +1,4 @@
+split,spike,stuck,noise,zero,step
+train,5837,1567,1922,2108,876
+val,1184,353,440,475,173
+test,1206,347,430,503,190

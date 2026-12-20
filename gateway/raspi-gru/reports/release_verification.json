@@ -1,0 +1,17 @@
+{
+  "replay_packets": 540,
+  "raw_identical": true,
+  "gru_max_absolute_difference": 0,
+  "selected_values_and_sources_identical": true,
+  "nonblank_runtime_lines_before": 1174,
+  "nonblank_runtime_lines_after": 487,
+  "runtime_reduction_pct": 58.517887563884166,
+  "core_files_before": 5,
+  "core_files_after": 3,
+  "active_weights_sha256": "7e04a13b771e708b6143fa0f01f59eb5f833eeb689b36c427d838e0270455e60",
+  "scope": "Runtime core only; training, demo UI and documents counted separately",
+  "checks": 11,
+  "full_test_windows": 4500,
+  "physical_pi_test": false,
+  "physical_lora_test": false
+}

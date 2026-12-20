@@ -1,0 +1,75 @@
+{
+  "mode": "fault_detection_validation_thresholds",
+  "channels": {
+    "dust_v": {
+      "threshold": 0.592043,
+      "missing_source": "gru",
+      "test": {
+        "threshold": 0.592043,
+        "accuracy": 0.977005,
+        "balanced_accuracy": 0.96937,
+        "precision": 0.853814,
+        "recall": 0.959524,
+        "f1": 0.903587,
+        "support_fault": 420,
+        "support_normal": 3320
+      }
+    },
+    "tvoc_ppb": {
+      "threshold": 0.42369,
+      "missing_source": "gru",
+      "test": {
+        "threshold": 0.42369,
+        "accuracy": 0.976217,
+        "balanced_accuracy": 0.958345,
+        "precision": 0.906344,
+        "recall": 0.933126,
+        "f1": 0.91954,
+        "support_fault": 643,
+        "support_normal": 3772
+      }
+    },
+    "eco2_ppm": {
+      "threshold": 0.70766,
+      "missing_source": "gru",
+      "test": {
+        "threshold": 0.70766,
+        "accuracy": 0.959828,
+        "balanced_accuracy": 0.899364,
+        "precision": 0.891037,
+        "recall": 0.815113,
+        "f1": 0.851385,
+        "support_fault": 622,
+        "support_normal": 3784
+      }
+    },
+    "temperature_c": {
+      "threshold": 0.884833,
+      "missing_source": "interpolation",
+      "test": {
+        "threshold": 0.884833,
+        "accuracy": 0.991387,
+        "balanced_accuracy": 0.973239,
+        "precision": 0.973251,
+        "recall": 0.949799,
+        "f1": 0.961382,
+        "support_fault": 498,
+        "support_normal": 3914
+      }
+    },
+    "humidity_rh": {
+      "threshold": 0.882064,
+      "missing_source": "interpolation",
+      "test": {
+        "threshold": 0.882064,
+        "accuracy": 0.988886,
+        "balanced_accuracy": 0.964489,
+        "precision": 0.966387,
+        "recall": 0.933063,
+        "f1": 0.949432,
+        "support_fault": 493,
+        "support_normal": 3916
+      }
+    }
+  }
+}

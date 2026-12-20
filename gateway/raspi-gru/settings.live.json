@@ -1,0 +1,68 @@
+{
+  "gateway_id": "gateway-01",
+  "user": {
+    "latitude": null,
+    "longitude": null,
+    "site_group": "prototype-outdoor",
+    "comparison_groups": {
+      "temperature_c": "prototype-temp-unadjusted",
+      "humidity_rh": "prototype-rh-unadjusted"
+    },
+    "simulation": false
+  },
+  "nodes": [
+    {
+      "node_id": "node-01",
+      "latitude": null,
+      "longitude": null,
+      "site_group": "prototype-outdoor",
+      "enabled": true,
+      "comparison_groups": {
+        "temperature_c": "prototype-temp-unadjusted",
+        "humidity_rh": "prototype-rh-unadjusted"
+      },
+      "simulation": false,
+      "note": "Isi koordinat hasil pengukuran. ID harus sama dengan NODE_ID firmware dan ae_nodes.id di Supabase."
+    },
+    {
+      "node_id": "node-02",
+      "latitude": null,
+      "longitude": null,
+      "site_group": "prototype-outdoor",
+      "enabled": true,
+      "comparison_groups": {
+        "temperature_c": "prototype-temp-unadjusted",
+        "humidity_rh": "prototype-rh-unadjusted"
+      },
+      "simulation": false,
+      "note": "Isi koordinat hasil pengukuran. ID harus sama dengan NODE_ID firmware dan ae_nodes.id di Supabase."
+    },
+    {
+      "node_id": "node-03",
+      "latitude": null,
+      "longitude": null,
+      "site_group": "prototype-outdoor",
+      "enabled": true,
+      "comparison_groups": {
+        "temperature_c": "prototype-temp-unadjusted",
+        "humidity_rh": "prototype-rh-unadjusted"
+      },
+      "simulation": false,
+      "note": "Isi koordinat hasil pengukuran. ID harus sama dengan NODE_ID firmware dan ae_nodes.id di Supabase."
+    }
+  ],
+  "spatial": {
+    "radius_m": 1500,
+    "max_nodes": 3,
+    "max_age_s": 180,
+    "time_spread_s": 60,
+    "min_distance_m": 50,
+    "power": 3
+  },
+  "upload": {
+    "enabled": false,
+    "url": "https://kuprcqvnyayrbsckiqrm.supabase.co/functions/v1/gateway-ingest",
+    "token_file": "/etc/aerosense/gateway.token",
+    "outbox": "state/outbox.sqlite"
+  }
+}

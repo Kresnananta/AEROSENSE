@@ -1,0 +1,20 @@
+# Kirim antrean state/outbox.sqlite ke Supabase (Edge Function gateway-ingest).
+# Salin ke /etc/systemd/system/aerosense-uploader.service, sesuaikan User/path, lalu:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now aerosense-uploader
+#   journalctl -u aerosense-uploader -f
+# Butuh settings.live.json "upload.enabled": true dan token di /etc/aerosense/gateway.token.
+[Unit]
+Description=AEROSENSE uploader ke Supabase
+Wants=network-online.target
+After=network-online.target aerosense.service
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/aerosense-raspi-final
+ExecStart=/home/pi/aerosense-raspi-final/.venv/bin/python uploader.py
+Restart=always
+RestartSec=30
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

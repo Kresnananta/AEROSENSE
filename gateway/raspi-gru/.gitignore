@@ -1,0 +1,8 @@
+data/
+logs/
+state/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+key.txt

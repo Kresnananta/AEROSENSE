@@ -1,0 +1,65 @@
+{
+  "user": {
+    "latitude": -7.278651018481047,
+    "longitude": 112.79181325918614,
+    "site_group": "campus-outdoor",
+    "comparison_groups": {
+      "temperature_c": "SIMULATED-temp-v1",
+      "humidity_rh": "SIMULATED-rh-v1"
+    },
+    "sources": {
+      "temperature_c": "spatial_ready",
+      "humidity_rh": "spatial_ready"
+    },
+    "simulation": true
+  },
+  "nodes": [
+    {
+      "node_id": "A05",
+      "latitude": -7.28,
+      "longitude": 112.79,
+      "site_group": "campus-outdoor",
+      "enabled": true,
+      "comparison_groups": {
+        "temperature_c": "SIMULATED-temp-v1",
+        "humidity_rh": "SIMULATED-rh-v1"
+      },
+      "note": "SIMULATED position; replace with surveyed coordinates",
+      "simulation": true
+    },
+    {
+      "node_id": "A06",
+      "latitude": -7.28,
+      "longitude": 112.79543977755841,
+      "site_group": "campus-outdoor",
+      "enabled": true,
+      "comparison_groups": {
+        "temperature_c": "SIMULATED-temp-v1",
+        "humidity_rh": "SIMULATED-rh-v1"
+      },
+      "note": "SIMULATED position; replace with surveyed coordinates",
+      "simulation": true
+    },
+    {
+      "node_id": "A08",
+      "latitude": -7.274604073924188,
+      "longitude": 112.79,
+      "site_group": "campus-outdoor",
+      "enabled": true,
+      "comparison_groups": {
+        "temperature_c": "SIMULATED-temp-v1",
+        "humidity_rh": "SIMULATED-rh-v1"
+      },
+      "note": "SIMULATED position; replace with surveyed coordinates",
+      "simulation": true
+    }
+  ],
+  "spatial": {
+    "radius_m": 1500,
+    "max_nodes": 3,
+    "max_age_s": 180,
+    "time_spread_s": 60,
+    "min_distance_m": 50,
+    "power": 3
+  }
+}

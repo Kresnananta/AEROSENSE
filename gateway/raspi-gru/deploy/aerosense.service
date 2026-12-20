@@ -1,0 +1,23 @@
+# Salin ke /etc/systemd/system/aerosense.service, sesuaikan User/path/port, lalu:
+#   sudo systemctl enable systemd-time-wait-sync.service   (HANYA bila Pi punya internet/NTP)
+#   sudo systemctl daemon-reload && sudo systemctl enable --now aerosense
+#   journalctl -u aerosense -f
+# Tanpa internet, jangan aktifkan time-wait-sync (service tidak akan start); pasang RTC DS3231.
+[Unit]
+Description=AEROSENSE LoRa gateway (GRU shadow + drift monitor)
+# Pi tanpa RTC: tunggu NTP agar received_utc dan cek jam node benar.
+Wants=time-sync.target
+After=time-sync.target
+
+[Service]
+User=pi
+SupplementaryGroups=dialout
+WorkingDirectory=/home/pi/aerosense-raspi-final
+# E220 gateway lewat USB-TTL: UART default 9600 8N1 (sama dengan node).
+ExecStart=/home/pi/aerosense-raspi-final/.venv/bin/python run.py --port /dev/ttyUSB0 --baud 9600
+Restart=always
+RestartSec=10
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target
