@@ -81,7 +81,8 @@ async function db(table, query = "", method = "GET", body, prefer = "return=repr
 }
 const rpc = (name, args = {}) => db("rpc/ae_" + name, "", "POST", args);
 const one = async (table, q) => (await db(table, q + "&limit=1"))?.[0];
-const filter = (v) => encodeURIComponent(v);
+const filter = (v) =>
+  encodeURIComponent(String(v ?? "")).replace(/[()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
 async function enqueue(kind, key, body, owner = null) {
   const rows = await db(
     "ae_jobs",
@@ -995,11 +996,13 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
   const path = url.pathname;
   const origin = req.headers.origin;
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
   if (origin && (e.WEB_ORIGINS || "").split(",").includes(origin)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Vary", "Origin");
     res.setHeader("Access-Control-Allow-Headers", "Authorization,Content-Type,Idempotency-Key");
-    res.setHeader("Access-Control-Allow-Methods", "GET,POST,PATCH,OPTIONS");
+    res.setHeader("Access-Control-Allow-Methods", "GET,POST,PATCH,DELETE,OPTIONS");
   } else if (origin) return send(res, 403, { error: "Origin not allowed" });
   if (req.method === "OPTIONS") return send(res, 204, null);
   try {

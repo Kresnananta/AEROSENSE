@@ -31,7 +31,7 @@ export async function nodeAccess(
   const n = await one("ae_nodes", "id=eq." + filter(nodeId));
   const m =
     n &&
-    (await one("ae_members", "user_id=eq." + userId + "&location_id=eq." + filter(n.location_id)));
+    (await one("ae_members", "user_id=eq." + filter(userId) + "&location_id=eq." + filter(n.location_id)));
   if (m && (!write || canManage(m.role))) return Object.assign(n, { member_role: m.role });
   if (!m && !write && allowPublic && n?.public_read === true && n.enabled === true)
     return Object.assign(n, { member_role: "viewer", public_access: true });
