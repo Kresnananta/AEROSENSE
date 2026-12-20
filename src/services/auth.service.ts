@@ -1,5 +1,7 @@
 import { getSupabase } from "./supabase";
 import { DEMO_MODE } from "@/lib/demoMode";
+import { clearLiveDataCache, setLiveDataScope } from "@/hooks/useLiveData";
+import { clearVoiceMemoryCache } from "@/lib/voiceCache";
 export interface SignUpProfile {
   organization?: string;
   phone?: string;
@@ -42,6 +44,9 @@ export const authService = {
     return !!data.session;
   },
   async logout() {
+    clearLiveDataCache();
+    clearVoiceMemoryCache();
+    setLiveDataScope(null);
     if (DEMO_MODE) return (await import("@/demo/session")).logoutDemo();
     const { error } = await (await getSupabase()).auth.signOut();
     if (error) throw error;

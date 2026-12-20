@@ -10,6 +10,7 @@ import {
   RefreshCw,
 } from "@/components/ui/aeroIcons";
 import { useLiveData } from "@/hooks/useLiveData";
+import { safeExternalUrl } from "@/lib/safeUrl";
 import { BMKG_EARTHQUAKES_URL } from "@/lib/constants";
 import { dateLabel } from "@/types/live.types";
 
@@ -169,34 +170,44 @@ export function DisasterNews({
                       <small>{kabar.location}</small>
                     </div>
                     <h3>
-                      <a
-                        href={kabar.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        title={kabar.original_title}
-                      >
-                        {kabar.title}
-                        <ArrowUpRight size={17} />
-                      </a>
+                      {(() => {
+                        const articleUrl = safeExternalUrl(kabar.url);
+                        return articleUrl ? (
+                          <a
+                            href={articleUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={kabar.original_title}
+                          >
+                            {kabar.title}
+                            <ArrowUpRight size={17} />
+                          </a>
+                        ) : (
+                          <span title={kabar.original_title}>{kabar.title}</span>
+                        );
+                      })()}
                     </h3>
-                    {kabar.map_url && kabar.kind === "monitoring" && (
-                      <figure className="disaster-map" key={kabar.map_url}>
-                        <a href={kabar.map_url} target="_blank" rel="noreferrer">
-                          <img
-                            src={kabar.map_url}
-                            alt={"Buka peta pantauan " + kabar.type.toLowerCase() + " GDACS"}
-                            loading="lazy"
-                            decoding="async"
-                            referrerPolicy="no-referrer"
-                            onError={(event) => event.currentTarget.closest("figure")?.setAttribute("hidden", "")}
-                          />
-                        </a>
-                        <figcaption>
-                          © Uni Eropa · EC-JRC/GDACS ·{" "}
-                          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
-                        </figcaption>
-                      </figure>
-                    )}
+                    {(() => {
+                      const mapUrl = safeExternalUrl(kabar.map_url);
+                      return mapUrl && kabar.kind === "monitoring" ? (
+                        <figure className="disaster-map" key={mapUrl}>
+                          <a href={mapUrl} target="_blank" rel="noopener noreferrer">
+                            <img
+                              src={mapUrl}
+                              alt={"Buka peta pantauan " + kabar.type.toLowerCase() + " GDACS"}
+                              loading="lazy"
+                              decoding="async"
+                              referrerPolicy="no-referrer"
+                              onError={(event) => event.currentTarget.closest("figure")?.setAttribute("hidden", "")}
+                            />
+                          </a>
+                          <figcaption>
+                            © Uni Eropa · EC-JRC/GDACS ·{" "}
+                            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
+                          </figcaption>
+                        </figure>
+                      ) : null;
+                    })()}
                     {kabar.event_started_at && (
                       <small className="disaster-note disaster-event-date">
                         Mulai dipantau{" "}
@@ -218,10 +229,18 @@ export function DisasterNews({
                       </div>
                     )}
                     <footer>
-                      <a href={kabar.url} target="_blank" rel="noreferrer">
-                        {kabar.source === "ANTARA" ? "Lihat di ANTARA" : kabar.source}
-                        <ArrowUpRight size={12} />
-                      </a>
+                      {(() => {
+                        const articleUrl = safeExternalUrl(kabar.url);
+                        const label = kabar.source === "ANTARA" ? "Lihat di ANTARA" : kabar.source;
+                        return articleUrl ? (
+                          <a href={articleUrl} target="_blank" rel="noopener noreferrer">
+                            {label}
+                            <ArrowUpRight size={12} />
+                          </a>
+                        ) : (
+                          <span>{label}</span>
+                        );
+                      })()}
                       <time dateTime={kabar.published_at}>{dateLabel(kabar.published_at)}</time>
                     </footer>
                     {(kabar.kind === "monitoring" || kabar.stale) && (

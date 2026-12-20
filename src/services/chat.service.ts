@@ -29,14 +29,16 @@ export const chatService = {
     if (job.token) guestTokens.set(job.id, job.token);
     return job;
   },
-  result(id: string, signal: AbortSignal) {
+  async result(id: string, signal: AbortSignal) {
     const token = guestTokens.get(id);
-    return token
-      ? apiRequest<ChatJob>(
-          "/v1/guest/jobs?id=" + encodeURIComponent(id) + "&token=" + encodeURIComponent(token),
-          { signal },
+    const job = token
+      ? await apiRequest<ChatJob>(
+          "/v1/guest/jobs?id=" + encodeURIComponent(id),
+          { signal, headers: { "X-Guest-Token": token } },
           false,
         )
-      : apiRequest<ChatJob>("/v1/jobs?id=" + encodeURIComponent(id), { signal });
+      : await apiRequest<ChatJob>("/v1/jobs?id=" + encodeURIComponent(id), { signal });
+    if (token && (job.status === "done" || job.status === "failed")) guestTokens.delete(id);
+    return job;
   },
 };

@@ -18,6 +18,10 @@ export function publicConfig() {
         const config = (await r.json()) as PublicConfig;
         if (!config?.supabase_url || !config.supabase_publishable_key)
           throw new Error("Konfigurasi login belum tersedia.");
+        const parsed = new URL(config.supabase_url);
+        const isLocal = ["localhost", "127.0.0.1"].includes(parsed.hostname);
+        if (parsed.protocol !== "https:" && !(parsed.protocol === "http:" && isLocal))
+          throw new Error("Alamat layanan login tidak valid.");
         return config;
       })
       .catch((error) => {

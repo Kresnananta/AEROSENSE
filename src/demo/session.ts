@@ -45,8 +45,12 @@ export function demoUser(role: string): User {
 }
 export function getDemoUser(): User | null {
   if (typeof window === "undefined") return null;
-  const role = window.sessionStorage.getItem(kunciSesi);
-  return role && DEMO_ACCOUNTS.some((akun) => akun.role === role) ? demoUser(role) : null;
+  try {
+    const role = window.sessionStorage.getItem(kunciSesi);
+    return role && DEMO_ACCOUNTS.some((akun) => akun.role === role) ? demoUser(role) : null;
+  } catch {
+    return null;
+  }
 }
 export function authenticateDemo(email: string, password: string) {
   const akun = DEMO_ACCOUNTS.find(
@@ -54,12 +58,17 @@ export function authenticateDemo(email: string, password: string) {
   );
   if (!akun) throw new Error("Gunakan email dan kata sandi akun demo yang tersedia.");
   if (typeof window !== "undefined") {
-    window.sessionStorage.setItem(kunciSesi, akun.role);
+    try {
+      window.sessionStorage.setItem(kunciSesi, akun.role);
+    } catch {}
     window.dispatchEvent(new Event(DEMO_AUTH_EVENT));
   }
   return demoUser(akun.role);
 }
 export function logoutDemo() {
-  window.sessionStorage.removeItem(kunciSesi);
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.removeItem(kunciSesi);
+  } catch {}
   window.dispatchEvent(new Event(DEMO_AUTH_EVENT));
 }

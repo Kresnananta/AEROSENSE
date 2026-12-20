@@ -5,6 +5,11 @@ const MAX_MEMORY_ENTRIES = 60;
 const memoryCache = new Map<string, Blob>();
 const inflightSpeech = new Map<string, Promise<Blob>>();
 
+export function clearVoiceMemoryCache() {
+  memoryCache.clear();
+  inflightSpeech.clear();
+}
+
 function rememberSpeech(key: string, blob: Blob) {
   memoryCache.delete(key);
   memoryCache.set(key, blob);
@@ -75,7 +80,7 @@ export async function fetchTemplateVoice(
   if (staticUrl) {
     const staticBlob = await tryStaticAudio(staticUrl, signal);
     if (staticBlob) {
-      memoryCache.set(text, staticBlob);
+      rememberSpeech(text, staticBlob);
       return staticBlob;
     }
   }
@@ -83,7 +88,7 @@ export async function fetchTemplateVoice(
   const cacheKey = `/__voice_template__/${encodeURIComponent(text)}`;
   const stored = await readPersistentCache(cacheKey);
   if (stored) {
-    memoryCache.set(text, stored);
+    rememberSpeech(text, stored);
     return stored;
   }
 
@@ -107,17 +112,9 @@ export async function fetchCachedSpeech(
   if (existing) return existing;
 
   const task = (async () => {
-    const cacheKey = `/__voice_speech__/${encodeURIComponent(cacheId)}`;
-    const stored = await readPersistentCache(cacheKey);
-    if (stored) {
-      rememberSpeech(memKey, stored);
-      return stored;
-    }
-
     const blob = await fetchFromApi();
     if (blob.type.startsWith("audio/")) {
       rememberSpeech(memKey, blob);
-      void writePersistentCache(cacheKey, blob);
     }
     return blob;
   })().finally(() => {

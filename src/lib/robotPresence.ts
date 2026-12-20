@@ -1,4 +1,4 @@
-﻿export const ROBOT_GREETING = "Halo halo! Aku AERO-BOT. Kalau kamu punya pertanyaan tentang lingkungan, tanya aku ya!";
+export const ROBOT_GREETING = "Halo halo! Aku AERO-BOT. Kalau kamu punya pertanyaan tentang lingkungan, tanya aku ya!";
 export const DEFAULT_PRESENCE_URL = "http://127.0.0.1:4210/presence/events";
 
 export type PresenceCommand = { kind: "wake"; greet: boolean } | { kind: "sleep" };
@@ -23,7 +23,14 @@ export function presenceUrl(value: string | null | undefined) {
   if (!value) return DEFAULT_PRESENCE_URL;
   try {
     const url = new URL(value);
-    if (url.protocol === "http:" && ["127.0.0.1", "localhost"].includes(url.hostname))
+    if (
+      url.protocol === "http:" &&
+      !url.username &&
+      !url.password &&
+      ["127.0.0.1", "localhost"].includes(url.hostname) &&
+      url.port === "4210" &&
+      url.pathname === "/presence/events"
+    )
       return url.href;
   } catch {
   }

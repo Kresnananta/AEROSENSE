@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useLiveData } from "@/hooks/useLiveData";
@@ -10,13 +10,9 @@ import { clockOffset } from "../../../robot-display/screen/timeline.js";
 import { ROBOT_SLOTS, useRobotSlot } from "@/hooks/useRobotSlot";
 import { MonitoringSelect } from "@/components/shared/MonitoringSelect";
 
-interface FaceWindow extends Window {
-  aerobotDisplay?: {
-    receive: (event: unknown) => void;
-    unlockAudio: () => Promise<void>;
-  };
-}
-const document = robotFaceDocument();
+const document = robotFaceDocument(
+  typeof window !== "undefined" ? window.location.origin : "",
+);
 
 export function RobotScreenPage() {
   const { user, isLoading } = useAuth();
@@ -32,9 +28,16 @@ export function RobotScreenPage() {
   const [ready, setReady] = useState(false);
   const [active, setActive] = useState(false);
   const [notice, setNotice] = useState("");
+  const sendToFrame = (type: "aerobot-receive" | "aerobot-unlock", payload?: unknown) => {
+    frame.current?.contentWindow?.postMessage({ type, payload }, "*");
+  };
   useEffect(() => {
     const settings = (event: MessageEvent) => {
-      if (event.source === frame.current?.contentWindow && event.data?.type === "aerobot-settings")
+      if (
+        event.source === frame.current?.contentWindow &&
+        (event.origin === window.location.origin || event.origin === "null") &&
+        event.data?.type === "aerobot-settings"
+      )
         setActive(false);
     };
     const fullscreen = () => {
@@ -58,7 +61,8 @@ export function RobotScreenPage() {
   useEffect(() => {
     if (!active || !userId || !canUseScreen) return;
     const controller = new AbortController();
-    const screen = () => (frame.current?.contentWindow as FaceWindow | null)?.aerobotDisplay;
+    const receive = (payload: unknown) => sendToFrame("aerobot-receive", payload);
+    const encodedRobot = encodeURIComponent(robot);
     let reconnect: ReturnType<typeof setTimeout>;
     let settle: ReturnType<typeof setTimeout> | undefined;
     let awakened = false;
@@ -66,14 +70,14 @@ export function RobotScreenPage() {
       try {
         const sent = Date.now();
         const clock = await apiRequest<{ received_at: number; server_time: number }>(
-          "/v1/robot-face/status?robot_id=" + robot,
+          "/v1/robot-face/status?robot_id=" + encodedRobot,
           { signal: controller.signal },
         );
         const offset = clockOffset(sent, Date.now(), clock.received_at, clock.server_time);
         const { data, error } = await (await getSupabase()).auth.getSession();
         if (error || !data.session) throw new Error("Masuk kembali untuk menyambungkan layar.");
         const response = await fetch(
-          `${API_CONFIG.baseUrl}/v1/robot-face/events?robot_id=${robot}`,
+          `${API_CONFIG.baseUrl}/v1/robot-face/events?robot_id=${encodedRobot}`,
           {
             headers: { Authorization: `Bearer ${data.session.access_token}` },
             signal: controller.signal,
@@ -89,7 +93,7 @@ export function RobotScreenPage() {
         setNotice("");
         if (!awakened) {
           awakened = true;
-          screen()?.receive({ action: "wake" });
+          receive({ action: "wake" });
         }
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
@@ -107,8 +111,8 @@ export function RobotScreenPage() {
               if (Number.isFinite(event.start_at)) event.localStartAt = event.start_at - offset;
               clearTimeout(settle);
               if (event.replay && event.action === "sleep") {
-                settle = setTimeout(() => screen()?.receive({ action: "sleep" }), 5000);
-              } else screen()?.receive(event);
+                settle = setTimeout(() => receive({ action: "sleep" }), 5000);
+              } else receive(event);
             }
           }
           if (buffer.length > 1600000) throw new Error("Paket layar terlalu besar.");
@@ -117,7 +121,7 @@ export function RobotScreenPage() {
         if (controller.signal.aborted) return;
       }
       if (!controller.signal.aborted) {
-        screen()?.receive({ action: "stop" });
+        receive({ action: "stop" });
         setNotice("Menyambungkan kembali…");
         reconnect = setTimeout(() => void connect(), 1500);
       }
@@ -127,7 +131,7 @@ export function RobotScreenPage() {
       controller.abort();
       clearTimeout(reconnect);
       clearTimeout(settle);
-      screen()?.receive({ action: "stop" });
+      receive({ action: "stop" });
     };
   }, [active, userId, canUseScreen, robot]);
 
@@ -165,6 +169,7 @@ export function RobotScreenPage() {
       <iframe
         ref={frame}
         title="Wajah AERO-BOT"
+        sandbox="allow-scripts"
         srcDoc={document}
         allow="autoplay; fullscreen"
         onLoad={() => setReady(true)}
@@ -182,15 +187,12 @@ export function RobotScreenPage() {
             />
           </label>
           <button
+            type="button"
             disabled={!ready}
             onClick={() => {
-              const screen = (frame.current?.contentWindow as FaceWindow | null)?.aerobotDisplay;
-              if (!screen) return;
               void window.document.documentElement.requestFullscreen?.().catch(() => {});
-              void screen
-                .unlockAudio()
-                .then(() => setActive(true))
-                .catch(() => setNotice("Ketuk kembali untuk mengaktifkan wajah."));
+              sendToFrame("aerobot-unlock");
+              setActive(true);
             }}
             className="login-submit"
           >

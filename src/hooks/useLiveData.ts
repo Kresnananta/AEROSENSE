@@ -6,13 +6,29 @@ const CACHE_PREFIX = "ae_live_v1:";
 const MAX_CACHE_ENTRIES = 40;
 const memoryCache = new Map<string, CacheEntry>();
 
-function cacheKey(path: string, authenticated: boolean) {
-  return `${authenticated ? "auth" : "pub"}:${path}`;
+const PII_PATHS = /^\/v1\/(me|staff\/members|role-requests|subscriptions)(\/|\?|$)/;
+let activeScope = "anon";
+
+export function setLiveDataScope(userId: string | null | undefined) {
+  const next = userId ? `u:${userId}` : "anon";
+  if (next !== activeScope) {
+    clearLiveDataCache();
+    activeScope = next;
+  }
 }
 
-function readCache(key: string): CacheEntry | null {
+function cacheKey(path: string, authenticated: boolean) {
+  return `${authenticated ? activeScope : "pub"}:${path}`;
+}
+
+function canPersistCache(path: string, authenticated: boolean) {
+  return !authenticated || !PII_PATHS.test(path);
+}
+
+function readCache(key: string, persist = true): CacheEntry | null {
   const hit = memoryCache.get(key);
   if (hit) return hit;
+  if (!persist) return null;
   try {
     const raw = sessionStorage.getItem(CACHE_PREFIX + key);
     if (!raw) return null;
@@ -25,7 +41,7 @@ function readCache(key: string): CacheEntry | null {
   return null;
 }
 
-function writeCache(key: string, data: unknown) {
+function writeCache(key: string, data: unknown, persist = true) {
   const entry: CacheEntry = { data, at: Date.now() };
   memoryCache.delete(key);
   memoryCache.set(key, entry);
@@ -38,8 +54,16 @@ function writeCache(key: string, data: unknown) {
       } catch {}
     }
   }
+  if (!persist) return;
   try {
     sessionStorage.setItem(CACHE_PREFIX + key, JSON.stringify(entry));
+  } catch {}
+}
+
+function evictCacheKey(key: string) {
+  memoryCache.delete(key);
+  try {
+    sessionStorage.removeItem(CACHE_PREFIX + key);
   } catch {}
 }
 
@@ -54,8 +78,9 @@ export function clearLiveDataCache() {
 }
 
 export function useLiveData<T>(path: string | null, interval = 30000, authenticated = true) {
+  const persist = path ? canPersistCache(path, authenticated) : false;
   const key = path ? cacheKey(path, authenticated) : null;
-  const cachedInitial = key ? (readCache(key)?.data as T | null) : null;
+  const cachedInitial = key ? (readCache(key, persist)?.data as T | null) : null;
   const [data, setData] = useState<T | null>(cachedInitial);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(!!path && cachedInitial === null);
@@ -76,7 +101,7 @@ export function useLiveData<T>(path: string | null, interval = 30000, authentica
       return;
     }
 
-    const entry = readCache(key);
+    const entry = readCache(key, persist);
     const hasCached = entry !== null;
     if (hasCached) {
       setData(entry.data as T);
@@ -106,18 +131,21 @@ export function useLiveData<T>(path: string | null, interval = 30000, authentica
           generasiPermintaan.current === generasiSaatIni &&
           !pengendaliPermintaan.signal.aborted
         ) {
-          writeCache(key!, hasil);
+          writeCache(key!, hasil, persist);
           setData(hasil);
           setError("");
           setJalurTermuat(path);
         }
       } catch (galat) {
+        const message = galat instanceof Error ? galat.message : "Data belum tersedia.";
+        const authFailure = /\((401|403)\)|masuk terlebih dahulu|login diperlukan/i.test(message);
+        if (authFailure) evictCacheKey(key!);
         if (
           !pengendaliPermintaan.signal.aborted &&
           generasiPermintaan.current === generasiSaatIni &&
-          !readCache(key!)
+          (authFailure || !readCache(key!, persist))
         ) {
-          setError(galat instanceof Error ? galat.message : "Data belum tersedia.");
+          setError(message);
           setJalurTermuat(path);
         }
       } finally {
@@ -147,7 +175,7 @@ export function useLiveData<T>(path: string | null, interval = 30000, authentica
       pengendaliPermintaan.abort();
       clearTimeout(pengaturWaktu);
     };
-  }, [path, key, interval, authenticated, revision]);
+  }, [path, key, persist, interval, authenticated, revision]);
 
   return {
     data: jalurTermuat === path ? data : null,

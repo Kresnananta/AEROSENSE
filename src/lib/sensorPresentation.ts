@@ -71,6 +71,7 @@ function aturanAtauPeringatanTerlihat(aturan: { metric: string }) {
 }
 
 export function visibleSensorResponse(body: SensorResponse): SensorResponse {
+  if (!body || typeof body !== "object" || Array.isArray(body)) return body;
   return {
     ...body,
     ...(body.nodes && {

@@ -170,7 +170,7 @@ export function LandingPage() {
             <a href="#fitur">Fitur</a>
             <a href="#cara-kerja">Cara kerja</a>
             <a href="#pengelola">Untuk pengelola</a>
-            <Link to="/dashboard" className="landing-nav-login">
+            <Link to={user ? "/dashboard" : "/login"} className="landing-nav-login">
               {user ? "Buka dashboard" : "Masuk"}
               <ArrowUpRight size={16} aria-hidden="true" />
             </Link>

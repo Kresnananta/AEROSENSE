@@ -3,6 +3,7 @@ import { formatQuakeMagnitude, formatQuakeRegion, formatQuakeTime, sensorSummary
 import { NodeStatus } from "./NodeStatus";
 import { NodeReadings } from "./NodeReadings";
 import { earthquakeGroupIcon, earthquakeIcon, mapIcon } from "./mapIcons";
+import { safeExternalUrl } from "@/lib/safeUrl";
 import { HeatField, HeatLegend, type HeatInfo, type HeatScope } from "./HeatField";
 import type { HeatLayerKey } from "./heatLayers";
 import { DeviceLocation } from "./DeviceLocation";
@@ -599,9 +600,16 @@ export function LiveMap({
                 </dl>
                 {e.stale && <p className="event-stale">Pembaruan tertunda; periksa waktu data.</p>}
                 {e.felt && <p>{e.felt}</p>}
-                <a href={e.source_url} target="_blank" rel="noreferrer">
-                  {e.source} <ArrowUpRight size={12} />
-                </a>
+                {(() => {
+                  const sourceUrl = safeExternalUrl(e.source_url);
+                  return sourceUrl ? (
+                    <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
+                      {e.source} <ArrowUpRight size={12} />
+                    </a>
+                  ) : (
+                    <span>{e.source}</span>
+                  );
+                })()}
               </Popup>
             </Marker>
           );

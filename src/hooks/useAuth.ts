@@ -4,6 +4,8 @@ import { getSupabase } from "@/services/supabase";
 import { authService } from "@/services/auth.service";
 import { DEMO_MODE } from "@/lib/demoMode";
 import { getDemoUser, DEMO_AUTH_EVENT } from "@/demo/session";
+import { setLiveDataScope } from "@/hooks/useLiveData";
+import { clearVoiceMemoryCache } from "@/lib/voiceCache";
 export function useAuth() {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setLoading] = useState(true);
@@ -11,7 +13,10 @@ export function useAuth() {
   useEffect(() => {
     if (DEMO_MODE) {
       const sync = () => {
-        setUser(getDemoUser());
+        const nextUser = getDemoUser();
+        setLiveDataScope(nextUser?.id);
+        if (!nextUser) clearVoiceMemoryCache();
+        setUser(nextUser);
         setLoading(false);
       };
       sync();
@@ -25,14 +30,19 @@ export function useAuth() {
         if (!active) return;
         const { data } = client.auth.onAuthStateChange((_event, session) => {
           if (active) {
-            setUser(session?.user ?? null);
+            const nextUser = session?.user ?? null;
+            setLiveDataScope(nextUser?.id);
+            if (!nextUser) clearVoiceMemoryCache();
+            setUser(nextUser);
             setLoading(false);
           }
         });
         unsubscribe = () => data.subscription.unsubscribe();
         const session = await client.auth.getSession();
         if (active) {
-          setUser(session.data.session?.user ?? null);
+          const nextUser = session.data.session?.user ?? null;
+          setLiveDataScope(nextUser?.id);
+          setUser(nextUser);
           setLoading(false);
         }
       })

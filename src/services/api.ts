@@ -9,8 +9,9 @@ export async function apiRequest<T>(
   authenticated = true,
   responseType: "json" | "blob" = "json",
 ): Promise<T> {
+  const method = (options.method ?? "GET").toUpperCase();
   const sensorRead =
-    (!options.method || options.method === "GET") &&
+    method === "GET" &&
     /^\/v1\/(?:public\/)?(?:dashboard|nodes|history|rules|alerts|esg\/report)(?:\?|$)/.test(endpoint);
   if (DEMO_MODE) {
     const { demoRequest } = await import("@/demo/api");
@@ -21,9 +22,10 @@ export async function apiRequest<T>(
   }
   const headers = new Headers(options.headers);
   const publicRead =
-    (!options.method || options.method === "GET") &&
+    method === "GET" &&
     /^\/v1\/(dashboard|nodes|history|rules|alerts|environment)(\?|$)/.test(endpoint);
-  if (options.body) headers.set("Content-Type", "application/json");
+  if (typeof options.body === "string" && !headers.has("Content-Type"))
+    headers.set("Content-Type", "application/json");
   if (authenticated) {
     const session = await getSupabase()
       .then((client) => client.auth.getSession())
@@ -55,6 +57,7 @@ export async function apiRequest<T>(
     );
   }
   if (responseType === "blob") return (await response.blob()) as T;
+  if (response.status === 204) return undefined as T;
   const body = await response.json().catch(() => null);
   if (body === null) throw new Error("API belum mengembalikan data JSON. Periksa koneksi backend.");
   return (sensorRead ? visibleSensorResponse(body) : body) as T;
