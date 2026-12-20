@@ -372,15 +372,17 @@ function summarizeEnvironment(facts, now = Date.now()) {
     );
   return out;
 }
+function pm25Ispu(mean) {
+  if (!Number.isFinite(mean) || mean < 0) return 0;
+  const concentrations = [0, 15.5, 55.4, 150.4, 250.4, 500];
+  const scores = [0, 50, 100, 200, 300, 500];
+  const x = Math.min(mean, 500);
+  const i = concentrations.findIndex((limit, index) => index > 0 && x <= limit);
+  if (i <= 0) return 500;
+  const fraction = (x - concentrations[i - 1]) / (concentrations[i] - concentrations[i - 1]);
+  return Math.round(scores[i - 1] + fraction * (scores[i] - scores[i - 1]));
+}
 function normalizeResponse(response, request, now = Date.now()) {
-  function pm25Ispu(mean) {
-    const concentrations = [0, 15.5, 55.4, 150.4, 250.4, 500];
-    const scores = [0, 50, 100, 200, 300, 500];
-    const x = Math.min(mean, 500);
-    const i = concentrations.findIndex((limit, index) => index > 0 && x <= limit);
-    const fraction = (x - concentrations[i - 1]) / (concentrations[i] - concentrations[i - 1]);
-    return Math.round(scores[i - 1] + fraction * (scores[i] - scores[i - 1]));
-  }
   const fetched_at = new Date(now).toISOString();
   const clean = (v) =>
     String(v ?? "")

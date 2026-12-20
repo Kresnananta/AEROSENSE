@@ -95,8 +95,12 @@ function prepareHubContext(base, cacheResult, now = Date.now()) {
         }
     }
 
-  const groups = Map.groupBy(available, (f) => f.category),
-    balanced = [];
+  const groups = new Map();
+  for (const f of available) {
+    if (!groups.has(f.category)) groups.set(f.category, []);
+    groups.get(f.category).push(f);
+  }
+  const balanced = [];
   for (let i = 0; balanced.length < 21 && i < 8; i++)
     for (const facts of groups.values())
       if (facts[i] && balanced.length < 21) balanced.push(facts[i]);

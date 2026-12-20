@@ -100,7 +100,14 @@ function planRobot(input, now = Date.now()) {
       return hold("invalid_answer");
     if (input.audio_ready !== true) return hold("audio_not_ready");
 
-    const expression = ["neutral", "happy", "concerned"].includes(input.answer_expression)
+    const expression = [
+      "neutral",
+      "happy",
+      "concerned",
+      "warning",
+      "danger",
+      "surprised",
+    ].includes(input.answer_expression)
       ? input.answer_expression
       : "neutral";
     return complete("speaking", [
@@ -139,7 +146,7 @@ function planRobot(input, now = Date.now()) {
   return complete(
     "awake",
     [
-      { action: "face", expression: "error" },
+      { action: "face", expression: "concerned" },
       {
         action: "accessible_notice",
         text: "Maaf, koneksi AERO-BOT sedang bermasalah. Silakan coba lagi.",

@@ -31,12 +31,15 @@ function decideMist(config, snapshot, previous = {}, now = Date.now()) {
     config.confirm_readings > 10 ||
     !Number.isFinite(config.max_age_seconds) ||
     config.max_age_seconds < 10 ||
-    config.max_age_seconds > 300
+    config.max_age_seconds > 600
   )
+    return stop("invalid_confirmation_config");
+  const maxGapSeconds = config.max_gap_seconds ?? 600;
+  if (!Number.isFinite(maxGapSeconds) || maxGapSeconds < 10 || maxGapSeconds > 900)
     return stop("invalid_confirmation_config");
   if (
     !Number.isInteger(config.cooldown_seconds) ||
-    config.cooldown_seconds < 60 ||
+    config.cooldown_seconds < 600 ||
     config.cooldown_seconds > 86400
   )
     return stop("invalid_cooldown");
@@ -60,7 +63,9 @@ function decideMist(config, snapshot, previous = {}, now = Date.now()) {
         r.metrics[config.metric] < 0 ||
         !Number.isFinite(times[i]) ||
         times[i] > now + 5000 ||
-        now - times[i] > config.max_age_seconds * 1000,
+        (i === 0
+          ? now - times[i] > config.max_age_seconds * 1000
+          : times[i - 1] - times[i] > maxGapSeconds * 1000),
     )
   )
     return stop("stale_or_invalid_reading");

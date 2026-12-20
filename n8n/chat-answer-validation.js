@@ -126,8 +126,17 @@ try {
   if (p.emotion !== undefined && !moods.includes(p.emotion))
     throw new Error("Ekspresi jawaban tidak valid");
   if (p.decision === "allow") {
-    if (!p.answer.trim() || p.answer.length > 1000 || /https?:|www\./i.test(p.answer))
+    const forbiddenLink =
+      /https?:|www\.|mailto:|tel:|ftp:|javascript:|data:|\b[a-z0-9-]+\.(?:com|org|net|io|me|go\.id|co\.id|ac\.id|or\.id|web\.id|my\.id)\b/i;
+    if (!p.answer.trim() || p.answer.length > 1000 || forbiddenLink.test(p.answer))
       throw new Error("Isi jawaban tidak valid");
+    if (
+      !direct &&
+      p.readings.length === 0 &&
+      p.environment_refs.length === 0 &&
+      /\d+(?:[.,]\d+)?\s*(?:µg\/m³|ug\/m3|ppm|ppb|°c|ispu|aqi)\b/i.test(p.answer)
+    )
+      throw new Error("Klaim angka tidak memiliki referensi");
 
     const sources = new Map();
     const seen = new Set();
@@ -168,7 +177,7 @@ try {
     for (const id of p.environment_refs) {
       if (typeof id !== "string") throw new Error("Referensi lingkungan tidak valid");
       if (seen.has(id)) continue;
-      const f = hub.environment.find((f) => f.id === id);
+      const f = (hub.environment || []).find((f) => f.id === id);
       const national =
         f &&
         f.area_id === "indonesia" &&
