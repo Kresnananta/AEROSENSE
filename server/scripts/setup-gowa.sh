@@ -36,7 +36,7 @@ if [[ "$mode" == install || "$mode" == resume ]]; then
   [[ "$auth" =~ ^aerosense:[a-f0-9]{48}$ ]] || { echo 'Invalid generated GOWA credentials' >&2; exit 1; }
   ready=false
   for attempt in {1..30}; do
-    if curl --fail --silent --user "$auth" http://127.0.0.1:3001/devices > /dev/null; then ready=true; break; fi
+    if printf 'user = "%s"\n' "$auth" | curl --fail --silent --config - http://127.0.0.1:3001/devices > /dev/null; then ready=true; break; fi
     sleep 2
   done
   [[ "$ready" == true ]] || { echo 'GOWA is starting; check docker logs before retrying' >&2; exit 1; }

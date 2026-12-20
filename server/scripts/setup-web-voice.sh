@@ -6,7 +6,7 @@ test -f "$target/.env" || { echo 'Folder ~/aerosense-api/.env tidak ditemukan.' 
 command -v python3 >/dev/null || { echo 'Python 3 diperlukan pada Ubuntu.' >&2; exit 1; }
 n8n_container="$(docker ps --filter label=com.docker.compose.service=n8n --format '{{.ID}}' | head -n 1)"
 test -n "$n8n_container" || { echo 'Container n8n aktif tidak ditemukan.' >&2; exit 1; }
-credential_path="/tmp/aerosense-voice-credentials-$$.json"
+credential_path="$(docker exec "$n8n_container" mktemp /tmp/aerosense-voice-credentials.XXXXXXXX)"
 staging="$(mktemp /tmp/aerosense-voice.XXXXXXXX)"
 cleanup() { docker exec "$n8n_container" rm -f "$credential_path" >/dev/null 2>&1 || true; rm -f "$staging"; }
 trap cleanup EXIT

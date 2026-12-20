@@ -119,9 +119,16 @@
       const events = new EventSource("/events?display=body");
       events.addEventListener("display", (event) => {
         const { awake, idle, dashboard: url } = JSON.parse(event.data);
-        if (dashboard.dataset.url !== url) {
-          dashboard.src = url;
-          dashboard.dataset.url = url;
+        let safeUrl = "";
+        try {
+          const parsed = new URL(url, window.location.origin);
+          if (parsed.protocol === "https:" || (parsed.protocol === "http:" && ["127.0.0.1", "localhost"].includes(parsed.hostname))) {
+            safeUrl = parsed.href;
+          }
+        } catch {}
+        if (safeUrl && dashboard.dataset.url !== safeUrl) {
+          dashboard.src = safeUrl;
+          dashboard.dataset.url = safeUrl;
         }
         document.body.dataset.awake = String(awake);
         document.body.dataset.idle = String(Boolean(idle));

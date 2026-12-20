@@ -28,7 +28,7 @@ robot_display:
 events:
   sse_port: 8765
   sse_host: 127.0.0.1
-  sse_allow_origin: "*"
+  sse_allow_origin: "https://aerosense.me"
   url: ""
   timeout: 2.0
   print_events: true

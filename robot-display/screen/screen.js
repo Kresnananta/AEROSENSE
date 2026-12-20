@@ -3,12 +3,27 @@ import { envelopeAt } from "./timeline.js";
 const character = document.querySelector("#character"),
   notice = document.querySelector("#notice"),
   caption = document.querySelector("#caption");
+function mountSafeSvg(container, rawSvg) {
+  const doc = new DOMParser().parseFromString(rawSvg, "image/svg+xml");
+  const parsed = doc.querySelector("svg");
+  if (!parsed || doc.querySelector("parsererror"))
+    throw new Error("Gambar wajah tidak valid");
+  parsed.querySelectorAll("script,foreignObject").forEach((el) => el.remove());
+  parsed.querySelectorAll("*").forEach((el) => {
+    for (const attr of [...el.attributes]) {
+      if (/^on/i.test(attr.name) || (/^(?:href|xlink:href)$/i.test(attr.name) && /^\s*(?:javascript|data):/i.test(attr.value))) {
+        el.removeAttribute(attr.name);
+      }
+    }
+  });
+  container.replaceChildren(document.importNode(parsed, true));
+}
 if (window.aerobotArtwork) {
-  character.innerHTML = window.aerobotArtwork;
+  mountSafeSvg(character, window.aerobotArtwork);
 } else {
   const artwork = await fetch("./face.svg");
   if (!artwork.ok) throw new Error("Gambar wajah tidak dapat dimuat");
-  character.innerHTML = await artwork.text();
+  mountSafeSvg(character, await artwork.text());
 }
 const svg = character.querySelector("svg"),
   nodes = Object.fromEntries([...svg.querySelectorAll("[id]")].map((n) => [n.id, n]));

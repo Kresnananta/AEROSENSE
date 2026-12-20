@@ -385,7 +385,7 @@ async function poll() {
         emotion: body.expression || body.face,
         severity: body.severity,
         audioBase64: bytes.toString("base64"),
-        mime: "audio/wav",
+        mime: reply.headers.get("content-type").split(";")[0].trim(),
       });
       break;
     }
@@ -498,7 +498,9 @@ function close() {
 }
 for (const signal of ["SIGINT", "SIGTERM"]) {
   process.on(signal, () => {
+    const shutdown = browserSession?.close();
     close();
-    process.exit(0);
+    Promise.resolve(shutdown).finally(() => process.exit(0));
+    setTimeout(() => process.exit(0), 2000).unref();
   });
 }

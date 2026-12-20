@@ -82,6 +82,7 @@ export function launchLiveBrowser(
     });
   }
   const injection = `(${installFaceBridge.toString()})(${JSON.stringify(allowed)})`;
+  const contexts = new Map();
   async function attach(info) {
     if (info.type !== "page" || !info.url.startsWith(allowed + "/") || attached.has(info.targetId))
       return;
@@ -108,6 +109,17 @@ export function launchLiveBrowser(
   }
   async function event(message) {
     if (closing) return;
+    if (message.method === "Runtime.executionContextCreated" && message.params?.context) {
+      const ctx = message.params.context;
+      contexts.set(`${message.sessionId}:${ctx.id}`, ctx.origin || "");
+    }
+    if (message.method === "Runtime.executionContextDestroyed" && message.params?.executionContextId !== undefined) {
+      contexts.delete(`${message.sessionId}:${message.params.executionContextId}`);
+    }
+    if (message.method === "Runtime.executionContextsCleared") {
+      const prefix = `${message.sessionId}:`;
+      for (const k of contexts.keys()) if (k.startsWith(prefix)) contexts.delete(k);
+    }
     if (message.method === "Target.targetCreated" || message.method === "Target.targetInfoChanged")
       void attach(message.params.targetInfo);
     if (
@@ -129,16 +141,8 @@ export function launchLiveBrowser(
         (e.audioBase64?.length || 0) > 16000000
       )
         return;
-      const check = await command(
-        "Runtime.evaluate",
-        {
-          expression: "new URL(String(location)).origin",
-          contextId: message.params.executionContextId,
-          returnByValue: true,
-        },
-        message.sessionId,
-      );
-      if (check.result?.value !== allowed) return;
+      const origin = contexts.get(`${message.sessionId}:${message.params.executionContextId}`);
+      if (origin !== allowed) return;
       if (owner === undefined) owner = e.userId;
       if (e.userId !== owner) return;
       const stamp = e.userId + ":" + e.at + ":" + e.action;
