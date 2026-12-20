@@ -7,11 +7,29 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Node / Build outputs
 node_modules
+**/node_modules
 dist
+**/dist
 dist-ssr
 dist-demo/
 *.local
+
+# Python
+**/__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# PlatformIO / Firmware build caches & device secrets
+**/.pio/
+firmware/**/config.h
+
+# Gateway heavy datasets, runtime logs & secret files (stored locally, never committed)
+gateway/raspi-gru/data/
+gateway/raspi-gru/logs/
+**/key.txt
 
 # Editor directories and files
 .vscode/*
@@ -24,14 +42,14 @@ dist-demo/
 *.sln
 *.sw?
 
+# Environment & local secrets
 .env
 .env.*
+**/.env
+**/.env.*
+!**/.env.example
+
 artifacts/
 reference-ui
-
-# Generated document previews
 output/
 .impeccable/review/
-
-# Device Wi-Fi and MQTT secrets
-firmware/**/config.h

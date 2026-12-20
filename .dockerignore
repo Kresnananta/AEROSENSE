@@ -1,11 +1,7 @@
 node_modules
 **/node_modules
 motion
-server/*
-!server/api/
-server/api/*
-!server/api/robotCondition.mjs
-!server/api/robotCondition.d.mts
+server
 n8n
 docs
 dist
