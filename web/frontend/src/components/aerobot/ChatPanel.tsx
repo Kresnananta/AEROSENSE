@@ -31,7 +31,12 @@ import { useAccess } from "@/hooks/useAccess";
 import { ROBOT_SLOTS, useRobotSlot } from "@/hooks/useRobotSlot";
 import { detectWakePhrase } from "@/lib/handsfree";
 import { useRobotPresence } from "@/hooks/useRobotPresence";
-import { presenceUrl, ROBOT_GREETING, type PresenceCommand } from "@/lib/robotPresence";
+import {
+  presenceUrl,
+  reportPresenceState,
+  ROBOT_GREETING,
+  type PresenceCommand,
+} from "@/lib/robotPresence";
 import { startProcessingSound } from "@/lib/processingSound";
 import { distanceKm, distanceLabel, validPoint, type GeoPoint } from "@/lib/nearbyNodes";
 
@@ -192,9 +197,10 @@ export function ChatPanel() {
   const greetedThisWake = useRef(false);
   const requestGreeting = useRef<() => void>(() => {});
   const [robotSleeping, setRobotSleeping] = useState(false);
+  const presenceEventsUrl = presenceUrl(params.get("camera_url"));
   const presenceLink = useRobotPresence({
     enabled: cameraEnabled,
-    url: presenceUrl(params.get("camera_url")),
+    url: presenceEventsUrl,
     onCommand: (command: PresenceCommand) => {
       if (command.kind === "sleep") {
         setRobotSleeping(true);
@@ -223,6 +229,28 @@ export function ChatPanel() {
   voiceStop.current = voice.stopSpeaker;
   const [pending, setPending] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!cameraEnabled) return;
+    const isSpeaking =
+      (!!voice.speaking && !voice.preparingSpeech) || handsFree.phase === "speaking";
+    const isThinking = busy || voice.preparingSpeech || handsFree.phase === "thinking";
+    const mode = robotSleeping
+      ? "sleeping"
+      : isSpeaking
+        ? "speaking"
+        : isThinking
+          ? "thinking"
+          : "listening";
+    reportPresenceState(presenceEventsUrl, mode);
+  }, [
+    cameraEnabled,
+    presenceEventsUrl,
+    robotSleeping,
+    voice.speaking,
+    voice.preparingSpeech,
+    busy,
+    handsFree.phase,
+  ]);
   useEffect(() => {
     if ((busy || voice.preparingSpeech) && !handsFree.active) return startProcessingSound();
   }, [busy, voice.preparingSpeech, handsFree.active]);

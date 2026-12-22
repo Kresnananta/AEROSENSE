@@ -26,7 +26,8 @@ const port = Number(process.env.AEROBOT_DISPLAY_PORT || 4210),
   host = "127.0.0.1",
   origin = `http://${host}:${port}`,
   clients = new Set(),
-  bodyClients = new Set();
+  bodyClients = new Set(),
+  servoClients = new Set();
 if (!Number.isInteger(port) || port < 1024 || port > 65535)
   throw new Error("Invalid local display port");
 const api = (process.env.AEROSENSE_API_URL || "https://aerosense.me/api").replace(/\/$/, "");
@@ -116,12 +117,19 @@ async function sendPresence() {
 }
 const completed = new Set();
 const queuedAcks = new Map();
+function sendServo(client, action) {
+  client.write(`data: ${JSON.stringify({ action })}\n\n`);
+}
+function broadcastServo(action) {
+  for (const client of servoClients) sendServo(client, action);
+}
 function emit(event) {
   if (["speak", "thinking"].includes(event.action)) voiceBusyUntil = Date.now() + 150000;
   if (["speak", "expression"].includes(event.action))
     event = { ...event, emotion: expressionFor(event.text, event.severity, event.emotion) };
   state = event;
   for (const client of clients) client.write(`data: ${JSON.stringify(event)}\n\n`);
+  broadcastServo(event.action);
   if (event.action === "wake" || event.action === "sleep") {
     syncChest(event.action === "wake");
     if (cameraMode) for (const client of clients) sendDisplay(client);
@@ -228,6 +236,7 @@ const server = http.createServer(async (req, res) => {
         return res.end();
       }
       voiceBusyUntil = ["thinking", "speaking"].includes(body.mode) ? Date.now() + 150000 : 0;
+      broadcastServo(body.mode);
       res.writeHead(204);
       return res.end();
     }
@@ -266,18 +275,24 @@ const server = http.createServer(async (req, res) => {
         "Cache-Control": "no-store",
         Connection: "keep-alive",
       });
-      const isBody = url.searchParams.get("display") === "body";
-      const audience = isBody ? bodyClients : clients;
+      const displayKind = url.searchParams.get("display");
+      const isBody = displayKind === "body";
+      const isServo = displayKind === "servo";
+      const audience = isBody ? bodyClients : isServo ? servoClients : clients;
       audience.add(res);
-      if (isBody || cameraMode) sendDisplay(res);
-      if (!isBody) res.write(
-        `data: ${JSON.stringify(state.action === "speak" ? { action: "listening" } : state)}\n\n`,
-      );
+      if (isBody || (cameraMode && !isServo)) sendDisplay(res);
+      if (isServo) {
+        sendServo(res, state.action === "speak" ? "listening" : state.action);
+      } else if (!isBody) {
+        res.write(
+          `data: ${JSON.stringify(state.action === "speak" ? { action: "listening" } : state)}\n\n`,
+        );
+      }
       const pulse = setInterval(() => res.write(": keepalive\n\n"), 20000);
       req.on("close", () => {
         clearInterval(pulse);
         audience.delete(res);
-        if (!isBody && !clients.size && pending) {
+        if (!isBody && !isServo && !clients.size && pending) {
           state = { action: "listening" };
           void acknowledge(pending.id, "failed").catch((error) =>
             console.error("[ack retry queued]", error.message),

@@ -14,12 +14,18 @@ set "AEROSENSE_DIR=%~dp0..\..\.."
 set "CHEST_URL=https://aerosense.me/aerobot"
 set "CHROME=C:\Program Files\Google\Chrome\Application\chrome.exe"
 set "PROFILE=%LOCALAPPDATA%\AEROBOT\chrome-chest"
+REM Opsional: isi port USB ESP32 servo (mis. COM5 atau auto) untuk menggerakkan lengan otomatis
+set "SERVO_PORT=auto"
 
 REM Hub: mode kamera, tidur 5 detik setelah tidak ada orang, halaman dada yang diizinkan
 start "AERO-BOT hub" cmd /k "cd /d "%AEROBOT_DIR%\display" && set "AEROBOT_PRESENCE=camera" && set "AEROBOT_SLEEP_AFTER_MS=5000" && set "AEROBOT_CHAT_URL=%CHEST_URL%" && node start.mjs"
 timeout /t 3 /nobreak >nul
 
 start "AERO-BOT kamera" cmd /k "cd /d "%VISION_DIR%" && venv\Scripts\python.exe -m aerobot_vision --config config.yaml"
+
+if defined SERVO_PORT (
+  start "AERO-BOT servo" cmd /k "cd /d "%AEROBOT_DIR%\servo-firmware\bridge" && python servo_bridge.py --port %SERVO_PORT%"
+)
 
 if "%SETUP%"=="1" (
   start "" "%CHROME%" --user-data-dir="%PROFILE%" --no-first-run "%CHEST_URL%"

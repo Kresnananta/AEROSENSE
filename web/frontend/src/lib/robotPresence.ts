@@ -2,6 +2,19 @@ export const ROBOT_GREETING = "Halo halo! Aku AERO-BOT. Kalau kamu punya pertany
 export const DEFAULT_PRESENCE_URL = "http://127.0.0.1:4210/presence/events";
 
 export type PresenceCommand = { kind: "wake"; greet: boolean } | { kind: "sleep" };
+export type PresenceMode = "sleeping" | "waking" | "listening" | "thinking" | "speaking";
+
+export function presenceStateUrl(eventsUrl: string) {
+  return eventsUrl.replace(/\/events$/, "/state");
+}
+
+export function reportPresenceState(eventsUrl: string, mode: PresenceMode) {
+  fetch(presenceStateUrl(eventsUrl), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mode }),
+  }).catch(() => {});
+}
 
 export function presenceCommand(type: string, raw: string): PresenceCommand | null {
   let data: unknown;
