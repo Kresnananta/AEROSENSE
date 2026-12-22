@@ -55,7 +55,7 @@ body[data-display="off"] #screen {
 #mouth-cavity,
 #lower-beak,
 #upper-beak {
-  transform: 0 -42px;
+  translate: 0 -42px;
 }
 
 #notice {
