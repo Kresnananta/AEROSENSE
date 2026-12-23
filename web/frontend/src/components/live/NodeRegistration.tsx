@@ -11,6 +11,19 @@ type Registration = {
   nodes?: SensorSettings[];
 };
 
+type GatewayItem = {
+  id: string;
+  name: string;
+  location_id: string;
+  enabled: boolean;
+  created_at?: string;
+};
+
+type GatewayList = {
+  gateways: GatewayItem[];
+  env_gateways: string[];
+};
+
 function RegistrationChoice({
   name,
   label,
@@ -53,10 +66,16 @@ function RegistrationChoice({
 
 export function NodeRegistration({ onCreated }: { onCreated: (id: string) => void }) {
   const registration = useLiveData<Registration>("/v1/nodes/registration", 60000);
+  const gatewayList = useLiveData<GatewayList>("/v1/gateways", 60000);
   const [open, setOpen] = useState(false);
+  const [openGateway, setOpenGateway] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [gwBusy, setGwBusy] = useState(false);
   const [error, setError] = useState("");
+  const [gwError, setGwError] = useState("");
   const [notice, setNotice] = useState("");
+  const [createdSecret, setCreatedSecret] = useState<{ id: string; key: string } | null>(null);
+  const [copiedId, setCopiedId] = useState("");
   const [location, setLocation] = useState("");
   const [gateway, setGateway] = useState("");
   const locations = registration.data?.locations || [];
@@ -96,17 +115,105 @@ export function NodeRegistration({ onCreated }: { onCreated: (id: string) => voi
       setBusy(false);
     }
   }
+  async function copyText(text: string, id: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(id);
+      setTimeout(() => setCopiedId((curr) => (curr === id ? "" : curr)), 2000);
+    } catch {
+      setGwError("Gagal menyalin ke clipboard.");
+    }
+  }
+
+  async function submitGateway(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (gwBusy || !locationId) return;
+    const form = event.currentTarget;
+    const fields = new FormData(form);
+    setGwBusy(true);
+    setGwError("");
+    setNotice("");
+    setCreatedSecret(null);
+    try {
+      const res = await api.post<{ gateway: GatewayItem; secret_key: string }>("/v1/gateways", {
+        id: String(fields.get("gw_id")).trim(),
+        name: String(fields.get("gw_name")).trim(),
+        location_id: locationId,
+      });
+      form.reset();
+      setOpenGateway(false);
+      setCreatedSecret({ id: res.gateway.id, key: res.secret_key });
+      setGateway(res.gateway.id);
+      setNotice(`Gateway ${res.gateway.id} berhasil ditambahkan.`);
+      registration.refresh();
+      gatewayList.refresh();
+    } catch (failure) {
+      setGwError(failure instanceof Error ? failure.message : "Gateway belum dapat ditambahkan.");
+    } finally {
+      setGwBusy(false);
+    }
+  }
+
   return (
     <div className="node-registration">
-      <button
-        className="btn-primary"
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-      >
-        <Plus size={17} /> Tambah node
-      </button>
+      <div className="node-registration-actions">
+        <button
+          className="btn-primary"
+          type="button"
+          aria-expanded={open}
+          onClick={() => { setOpen(!open); setOpenGateway(false); }}
+        >
+          <Plus size={17} /> Tambah node
+        </button>
+        <button
+          className="btn-secondary"
+          type="button"
+          aria-expanded={openGateway}
+          onClick={() => { setOpenGateway(!openGateway); setOpen(false); setGwError(""); }}
+        >
+          <Plus size={17} /> Tambah gateway
+        </button>
+      </div>
       {notice && <p role="status">{notice}</p>}
+      {createdSecret && (
+        <div className="node-registration-form" role="status">
+          <div>
+            <h3>Secret key untuk {createdSecret.id}</h3>
+            <p>Pasang key ini di Raspberry Pi gateway. Admin dapat melihatnya lagi di <strong>Kelola gateway</strong>.</p>
+          </div>
+          <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
+            <code style={{ padding: "0.5rem 0.75rem", background: "rgba(0,0,0,0.06)", borderRadius: "6px", wordBreak: "break-all", flex: 1 }}>{createdSecret.key}</code>
+            <button type="button" className="btn-secondary" onClick={() => copyText(createdSecret.key, "new")}>
+              {copiedId === "new" ? "Tersalin" : "Copy key"}
+            </button>
+          </div>
+        </div>
+      )}
+      {openGateway && (
+        <form onSubmit={submitGateway} className="node-registration-form">
+          <div>
+            <h3>Tambah gateway baru</h3>
+            <p>Daftarkan Raspberry Pi atau receiver LoRa tanpa mengubah file .env backend.</p>
+          </div>
+          <div className="node-registration-fields">
+            <label>Nama gateway<input name="gw_name" required maxLength={100} placeholder="Contoh: Gateway Lab ITS" /></label>
+            <label>ID gateway<input name="gw_id" required pattern="[a-zA-Z0-9_\-]{1,40}" maxLength={40} placeholder="Contoh: gateway-its-02" /></label>
+          </div>
+          {locations.length > 1 && (
+            <RegistrationChoice name="gw_location" label="Lokasi gateway" hint="Lokasi pengelola gateway ini." options={locations} value={locationId} onChange={setLocation} />
+          )}
+          {gwError && <p role="alert">{gwError}</p>}
+          <div className="node-registration-actions">
+            <button type="submit" className="btn-primary" disabled={gwBusy || !locationId}>
+              {gwBusy && <Loader2 size={16} className="animate-spin" />} {gwBusy ? "Menyimpan…" : "Simpan gateway"}
+            </button>
+            <button type="button" className="btn-secondary" disabled={gwBusy} onClick={() => setOpenGateway(false)}>Batal</button>
+          </div>
+        </form>
+      )}
+      {gatewayList.data?.gateways?.length ? (
+        <GatewayManager gateways={gatewayList.data.gateways} locations={locations} onCopy={copyText} copiedId={copiedId} />
+      ) : null}
       {registration.data?.nodes?.length ? (
         <SensorEditor
           nodes={registration.data.nodes}
@@ -185,7 +292,7 @@ export function NodeRegistration({ onCreated }: { onCreated: (id: string) => voi
                   name="gateway"
                   label="Gateway"
                   hint={gateways.length
-                    ? "Perangkat yang menerima kiriman data dari node ini."
+                    ? "Beberapa node dapat menggunakan gateway yang sama."
                     : "Belum ada gateway terdaftar. Hubungi admin AEROSENSE."}
                   options={gateways.map((id) => ({ id, name: id }))}
                   value={gatewayId}
@@ -302,6 +409,73 @@ function SensorEditor({ nodes, locations, onSaved }: {
           {status && <p role="status">{status}</p>}
           {error && <p role="alert">{error}</p>}
         </form>
+      </div>
+    </details>
+  );
+}
+
+
+function GatewayManager({
+  gateways,
+  locations,
+  onCopy,
+  copiedId,
+}: {
+  gateways: GatewayItem[];
+  locations: Registration["locations"];
+  onCopy: (text: string, id: string) => void;
+  copiedId: string;
+}) {
+  const [secrets, setSecrets] = useState<Record<string, string>>({});
+  const [loadingId, setLoadingId] = useState("");
+  const [error, setError] = useState("");
+
+  async function toggleSecret(id: string) {
+    if (secrets[id]) {
+      setSecrets((prev) => { const n = { ...prev }; delete n[id]; return n; });
+      return;
+    }
+    setLoadingId(id);
+    setError("");
+    try {
+      const res = await api.get<{ id: string; secret_key: string }>(`/v1/gateways/${encodeURIComponent(id)}/secret`);
+      setSecrets((prev) => ({ ...prev, [id]: res.secret_key }));
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Gagal memuat secret key.");
+    } finally {
+      setLoadingId("");
+    }
+  }
+
+  return (
+    <details className="insight-disclosure">
+      <summary><span>Kelola gateway &amp; key ({gateways.length})</span><ChevronDown size={16} aria-hidden="true" /></summary>
+      <div className="settings-form">
+        {error && <p role="alert">{error}</p>}
+        {gateways.map((gw) => {
+          const isAdmin = locations.some((l) => l.id === gw.location_id && l.can_publish);
+          const revealed = secrets[gw.id];
+          return (
+            <div key={gw.id} style={{ display: "flex", flexDirection: "column", gap: "0.4rem", padding: "0.65rem 0", borderBottom: "1px solid rgba(0,0,0,0.08)" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+                <div><strong>{gw.name}</strong> <span style={{ opacity: 0.7 }}>({gw.id})</span></div>
+                {isAdmin && (
+                  <div style={{ display: "flex", gap: "0.4rem" }}>
+                    <button type="button" className="btn-secondary" disabled={loadingId === gw.id} onClick={() => toggleSecret(gw.id)}>
+                      {loadingId === gw.id ? "Memuat…" : revealed ? "Sembunyikan" : "Tampilkan key"}
+                    </button>
+                    {revealed && (
+                      <button type="button" className="btn-secondary" onClick={() => onCopy(revealed, gw.id)}>
+                        {copiedId === gw.id ? "Tersalin" : "Copy key"}
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+              {revealed && <code style={{ padding: "0.4rem 0.6rem", background: "rgba(0,0,0,0.05)", borderRadius: "6px", wordBreak: "break-all", fontSize: "0.85em" }}>{revealed}</code>}
+            </div>
+          );
+        })}
       </div>
     </details>
   );

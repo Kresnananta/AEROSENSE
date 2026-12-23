@@ -1,3 +1,4 @@
+import { hashSecret } from "./crypto.mjs";
 import { actuatorRoutes } from "./actuators.mjs";
 import { robotFaceRelay } from "./robotFaceRelay.mjs";
 import { nodeRoutes } from "./nodes.mjs";
@@ -401,16 +402,28 @@ async function member(u, nodeId, write = false) {
 async function reader(u, nodeId) {
   return nodeAccess({ one, filter }, u.id, nodeId, { allowPublic: true });
 }
-function device(req, type) {
+async function device(req, type) {
   const id = req.headers["x-device-id"];
+  const providedKey = req.headers["x-device-key"];
   const d = typeof id === "string" && Object.hasOwn(devices, id) ? devices[id] : null;
-  if (!d || d.type !== type || !equal(req.headers["x-device-key"], d.key))
-    throw Object.assign(new Error("Perangkat tidak diizinkan"), {
-      status: 401,
-      publicMessage: "Perangkat tidak diizinkan",
-    });
-  rate(type + ":" + id, type === "robot" ? 180 : 120);
-  return { ...d, id };
+  if (d && d.type === type && equal(providedKey, d.key)) {
+    rate(type + ":" + id, type === "robot" ? 180 : 120);
+    return { ...d, id };
+  }
+  if (type === "gateway" && typeof id === "string" && typeof providedKey === "string") {
+    const [gw] = await db(
+      "ae_gateways",
+      `id=eq.${filter(id)}&enabled=eq.true&select=id,location_id,key_hash&limit=1`,
+    ).catch(() => []);
+    if (gw && equal(hashSecret(providedKey), gw.key_hash)) {
+      rate("gateway:" + id, 120);
+      return { id: gw.id, type: "gateway", location_id: gw.location_id };
+    }
+  }
+  throw Object.assign(new Error("Perangkat tidak diizinkan"), {
+    status: 401,
+    publicMessage: "Perangkat tidak diizinkan",
+  });
 }
 async function rawBody(req, max = 800000) {
   let size = 0;
@@ -1123,7 +1136,7 @@ const server = http.createServer(async (req, res) => {
       );
     }
     if (path === "/v1/telemetry" && req.method === "POST") {
-      const d = device(req, "gateway");
+      const d = await device(req, "gateway");
       const p = JSON.parse(await rawBody(req, 20000));
       const n = await one("ae_nodes", "id=eq." + filter(p.node_id));
       if (!n || n.gateway_id !== d.id)
@@ -1134,7 +1147,7 @@ const server = http.createServer(async (req, res) => {
       ["/v1/robot/commands", "/v1/robot/event", "/v1/robot/ack"].includes(path) ||
       path.startsWith("/v1/robot/audio/")
     ) {
-      const d = device(req, "robot");
+      const d = await device(req, "robot");
       const rob = await one("ae_robots", "id=eq." + filter(d.id));
       if (!rob?.enabled) return send(res, 403, { error: "Robot disabled" });
       if (path === "/v1/robot/commands" && req.method === "GET")
