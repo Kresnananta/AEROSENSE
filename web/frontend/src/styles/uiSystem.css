@@ -2886,7 +2886,6 @@ body[data-scroll-locked] {
   }
 }
 
-
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   :is(
     button:not(:disabled),
@@ -3040,4 +3039,680 @@ body[data-scroll-locked] {
     border-left: 1px solid var(--ui-border);
     box-shadow: none;
   }
+}
+
+.app-shell .env-pillar-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid #dce9f5;
+  background: #ffffff;
+}
+
+.app-shell .env-pillar-grid > .env-pillar-card:nth-child(n) {
+  border-top: 0;
+  border-left: 0;
+  border-bottom: 0;
+  border-right: 1px solid #e6eff8;
+  min-width: 0;
+}
+
+.app-shell .env-pillar-grid > .env-pillar-card:last-child {
+  border-right: 0;
+}
+
+@media (max-width: 1199px) {
+  .app-shell .env-pillar-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .app-shell .env-pillar-grid > .env-pillar-card:nth-child(n) {
+    border-top: 0;
+    border-left: 0;
+    border-right: 1px solid #e6eff8;
+    border-bottom: 1px solid #e6eff8;
+  }
+
+  .app-shell .env-pillar-grid > .env-pillar-card:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .app-shell .env-pillar-grid > .env-pillar-card:nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+}
+
+@media (max-width: 639px) {
+  .app-shell .env-pillar-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-shell .env-pillar-grid > .env-pillar-card:nth-child(n) {
+    border-top: 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 1px solid #e6eff8;
+  }
+
+  .app-shell .env-pillar-grid > .env-pillar-card:last-child {
+    border-bottom: 0;
+  }
+}
+
+.app-shell .fire-hazard-panel .fire-hazard-icon { color: #ea580c; flex: none; }
+.app-shell .fire-stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; margin: 4px 0 12px; }
+.app-shell .fire-stat-item { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; border: 1px solid #dce9f5; background: #f4f8fd; }
+.app-shell .fire-stat-item small { font-size: .78rem; color: #42627b; }
+.app-shell .fire-stat-item strong { font-size: 1.35rem; font-weight: 750; color: #173d63; font-variant-numeric: tabular-nums; }
+.app-shell .fire-event-row { align-items: center; gap: 10px 14px; }
+.app-shell .fire-event-actions { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.app-shell .fire-frp-badge {
+  display: inline-flex; align-items: center; justify-content: center; padding: 4px 10px; border-radius: 999px;
+  background: #fff7ed; border: 1px solid #fed7aa; color: #c2410c; font-size: .8rem; font-weight: 700;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.app-shell .fire-show-more {
+  margin-top: 10px; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 16px;
+  border-radius: 999px; border: 1px solid #dce9f5; background: #fff; color: #1269cc; font: inherit; font-size: .875rem;
+  font-weight: 650; cursor: pointer; transition: background-color .16s ease, border-color .16s ease, transform .12s ease;
+}
+.app-shell .fire-show-more:hover { background: #f4f8fd; border-color: #b7d2ec; }
+.app-shell .fire-show-more:active { transform: scale(.985); }
+
+.app-shell .node-carousel-shell { display: grid; gap: 8px; }
+.app-shell .node-carousel-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.app-shell .node-carousel-title { font-size: .84rem; font-weight: 650; color: #42627b; }
+.app-shell .node-carousel-controls { display: inline-flex; align-items: center; gap: 6px; }
+.app-shell .node-carousel-btn {
+  display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 999px;
+  border: 1px solid #dce9f5; background: #fff; color: #173d63; cursor: pointer;
+  transition: background-color .16s ease, border-color .16s ease, transform .12s ease;
+}
+.app-shell .node-carousel-btn:hover { background: #f4f8fd; border-color: #b7d2ec; }
+.app-shell .node-carousel-btn:active { transform: scale(.94); }
+.app-shell .node-carousel-expand {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 5px 12px; border-radius: 999px;
+  border: 1px solid #dce9f5; background: #fff; color: #1269cc; font: inherit; font-size: .82rem; font-weight: 650;
+  cursor: pointer; transition: background-color .16s ease, border-color .16s ease, transform .12s ease;
+}
+.app-shell .node-carousel-expand:hover { background: #f4f8fd; border-color: #b7d2ec; }
+.app-shell .node-carousel-expand:active { transform: scale(.97); }
+.app-shell .node-carousel-chevron { transition: transform .22s cubic-bezier(.22,1,.36,1); }
+.app-shell .node-carousel-expand[aria-expanded="true"] .node-carousel-chevron { transform: rotate(180deg); }
+.app-shell .node-strip { scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+.app-shell .node-strip > button {
+  scroll-snap-align: start; flex-shrink: 0;
+  transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease, transform .12s ease;
+}
+.app-shell .node-strip > button:active { transform: scale(.985); }
+.app-shell .scroll-vignette.is-expanded::before,
+.app-shell .scroll-vignette.is-expanded::after { opacity: 0; pointer-events: none; }
+.app-shell .node-strip.is-expanded { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; overflow-x: visible; padding-bottom: 2px; }
+.app-shell .node-strip.is-expanded > button { width: 100%; min-width: 0; }
+
+.app-shell :is(.live-button, .live-icon-button, .insight-topics button, .wx-quake-toggle, .disaster-filters button) {
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease, box-shadow .16s ease, transform .12s cubic-bezier(.22,1,.36,1);
+}
+.app-shell :is(.live-button, .live-icon-button, .insight-topics button, .disaster-filters button):active:not(:disabled) { transform: scale(.975); }
+.app-shell :is(.node-carousel-btn, .node-carousel-expand, .fire-show-more):focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(8,104,220,.22); }
+
+@media (max-width: 640px) {
+  .app-shell .environment-hub:not(.insights-compact) .environment-nav { gap: 8px; margin-block-end: 12px; }
+  .app-shell .environment-hub:not(.insights-compact) .environment-nav .live-actions { width: 100%; }
+  .app-shell .environment-hub:not(.insights-compact) .environment-nav .sensor-select { flex: 1 1 auto; min-width: 0; }
+  .app-shell .fire-event-row { flex-direction: column; align-items: flex-start; }
+  .app-shell .fire-event-actions { width: 100%; justify-content: space-between; }
+  .app-shell :is(.node-carousel-btn, .node-carousel-expand, .fire-show-more, .sensor-select .monitoring-select) { min-height: 44px; }
+  .app-shell .node-carousel-btn { width: 44px; height: 44px; }
+  .app-shell .node-strip.is-expanded { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); }
+}
+@media (min-width: 1800px) {
+  .app-shell .environment-hub:not(.insights-compact) .environment-nav { gap: 14px 20px; margin-block-end: 18px; }
+  .app-shell :is(.node-carousel-btn, .node-carousel-expand, .fire-show-more, .sensor-select .monitoring-select, .live-icon-button) { min-height: 48px; }
+  .app-shell .node-carousel-btn { width: 48px; height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell :is(.sensor-select, .sensor-select > svg, .node-carousel-btn, .node-carousel-expand, .node-carousel-chevron, .node-strip > button, .fire-show-more, .live-button, .live-icon-button, .insight-topics button, .wx-quake-toggle, .disaster-filters button) { transition: none; }
+}
+
+/* node-settings-circle-fix */
+.app-shell .node-registration-form .sprinkler-settings > .settings-form,
+.app-shell .node-registration-form .sprinkler-settings form.settings-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-flow: row;
+  align-items: start;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+.app-shell .node-registration-form .sprinkler-settings form.settings-form > fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px 16px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.app-shell .node-registration-form .sprinkler-settings form.settings-form fieldset > *,
+.app-shell .node-registration-form .sprinkler-settings form.settings-form fieldset > label {
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+.app-shell .node-registration-form .sprinkler-settings form.settings-form fieldset > label.node-registration-field-label {
+  gap: 6px;
+  margin: 0;
+}
+.app-shell .node-registration-form .sprinkler-settings form.settings-form fieldset :is(input:not([type="checkbox"]), .monitoring-select-root, .monitoring-select) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.app-shell .node-registration-form .sprinkler-settings form.settings-form fieldset input:not([type="checkbox"]) {
+  min-height: 44px;
+}
+.app-shell .node-registration-form .sprinkler-settings form.settings-form fieldset :is(.settings-check, .node-registration-public) {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+}
+.app-shell .node-registration-form .sprinkler-settings form.settings-form :is(button[type="submit"], .live-button:not(.secondary)) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  grid-column: 1 / -1;
+  justify-self: start;
+  align-self: start;
+  width: fit-content;
+  max-width: 100%;
+  height: auto;
+  min-height: 44px;
+  aspect-ratio: auto;
+  padding: 10px 22px;
+  margin: 2px 0 0;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .app-shell .node-registration-form .sprinkler-settings form.settings-form > fieldset {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app-shell .node-registration-form .sprinkler-settings form.settings-form :is(button[type="submit"], .live-button:not(.secondary)) {
+    width: 100%;
+  }
+}
+
+/* sensor-select-white-box */
+.app-shell .sensor-select,
+.app-shell label.sensor-select,
+.app-shell .environment-hub > .environment-nav .sensor-select--light,
+.app-shell .environment-hub > .environment-nav label.sensor-select--light,
+.app-shell .sensor-node-controls .sensor-select,
+.app-shell .sensor-hero .sensor-node-controls label.sensor-select,
+.app-shell .sensor-overview .sensor-hero[data-day-period] .sensor-node-controls label.sensor-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: auto;
+  min-width: 176px;
+  max-width: min(300px, 100%);
+  height: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  margin: 0;
+  background: #ffffff;
+  border: 1px solid #dce9f5;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  color: #173d63;
+  cursor: pointer;
+  overflow: visible;
+  box-sizing: border-box;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    background-color 0.18s ease,
+    transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.app-shell .sensor-select > svg,
+.app-shell label.sensor-select > svg,
+.app-shell .environment-hub > .environment-nav .sensor-select > svg,
+.app-shell .sensor-node-controls .sensor-select > svg,
+.app-shell .sensor-hero .sensor-node-controls .sensor-select > svg,
+.app-shell .sensor-overview .sensor-hero[data-day-period] .sensor-node-controls .sensor-select > svg {
+  position: static;
+  inset: auto;
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  color: #0868dc;
+  transform: none;
+  pointer-events: none;
+  transition: color 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.app-shell .sensor-select .monitoring-select-root,
+.app-shell label.sensor-select .monitoring-select-root {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.app-shell .sensor-select .monitoring-select,
+.app-shell .sensor-select .monitoring-select:hover,
+.app-shell .sensor-select .monitoring-select:focus-visible,
+.app-shell .sensor-select .monitoring-select[aria-expanded="true"],
+.app-shell .sensor-select .monitoring-select[data-slot="select-trigger"],
+.app-shell .environment-hub > .environment-nav .sensor-select .monitoring-select,
+.app-shell .sensor-hero .sensor-node-controls .sensor-select .monitoring-select,
+.app-shell .sensor-overview .sensor-hero[data-day-period] .sensor-node-controls .sensor-select .monitoring-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  min-height: 42px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+  color: #173d63;
+  font-size: 0.92rem;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: left;
+  transform: none;
+}
+
+.app-shell .sensor-select .monitoring-select-value,
+.app-shell label.sensor-select .monitoring-select-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-shell .sensor-select .monitoring-select-chevron,
+.app-shell label.sensor-select .monitoring-select-chevron {
+  flex: 0 0 auto;
+  margin: 0;
+  color: #55708a;
+  opacity: 0.85;
+}
+
+.app-shell .sensor-select:hover:not(:has(.monitoring-select:disabled)) {
+  border-color: #a8c7e8;
+  box-shadow: 0 2px 6px rgba(8, 104, 220, 0.08);
+}
+
+.app-shell .sensor-select:active:not(:has(.monitoring-select:disabled)) {
+  transform: scale(0.99);
+}
+
+.app-shell .sensor-select:has(.monitoring-select:focus-visible),
+.app-shell .sensor-select:has(.monitoring-select[aria-expanded="true"]) {
+  border-color: #0868dc;
+  box-shadow: 0 0 0 3px rgba(8, 104, 220, 0.14);
+}
+
+.app-shell .sensor-select:has(.monitoring-select[aria-expanded="true"]) > svg {
+  transform: translateY(-1px);
+}
+
+.app-shell .sensor-select:has(.monitoring-select:disabled) {
+  opacity: 0.6;
+  background: #f8fafc;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .app-shell .environment-hub > .environment-nav .sensor-select--light,
+  .app-shell .sensor-hero .sensor-node-controls .sensor-select {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+@media (min-width: 1800px) {
+  .app-shell .sensor-select,
+  .app-shell label.sensor-select,
+  .app-shell .environment-hub > .environment-nav .sensor-select--light,
+  .app-shell .sensor-hero .sensor-node-controls label.sensor-select {
+    height: 48px;
+    min-height: 48px;
+  }
+  .app-shell .sensor-select .monitoring-select,
+  .app-shell .sensor-hero .sensor-node-controls .sensor-select .monitoring-select {
+    height: 46px;
+    min-height: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .sensor-select,
+  .app-shell .sensor-select > svg {
+    transition: none;
+  }
+}
+
+/* env-nav-even-spacing */
+.app-shell .environment-hub:not(.insights-compact) > .environment-nav {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px 14px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.app-shell .environment-hub:not(.insights-compact) > .environment-nav .live-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  margin: 0;
+  padding-inline-end: 14px;
+  border-inline-end: 1px solid #dce9f5;
+}
+
+.app-shell .environment-hub:not(.insights-compact) > .environment-nav label.sensor-select,
+.app-shell .environment-hub:not(.insights-compact) > .environment-nav label.sensor-select--light {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: clamp(192px, 18vw, 240px);
+  min-width: 184px;
+  max-width: 260px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  margin: 0;
+  background: #ffffff;
+  border: 1px solid #dce9f5;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  box-sizing: border-box;
+}
+
+.app-shell .environment-hub:not(.insights-compact) > .environment-nav label.sensor-select > svg {
+  position: static;
+  inset: auto;
+  flex: 0 0 auto;
+  margin: 0;
+  transform: none;
+}
+
+.app-shell .environment-hub:not(.insights-compact) > .environment-nav label.sensor-select .monitoring-select-root {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+}
+
+.app-shell .environment-hub:not(.insights-compact) > .environment-nav label.sensor-select .monitoring-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 42px;
+  min-height: 42px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: left;
+}
+
+.app-shell .environment-hub:not(.insights-compact) > .environment-nav label.sensor-select .monitoring-select-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  text-align: left;
+}
+
+.app-shell .environment-hub:not(.insights-compact) > .environment-nav .topic-vignette {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+  margin: 0;
+  margin-inline-start: 0;
+}
+
+.app-shell .environment-hub:not(.insights-compact) > .environment-nav .insight-topics {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+  margin-inline-start: 0;
+}
+
+.app-shell .environment-hub:not(.insights-compact) > .environment-nav .insight-topics > button {
+  flex: 1 0 auto;
+  justify-content: center;
+  white-space: nowrap;
+  min-height: 40px;
+}
+
+@media (max-width: 960px) {
+  .app-shell .environment-hub:not(.insights-compact) > .environment-nav {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .app-shell .environment-hub:not(.insights-compact) > .environment-nav .live-actions {
+    width: 100%;
+    padding-inline-end: 0;
+    border-inline-end: 0;
+  }
+  .app-shell .environment-hub:not(.insights-compact) > .environment-nav label.sensor-select,
+  .app-shell .environment-hub:not(.insights-compact) > .environment-nav label.sensor-select--light {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .app-shell .environment-hub:not(.insights-compact) > .environment-nav .topic-vignette {
+    flex: 1 1 100%;
+  }
+  .app-shell .environment-hub:not(.insights-compact) > .environment-nav .insight-topics > button {
+    flex: 0 0 auto;
+  }
+}
+
+@media (min-width: 1800px) {
+  .app-shell .environment-hub:not(.insights-compact) > .environment-nav label.sensor-select,
+  .app-shell .environment-hub:not(.insights-compact) > .environment-nav label.sensor-select--light {
+    width: 260px;
+    height: 48px;
+    min-height: 48px;
+  }
+  .app-shell .environment-hub:not(.insights-compact) > .environment-nav label.sensor-select .monitoring-select,
+  .app-shell .environment-hub:not(.insights-compact) > .environment-nav .insight-topics > button {
+    min-height: 46px;
+  }
+}
+
+/* Force full opacity on fire / hotspot markers */
+.live-map .leaflet-marker-icon[class*="fire"],
+.live-map .leaflet-marker-icon .map-pin-art {
+  opacity: 1;
+}
+
+/* wave3-marine-shakemap-nodepm25 */
+.app-shell .quake-panels-stack { display: grid; gap: 14px; }
+.app-shell .quake-latest-card {
+  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(180px, 0.9fr);
+  gap: 14px; padding: 14px; margin-bottom: 12px; border-radius: 14px;
+  border: 1px solid #dce9f5; background: #f4f8fd; align-items: start;
+}
+.app-shell .quake-latest-info { display: grid; gap: 6px; }
+.app-shell .quake-latest-top { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.app-shell .quake-latest-top small { color: #42627b; font-weight: 600; }
+.app-shell .quake-felt-badge {
+  display: inline-block; width: fit-content; margin: 4px 0 0; padding: 3px 9px; border-radius: 999px;
+  background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font-size: 0.79rem; font-weight: 600;
+}
+.app-shell .quake-latest-note { margin: 2px 0 0; font-size: 0.84rem; color: #42627b; }
+.app-shell .quake-shakemap-wrap {
+  display: grid; gap: 6px; text-decoration: none; border-radius: 12px;
+  overflow: hidden; border: 1px solid #dce9f5; background: #ffffff;
+}
+.app-shell .quake-shakemap-img { display: block; width: 100%; max-height: 220px; object-fit: cover; background: #e2e8f0; }
+.app-shell .quake-shakemap-caption {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  padding: 6px 10px; font-size: 0.8rem; font-weight: 650; color: #1269cc;
+}
+.app-shell .quake-shakemap-fallback { align-self: center; justify-self: start; }
+.app-shell .marine-wave-icon { color: #0284c7; flex: none; }
+.app-shell .marine-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 10px; }
+.app-shell .marine-card { display: grid; gap: 10px; padding: 14px; border-radius: 14px; border: 1px solid #dce9f5; background: #f4f8fd; }
+.app-shell .marine-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.app-shell .marine-card-top h4 { margin: 0; font-size: 0.96rem; font-weight: 700; color: #173d63; }
+.app-shell .marine-card-top small { color: #42627b; font-size: 0.8rem; }
+.app-shell .marine-badge { flex: none; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; border: 1px solid transparent; }
+.app-shell .marine-tone-calm, .app-shell .marine-tone-low { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+.app-shell .marine-tone-moderate { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+.app-shell .marine-tone-high { background: #fff7ed; border-color: #fed7aa; color: #c2410c; }
+.app-shell .marine-tone-very_high, .app-shell .marine-tone-extreme { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+.app-shell .marine-tone-unknown { background: #f1f5f9; border-color: #cbd5e1; color: #475569; }
+.app-shell .marine-height { display: flex; align-items: baseline; gap: 8px; }
+.app-shell .marine-height strong { font-size: 1.75rem; font-weight: 800; color: #173d63; line-height: 1.1; }
+.app-shell .marine-height span { font-size: 0.82rem; color: #42627b; }
+.app-shell .marine-days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.app-shell .marine-day-pill { position: relative; display: grid; gap: 2px; padding: 7px 9px; border-radius: 10px; background: #ffffff; border: 1px solid #dce9f5; }
+.app-shell .marine-day-pill small { font-size: 0.72rem; color: #42627b; }
+.app-shell .marine-day-pill strong { font-size: 0.88rem; color: #173d63; font-variant-numeric: tabular-nums; }
+.app-shell .marine-dot { position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; border-radius: 999px; }
+.app-shell .marine-dot-calm, .app-shell .marine-dot-low { background: #10b981; }
+.app-shell .marine-dot-moderate { background: #f59e0b; }
+.app-shell .marine-dot-high { background: #f97316; }
+.app-shell .marine-dot-very_high, .app-shell .marine-dot-extreme { background: #dc2626; }
+.app-shell .marine-dot-unknown { background: #94a3b8; }
+.app-shell .marine-foot { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.live-map .node-pm25-icon { background: transparent; border: 0; }
+.live-map .node-pm25-label {
+  position: relative; transform: translate(-50%, 14px); display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.96);
+  border: 2px solid var(--pm-color, #3fae6a); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+  color: #0f2942; font-size: 11px; line-height: 1.2; white-space: nowrap;
+}
+.live-map .node-pm25-label strong { font-weight: 750; font-variant-numeric: tabular-nums; }
+.app-shell .node-pm25-legend { display: grid; gap: 6px; padding: 12px 14px; border-radius: 14px; border: 1px solid #dce9f5; background: #ffffff; }
+.app-shell .node-pm25-legend-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; }
+.app-shell .node-pm25-legend-head strong { font-size: 0.9rem; color: #173d63; }
+.app-shell .node-pm25-legend-head span { font-size: 0.78rem; color: #42627b; }
+.app-shell .node-pm25-bar { height: 10px; border-radius: 999px; }
+.app-shell .node-pm25-scale { display: flex; justify-content: space-between; font-size: 0.74rem; color: #42627b; font-variant-numeric: tabular-nums; }
+.app-shell .node-pm25-note { margin: 0; font-size: 0.8rem; color: #42627b; }
+@media (max-width: 680px) {
+  .app-shell .quake-latest-card { grid-template-columns: minmax(0, 1fr); }
+  .app-shell .marine-foot { flex-direction: column; align-items: flex-start; }
+}
+@media (min-width: 1800px) { .app-shell .marine-card { padding: 18px; } }
+
+/* wave4-spacing-alignment */
+/* 1. Rapikan gap di atas Prakiraan cuaca */
+.app-shell .environment-hub .insight-secondary {
+  margin-block-end: 12px;
+  padding-block-end: 0;
+}
+.app-shell .weather-outlook,
+.app-shell .environment-hub .weather-outlook {
+  margin-block-start: 14px;
+  padding-block-start: 14px;
+}
+
+/* 2. Hapus garis pembatas & rapatkan gap di atas Kabar bencana Indonesia */
+.app-shell .disaster-section,
+.app-shell .environment-hub .disaster-section {
+  border-top: 0;
+  border-block-start: 0;
+  margin-block-start: 12px;
+  padding-block-start: 0;
+}
+
+/* 3. Samakan rata kiri section Akun / Layar AERO-BOT / Ambang kawasan dengan Profil */
+.app-shell .account-row,
+.app-shell .account-section-row,
+.app-shell .account-card-row {
+  padding-inline: 0;
+}
+
+/* wave4-gap-cleanup */
+.app-shell .disaster-section,
+.app-shell .environment-hub .disaster-section {
+  border-top: 0 !important;
+  border-block-start: 0 !important;
+  margin-top: 10px !important;
+  padding-top: 0 !important;
+}
+.app-shell .environment-hub .insight-secondary {
+  margin-bottom: 10px !important;
+  padding-bottom: 0 !important;
+}
+.app-shell .weather-outlook,
+.app-shell .environment-hub .weather-outlook {
+  margin-top: 12px !important;
+  padding-top: 12px !important;
+}
+.app-shell .weather-outlook .wx-panel:first-child {
+  margin-top: 0 !important;
+}
+
+/* aerosense-dashboard-pill-lock-v2 */
+:is(body, .app-shell) .node-strip-toolbar,
+:is(body, .app-shell) .sensor-node-search {
+  display: flex;
+  align-items: center;
+  margin: 4px 0 6px !important;
+}
+:is(body, .app-shell) .sensor-node-search__input {
+  width: 240px;
+  max-width: 100%;
+  height: 36px !important;
+  padding: 0 14px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(11, 65, 148, 0.24) !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  font-size: 0.875rem !important;
+  appearance: none;
+}
+:is(body, .app-shell) .node-strip-toolbar + .scroll-vignette,
+:is(body, .app-shell) .sensor-node-search + .scroll-vignette {
+  margin-top: 2px !important;
+}
+:is(body, .app-shell) .scroll-vignette .node-strip {
+  gap: 8px !important;
+  padding-top: 2px !important;
 }

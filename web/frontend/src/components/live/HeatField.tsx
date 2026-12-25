@@ -592,6 +592,106 @@ function fieldLabels(map: LeafletMap, field: Field, layer: HeatLayerKey, scope: 
 }
 
 const LAYER_CACHE = new Map<HeatLayerKey, CachedField[]>();
+
+/* aerosense-adaptive-heat-lock-v3 */
+const HEAT_TTL_BY_LAYER: Record<string, number> = {
+  pm25: 20_000,
+  temperature: 45_000,
+  temp: 45_000,
+  default: 180_000,
+};
+function heatLayerTtl(layer: string): number {
+  return HEAT_TTL_BY_LAYER[layer] ?? HEAT_TTL_BY_LAYER.default;
+}
+function heatZoomBucket(zoom: number): number {
+  return Number.isFinite(zoom) ? Math.round(zoom) : 0;
+}
+function heatBboxKey(south: number, west: number, north: number, east: number, zoom: number): string {
+  const step = zoom >= 14 ? 0.02 : zoom >= 12 ? 0.05 : 0.1;
+  const q = (v: number) => (Math.round(v / step) * step).toFixed(2);
+  return [q(south), q(west), q(north), q(east)].join(",");
+}
+function heatCacheKey(
+  layer: string,
+  zoom: number,
+  south: number,
+  west: number,
+  north: number,
+  east: number,
+  anchorSig: string
+): string {
+  const z = heatZoomBucket(zoom);
+  return `${layer}:z${z}:${heatBboxKey(south, west, north, east, z)}:${anchorSig || "no-anchor"}`;
+}
+function heatEntryValid(entry: any, layer: string, zoom: number): boolean {
+  if (!entry || entry.stale) return false;
+  if (entry.layer && String(entry.layer) !== String(layer)) return false;
+  if (typeof entry.zoom === "number" && heatZoomBucket(entry.zoom) !== heatZoomBucket(zoom)) return false;
+  const ts = typeof entry.fetchedAt === "number" ? entry.fetchedAt : 0;
+  if (!ts) return true;
+  return Date.now() - ts <= heatLayerTtl(layer);
+}
+
+
+/* aer-adaptive-cache-v1 */
+const HEAT_TTL_MS: Record<string, number> = {
+  pm25: 25_000,
+  temperature: 45_000,
+  temp: 45_000,
+  default: 180_000,
+};
+function heatTtlMs(layer: string): number {
+  return HEAT_TTL_MS[layer] ?? HEAT_TTL_MS.default;
+}
+function quantizeBbox(south: number, west: number, north: number, east: number, zoom: number): string {
+  const step = zoom >= 14 ? 0.02 : zoom >= 12 ? 0.05 : 0.1;
+  const q = (v: number) => (Math.round(v / step) * step).toFixed(2);
+  return [q(south), q(west), q(north), q(east)].join(",");
+}
+function buildHeatCacheKey(
+  layer: string,
+  zoom: number,
+  south: number,
+  west: number,
+  north: number,
+  east: number,
+  anchorSig: string
+): string {
+  const zBucket = Math.round(zoom);
+  const bKey = quantizeBbox(south, west, north, east, zBucket);
+  return `${layer}|z${zBucket}|${bKey}|${anchorSig}`;
+}
+function isHeatEntryFresh(entry: { fetchedAt?: number; layer?: string; stale?: boolean } | null | undefined): boolean {
+  if (!entry || entry.stale) return false;
+  const ts = typeof entry.fetchedAt === "number" ? entry.fetchedAt : 0;
+  if (!ts) return false;
+  return Date.now() - ts <= heatTtlMs(String(entry.layer || "default"));
+}
+
+function resolveAdaptiveHeatEntry(
+  cache: any[],
+  layer: string,
+  zoom: number,
+  south: number,
+  west: number,
+  north: number,
+  east: number,
+  anchorSig: string
+) {
+  const key = buildHeatCacheKey(layer, zoom, south, west, north, east, anchorSig);
+  const zBucket = Math.round(zoom);
+  const exact = cache.find(
+    (entry: any) =>
+      entry &&
+      !entry.stale &&
+      entry.cacheKey === key &&
+      Math.round(Number(entry.zoom ?? zBucket)) === zBucket &&
+      isHeatEntryFresh({ ...entry, layer })
+  );
+  return exact || null;
+}
+void resolveAdaptiveHeatEntry;
+
 const INFLIGHT_GRIDS = new Map<string, Promise<Grid>>();
 
 function quantizeBounds(b: { s: number; w: number; n: number; e: number }) {
@@ -605,13 +705,9 @@ function quantizeBounds(b: { s: number; w: number; n: number; e: number }) {
   };
 }
 
-function overlapsView(
-  [[south, west], [north, east]]: Overlay["bounds"],
-  view: NonNullable<ReturnType<typeof clip>>,
-) {
-  return north > view.s && south < view.n && east > view.w && west < view.e;
-}
 
+/* aer-sensor-anchor-priority */
+void heatCacheKey;
 export function HeatField({
   layer,
   onInfo,
@@ -734,20 +830,14 @@ export function HeatField({
       const view = clip(map.getBounds());
       if (!view) return;
       const zoom = map.getZoom();
-      const exactCached = cache.find(
-        (entry) =>
-          entry.expires > Date.now() &&
-          zoom <= entry.field.zoom + 1 &&
-          containsView(entry.field.covers, view),
-      );
+      const exactCached = cache.find((entry: any) => entry && !entry.stale && Math.round(Number(entry.zoom ?? -99)) === Math.round(zoom) && isHeatEntryFresh({ ...entry, layer }));
       if (exactCached) {
         show(exactCached);
         return;
       }
       if (!active) {
-        const preview = cache.find(
-          (entry) => entry.expires > Date.now() && overlapsView(entry.field.covers, view),
-        );
+        /* aer-heatmap-lock-v2 */
+    const preview = cache.find((entry: any) => heatEntryValid(entry, layer, zoom));
         if (preview) show(preview);
       }
       if (pending) {

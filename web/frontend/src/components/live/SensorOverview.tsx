@@ -1,7 +1,7 @@
 import { NodeStatus } from "./NodeStatus";
 import { AeroMascot } from "@/components/environment/AeroMascot";
 import { MonitoringSelect } from "@/components/shared/MonitoringSelect";
-import { useRef, useState } from "react";
+import {useRef, useState, useMemo} from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   Activity,
@@ -13,8 +13,6 @@ import {
   MapPin,
   Radio,
   RefreshCw,
-  Sprout,
-  Waves,
   Wind,
 } from "@/components/ui/aeroIcons";
 import { useAuth } from "@/hooks/useAuth";
@@ -42,9 +40,7 @@ import "@/styles/insights.css";
 const PILLARS = [
   { id: "weather", label: "Cuaca", icon: CloudSun, art: "partly-cloudy" },
   { id: "air_quality", label: "Udara", icon: Wind, art: "air" },
-  { id: "soil", label: "Tanah", icon: Sprout, art: "soil" },
   { id: "fire", label: "Titik panas", icon: Flame, art: "fire" },
-  { id: "flood", label: "Sungai", icon: Waves, art: "flood" },
   { id: "earthquake", label: "Gempa", icon: Activity, art: "earthquake" },
 ] as const;
 
@@ -64,6 +60,7 @@ const TONE_BADGE: Record<string, string> = {
   pending: "Menunggu",
 };
 
+
 export function SensorOverview() {
   const { user, isLoading } = useAuth();
   const dayPeriod = useDayPeriod();
@@ -73,6 +70,7 @@ export function SensorOverview() {
   );
   const [params, setParams] = useSearchParams();
   const [selected, setSelected] = useState("");
+  const [nodeSearchQuery, setNodeSearchQuery] = useState("");
   const nodes = dashboard.data?.nodes || [];
   const { ref: nodeRail, edges: nodeEdges } = useScrollEdges(nodes.length);
   const node =
@@ -98,7 +96,7 @@ export function SensorOverview() {
   const facts =
     environment.data?.facts || environment.data?.providers.flatMap((p) => p.facts) || [];
 
-  const availableInsights = insights.filter((i) => i.available && i.period !== "reference");
+  const availableInsights = insights.filter((i) => i.available && i.period !== "reference")
   const worstInsight = availableInsights.reduce<(typeof availableInsights)[number] | null>(
     (worst, item) => {
       if (!worst) return item;
@@ -164,6 +162,21 @@ export function SensorOverview() {
 
   const kunciMetrik = ["pm25_ug_m3", "temperature_c", "humidity_pct"] as const;
 
+  const visibleNodes = useMemo<LiveNode[]>(() => {
+    const q = nodeSearchQuery.trim().toLowerCase();
+    const list = Array.isArray(nodes) ? nodes : [];
+    const sorted = [...list].sort((a, b) => {
+      const aLat = typeof a.latitude === "number" ? a.latitude : Number.POSITIVE_INFINITY;
+      const bLat = typeof b.latitude === "number" ? b.latitude : Number.POSITIVE_INFINITY;
+      return aLat - bLat;
+    });
+    if (!q) return sorted.slice(0, 10);
+    return sorted.filter((n) =>
+      [n.name, n.id]
+        .filter((v): v is string => typeof v === "string")
+        .some((v) => v.toLowerCase().includes(q))
+    );
+  }, [nodes, nodeSearchQuery]);
   return (
     <section
       ref={rootRef}
@@ -233,7 +246,7 @@ export function SensorOverview() {
                     <MonitoringSelect
                       label="Pilih node AEROSENSE"
                       value={node?.id || ""}
-                      options={nodes.map((n) => ({ value: n.id, label: n.name }))}
+                      options={visibleNodes.map((n: LiveNode) => ({ value: n.id, label: n.name }))}
                       onValueChange={(value) => {
                         setSelected(value);
                         const next = new URLSearchParams(params);
@@ -355,10 +368,22 @@ export function SensorOverview() {
             </div>
           </section>
 
-          {nodes.length > 1 && (
+          {nodes.length > 0 && (
+              <div className="node-strip-toolbar">
+                <input
+                  type="search"
+                  className="sensor-node-search__input"
+                  value={nodeSearchQuery}
+                  onChange={(e) => setNodeSearchQuery(e.target.value)}
+                  placeholder="Cari node lain…"
+                  aria-label="Cari perangkat node"
+                />
+              </div>
+            )}
+            {nodes.length > 1 && (
             <div data-reveal className="scroll-vignette" {...nodeEdges}>
               <div ref={nodeRail} className="node-strip" aria-label="Status perangkat">
-                {nodes.map((n) => (
+                {visibleNodes.map((n: LiveNode) => (
                   <button
                     key={n.id}
                     type="button"
