@@ -20,6 +20,7 @@ import { useLiveData } from "@/hooks/useLiveData";
 import { useScrollEdges } from "@/hooks/useScrollEdges";
 import { useDayPeriod } from "@/hooks/useDayPeriod";
 import { useGsapReveal } from "@/hooks/useGsapReveal";
+import { MarineWavePanel } from "@/components/weather/MarineWavePanel";
 import { DataState } from "@/components/shared/DataState";
 import { AnimatedNumber } from "@/components/shared/AnimatedNumber";
 import { ConditionScene } from "@/components/environment/ConditionScene";
@@ -320,7 +321,7 @@ export function SensorOverview() {
             <div className="env-pillar-head">
               <div>
                 <h2 id="pillars-heading">Kondisi lingkungan menyeluruh</h2>
-                <p>Ringkasan lintas parameter untuk {node?.name || "lokasi pantau"}</p>
+                <p>{node?.name || "Lokasi pantau"}</p>
               </div>
               <Link
                 className="insight-text-link"
@@ -458,6 +459,14 @@ export function SensorOverview() {
               })}
             </div>
           </section>
+
+          <div data-reveal className="overview-marine-slot">
+            <MarineWavePanel
+              variant="carousel"
+              focusLat={node?.latitude ?? null}
+              focusLng={node?.longitude ?? null}
+            />
+          </div>
 
           {nodes.length > 0 && (
             <div className="node-strip-group">

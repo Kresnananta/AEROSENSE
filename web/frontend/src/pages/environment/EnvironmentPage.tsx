@@ -6,6 +6,7 @@ import {
   Wind,
   Flame,
   Activity,
+  Waves,
   RefreshCw,
   ArrowUpRight,
   ArrowRight,
@@ -73,11 +74,31 @@ function safeSourceUrl(rawUrl?: string, sourceName = ""): string | undefined {
   return /^https:\/\//.test(url) ? url : undefined;
 }
 
+
+function safeSourceUrl(rawUrl?: string, sourceName = ""): string | undefined {
+  const url = (rawUrl || "").trim();
+  if (/api\.bmkg\.go\.id\/publik\/prakiraan-cuaca/i.test(url) || /bmkg\.go\.id\/publik\/cuaca/i.test(url)) {
+    const m = url.match(/(\d{2}\.\d{2}\.\d{2}\.\d{4})/);
+    return m ? `https://www.bmkg.go.id/cuaca/prakiraan-cuaca/${m[1]}` : "https://www.bmkg.go.id/cuaca/prakiraan-cuaca";
+  }
+  if (/data\.bmkg\.go\.id\/DataMKG/i.test(url) || /bmkg.*gempa/i.test(sourceName)) {
+    return "https://www.bmkg.go.id/gempabumi/gempabumi-m5";
+  }
+  if (/firms\.modaps\.eosdis\.nasa\.gov\/api/i.test(url) || /firms/i.test(sourceName)) {
+    return "https://firms.modaps.eosdis.nasa.gov/map/";
+  }
+  if (/api\.open-meteo\.com/i.test(url) || /open-meteo\.com\/en\/docs/i.test(url)) {
+    return "https://open-meteo.com/en/licence";
+  }
+  return /^https:\/\//.test(url) ? url : undefined;
+}
+
 const categories = [
   { id: "weather", label: "Cuaca", icon: CloudSun },
   { id: "air_quality", label: "Udara", icon: Wind },
   { id: "fire", label: "Titik panas", icon: Flame },
   { id: "earthquake", label: "Gempa", icon: Activity },
+  { id: "marine", label: "Gelombang", icon: Waves },
   { id: "disasters", label: "Bencana", icon: TriangleAlert },
 ];
 const periodLabel: Record<string, string> = {
@@ -406,7 +427,30 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
           </div>
         </div>
       )}
-      {!compact && category === "disasters" ? (
+      {!compact && category === "marine" ? (
+        <div className="marine-section-stack">
+          <article
+            className="insight-lead marine-hero"
+            data-day-period={effectiveDayPeriod}
+            data-category="marine"
+          >
+            <Atmosphere />
+            <div className="insight-message">
+              <span className="insight-status">Prakiraan maritim 3 hari</span>
+              <h2>Gelombang laut di perairan Jawa Timur</h2>
+              <p>
+                Tinggi, periode, dan arah gelombang perairan Indonesia (BMKG Maritim primer, Open-Meteo cadangan).
+              </p>
+              <div className="insight-action">
+                <ArrowRight size={18} aria-hidden="true" />
+                <strong>Cek kategori gelombang sebelum aktivitas melaut atau pesisir.</strong>
+              </div>
+            </div>
+            <ConditionScene scene="marine" />
+          </article>
+          <MarineWavePanel defaultOpen />
+        </div>
+      ) : !compact && category === "disasters" ? (
         <DisasterNews />
       ) : compact && !selected ? null : pageLoading && !data ? (
         <DataState loading />

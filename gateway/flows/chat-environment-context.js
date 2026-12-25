@@ -19,6 +19,7 @@ function prepareHubContext(base, cacheResult, now = Date.now()) {
   if (/kebakaran|hotspot|titik panas|api\b|fire/.test(q)) wanted.push("fire");
   if (/banjir|sungai|debit|flood/.test(q)) wanted.push("flood");
   if (/gempa|tsunami|earthquake/.test(q)) wanted.push("earthquake");
+  if (/gelombang|ombak|laut|maritim|perairan|pantai|pesisir|selat|wave|marine/.test(q)) wanted.push("marine");
   const available = [],
     statuses = [],
     seen = new Set();
@@ -118,7 +119,25 @@ function prepareHubContext(base, cacheResult, now = Date.now()) {
             timezone: area.timezone,
           }
         : null,
-      environment: [...balanced, ...(base.disaster_news || [])].slice(0, 24),
+      environment: (() => {
+        const news = Array.isArray(base.disaster_news) ? base.disaster_news : [];
+        const isMarineQ = wanted.includes("marine");
+        const prioritized = isMarineQ
+          ? [...news.filter((f) => f.category === "marine"), ...balanced, ...news.filter((f) => f.category !== "marine")]
+          : [...balanced, ...news];
+        const marineGuide = isMarineQ
+          ? [{
+              id: "bmkg-wave-scale-guide",
+              category: "marine",
+              label: "Arti kategori tinggi gelombang BMKG",
+              value: "Tenang < 0,5 m; Rendah 0,5–1,25 m; Sedang 1,25–2,5 m (waspada perahu nelayan); Tinggi 2,5–4 m; Sangat Tinggi 4–6 m; Ekstrem > 6 m.",
+              kind: "monitoring_notification",
+              source: "BMKG Maritim",
+              source_url: "https://maritim.bmkg.go.id/cuaca/peringatan/gelombang",
+            }]
+          : [];
+        return [...marineGuide, ...prioritized].slice(0, 24);
+      })(),
       environment_status: statuses,
       environment_scope:
         "Kabar bencana berlabel Indonesia mencakup nasional dan tidak membuktikan kejadian pada titik robot. Data lingkungan lainnya mengikuti koordinat node yang diizinkan dan terpisah dari pembacaan sensor AEROSENSE. Lokasi stasiun eksternal hanya diketahui bila penyedia menyertakannya; grid model bukan lokasi sensor.",

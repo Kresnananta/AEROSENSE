@@ -145,7 +145,7 @@ export function heatmapRoutes({ send, rate, request, now = Date.now, clientIp })
     const receivedAt = now();
     points.forEach((point, i) => {
       cache.delete(point.key);
-      cache.set(point.key, { current: allItems[i].current, receivedAt });
+      cache.set(point.key, { current: allItems[i].current, receivedAt, url, lat: Number(point.lat), lng: Number(point.lng) });
     });
     while (cache.size > 12_000) cache.delete(cache.keys().next().value);
   }
@@ -213,14 +213,56 @@ export function heatmapRoutes({ send, rate, request, now = Date.now, clientIp })
       });
       return Array.from({ length: g.rows }, (_, i) => flat.slice(i * g.cols, (i + 1) * g.cols));
     };
+    const precision = name === "rain" ? 100 : name === "aqi" ? 1 : 10;
     const values = gridOf(
       layer.field,
-      name === "rain" ? 100 : name === "aqi" ? 1 : 10,
+      precision,
       name === "aqi" ? pm25ToIspu : null,
     );
+    // Saat zoom out, jaga puncak hujan/badai dari sub-sel halus di cache agar tidak hilang
+    if ((name === "rain" || name === "thunder") && g.step > layer.minStep + 1e-6) {
+      const cutoff = now() - POINT_MAX_AGE;
+      const half = g.step * 0.5 + 1e-6;
+      const activeSubcells = [];
+      for (const entry of cache.values()) {
+        if (entry.url !== layer.url || entry.receivedAt <= cutoff) continue;
+        const v = entry.current?.[layer.field];
+        if (Number.isFinite(v) && v > 0) activeSubcells.push(entry);
+      }
+      if (activeSubcells.length) {
+        for (let i = 0; i < g.rows; i++) {
+          const pLat = g.south + i * g.step;
+          for (let j = 0; j < g.cols; j++) {
+            const pLng = g.west + j * g.step;
+            let best = values[i][j] ?? 0;
+            for (const sub of activeSubcells) {
+              if (Math.abs(sub.lat - pLat) <= half && Math.abs(sub.lng - pLng) <= half) {
+                const sv = sub.current[layer.field];
+                if (sv > best) best = sv;
+              }
+            }
+            if (best > (values[i][j] ?? -Infinity)) {
+              values[i][j] = Math.round(best * precision) / precision;
+            }
+          }
+        }
+      }
+    }
     if (!values.some((row) => row.some((value) => value !== null)))
       throw fail("Data model peta belum tersedia.", 503);
-    const firstTime = samples.map(({ current }) => current.time).filter(Boolean).sort()[0];
+    const timeCounts = new Map();
+    for (const s of samples) {
+      const t = s?.current?.time;
+      if (t) timeCounts.set(t, (timeCounts.get(t) || 0) + 1);
+    }
+    let firstTime = null;
+    let maxTimeCount = -1;
+    for (const [t, c] of timeCounts.entries()) {
+      if (c > maxTimeCount || (c === maxTimeCount && (!firstTime || t > firstTime))) {
+        maxTimeCount = c;
+        firstTime = t;
+      }
+    }
     send(res, 200, {
       layer: name,
       ...g,

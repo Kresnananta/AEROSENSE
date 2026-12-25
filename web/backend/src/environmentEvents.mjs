@@ -3,7 +3,7 @@ export function normalizeHazardEvents(
   data,
   area,
   now = Date.now(),
-  radiusKm = provider === "firms" ? 50 : 300,
+  radiusKm = provider === "firms" ? 50 : 500,
 ) {
   const clean = (v) =>
     String(v ?? "")
@@ -67,7 +67,7 @@ export function normalizeHazardEvents(
       source: fire ? "NASA FIRMS / VIIRS" : "BMKG",
       source_url: fire
         ? "https://firms.modaps.eosdis.nasa.gov/"
-        : "https://data.bmkg.go.id/gempabumi/",
+        : "https://www.bmkg.go.id/gempabumi/gempabumi-m5",
       coordinate_kind: fire ? "satellite_pixel_center" : "epicenter",
       data_origin: "external_api",
       role: "supplementary",
@@ -115,7 +115,7 @@ export function readEventLayers(rows, area, now = Date.now()) {
         r.request_latitude === area.latitude &&
         r.request_longitude === area.longitude,
     );
-    const radius = provider === "firms" ? 50 : 300;
+    const radius = provider === "firms" ? 50 : 500;
     const clean = (v) =>
       String(v ?? "")
         .replace(/[<>\r\n\u0000-\u001f]/g, " ")

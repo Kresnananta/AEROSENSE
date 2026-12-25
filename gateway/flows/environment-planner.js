@@ -78,7 +78,7 @@ function planRequests(input, settings, now = Date.now()) {
         "https://data.bmkg.go.id/prakiraan-cuaca/",
         3600,
         [n],
-        `https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=${adm4}`,
+        `https://www.bmkg.go.id/publik/cuaca/${adm4}`,
       );
     if (settings.iqair_enabled === true && due("iqair", n))
       put(
@@ -96,13 +96,13 @@ function planRequests(input, settings, now = Date.now()) {
     "https://firms.modaps.eosdis.nasa.gov/",
     3600,
     nodes.filter((n) => due("firms", n)),
-    "https://firms.modaps.eosdis.nasa.gov/data/active_fire/viirs/csv/SUOMI_VIIRS_C2_SouthEast_Asia_24h.csv",
+    "https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-21-viirs-c2/csv/J2_VIIRS_C2_SouthEast_Asia_24h.csv",
     { radius_km: 50 },
   );
   put(
     "bmkg_quake",
     "BMKG",
-    "https://data.bmkg.go.id/gempabumi/",
+    "https://www.bmkg.go.id/gempabumi/gempabumi-m5",
     3600,
     nodes.filter((n) => due("bmkg_quake", n)),
     "https://www.bmkg.go.id/publik/gempa/m5",

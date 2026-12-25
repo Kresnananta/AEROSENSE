@@ -578,7 +578,7 @@ const FORECAST =
   "&cell_selection=nearest&timezone=Asia%2FJakarta&forecast_days=7";
 const GDACS = "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=TC";
 const BMKG_NATIONAL = "https://www.bmkg.go.id/gempabumi/gempabumi-m5";
-const BMKG_QUAKES = "https://data.bmkg.go.id/DataMKG/TEWS/gempaterkini.json";
+const BMKG_QUAKES = "https://www.bmkg.go.id/publik/gempa/m5";
 
 const FORECAST_TTL = 10 * 60_000;
 const FORECAST_MAX_AGE = 6 * 60 * 60_000;
@@ -697,11 +697,11 @@ export function weatherService({ request, now = Date.now, openMeteo = openMeteoR
   };
   const nationalQuakes = async () => {
     try {
+      const data = await request(BMKG_QUAKES, { timeout: 6000 });
+      return { records: parseQuakes(data, now(), -Infinity), feed: "bmkg_json" };
+    } catch {
       const html = await request(BMKG_NATIONAL, { timeout: 4500, format: "text" });
       return { records: readBmkgPage(html, now()), feed: "bmkg_web" };
-    } catch {
-      const data = await request(BMKG_QUAKES, { timeout: 3000 });
-      return { records: parseQuakes(data, now(), -Infinity), feed: "bmkg_json" };
     }
   };
 
