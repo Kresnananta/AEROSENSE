@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 
-export type AccessRole = "guest" | "robot" | "viewer" | "operator" | "auditor" | "admin";
+export type AccessRole = "guest" | "robot" | "viewer" | "operator" | "auditor" | "admin" | "super_admin";
 
 export const AccessContext = createContext({
   role: "guest" as AccessRole,
@@ -21,4 +21,5 @@ export const ROLE_LABELS: Record<AccessRole, string> = {
   operator: "Operator",
   auditor: "Auditor",
   admin: "Admin",
+  super_admin: "Super Admin",
 };

@@ -156,3 +156,509 @@
     padding: 18px;
   }
 }
+
+
+/* aerosense-ui-alignment */
+.node-registration-gps-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block: 0.25rem 0.5rem;
+}
+
+.node-registration-field-label {
+  display: grid;
+  gap: 0.45rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: inherit;
+}
+
+.node-registration-routing {
+  margin-top: 0.25rem;
+  padding: 1.15rem 1.25rem;
+}
+
+.node-registration-routing legend {
+  padding-inline: 0.35rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.node-registration-inline-loc {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+  padding: 0.9rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.75rem;
+  background: #f8fafc;
+}
+
+.node-registration-inline-loc input {
+  width: 100%;
+  min-height: 2.6rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.6rem;
+  background: #ffffff;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 400;
+}
+
+.node-registration-gw-row {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.95rem 0;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.node-registration-gw-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0.25rem;
+}
+
+.node-registration-gw-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.node-registration-gw-meta strong {
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.node-registration-gw-meta span {
+  font-size: 0.9rem;
+  opacity: 0.68;
+}
+
+.node-registration-gw-meta p {
+  margin: 0.2rem 0 0;
+  font-size: 0.86rem;
+  opacity: 0.75;
+}
+
+.node-registration-gw-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.node-registration .live-button {
+  min-height: 2.5rem;
+  padding: 0.55rem 1.05rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+
+/* node-settings-merged */
+.node-registration-subform {
+  display: grid;
+  gap: 1rem;
+}
+
+.node-registration-form .sprinkler-settings {
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(15, 23, 42, 0.1);
+}
+
+
+/* watersense-design-sync */
+.node-registration-form {
+  background: #fff;
+  border: 1px solid #dce9f5;
+  border-radius: 20px;
+  padding: 28px;
+  gap: 20px;
+}
+
+.node-registration-form h3 {
+  color: #1269cc;
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.node-registration-form > div > p,
+.node-registration-subform > div > p {
+  font-size: 14px;
+  color: #42627b;
+  margin-top: 6px;
+  line-height: 1.65;
+}
+
+.node-registration-fields label,
+.node-registration-field-label {
+  font-size: 13px;
+  font-weight: 650;
+  color: #173d63;
+  gap: 8px;
+}
+
+.node-registration-fields input {
+  border: 1px solid #dce9f5;
+  border-radius: 12px;
+  color: #173d63;
+  background: #fff;
+}
+
+.node-registration-routing {
+  border: 1px solid #e3ebf3;
+  border-radius: 14px;
+  background: #f4f8fd;
+  padding: 16px 18px;
+}
+
+.node-registration-routing legend {
+  font-size: 13px;
+  font-weight: 650;
+  color: #173d63;
+  padding-inline: 6px;
+}
+
+.node-registration-inline-loc {
+  border: 1px solid #dce9f5;
+  border-radius: 12px;
+  background: #f4f8fd;
+}
+
+.node-registration-gw-row {
+  border-bottom: 1px solid #e3ebf3;
+}
+
+.node-registration-gw-meta strong {
+  color: #173d63;
+}
+
+.node-registration-gw-meta p {
+  color: #42627b;
+}
+
+
+/* coord-group-ux-fix */
+.node-registration-coord-group {
+  display: grid;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px solid #e3ebf3;
+  border-radius: 14px;
+  background: #f4f8fd;
+}
+
+.node-registration-coord-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.node-registration-coord-head > span {
+  font-size: 13px;
+  font-weight: 650;
+  color: #173d63;
+}
+
+.node-registration-coord-head .live-button.secondary {
+  min-height: 2.15rem;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.82rem;
+}
+
+.node-registration-coord-hint {
+  font-size: 12.5px;
+  color: #42627b;
+}
+
+
+/* compact-spacing-fix */
+.node-registration-form {
+  padding: 22px 24px;
+  gap: 14px;
+}
+
+.node-registration-subform {
+  display: grid;
+  gap: 14px;
+}
+
+.node-registration-fields,
+.node-registration-choices {
+  gap: 12px 16px;
+}
+
+.node-registration-coord-group {
+  gap: 10px;
+  padding: 12px 14px;
+  margin: 0;
+}
+
+.node-registration-routing {
+  margin: 0;
+  padding: 12px 14px 14px;
+}
+
+.node-registration-public {
+  margin: 2px 0 0;
+}
+
+.node-registration-form .sprinkler-settings {
+  margin-top: 2px;
+  padding-top: 12px;
+}
+
+/* coord-group-tight-override */
+.node-registration-form .node-registration-coord-group {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 12px 14px;
+  margin: 0;
+}
+
+.node-registration-form .node-registration-coord-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+}
+
+.node-registration-form .node-registration-coord-group .node-registration-fields {
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  align-items: start;
+}
+
+.node-registration-form .node-registration-coord-group .node-registration-fields label {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+}
+
+.node-registration-form .node-registration-coord-group .node-registration-fields input {
+  margin: 0;
+  height: 40px;
+  min-height: 40px;
+}
+
+.node-registration-form .node-registration-routing {
+  margin: 0;
+  padding: 12px 14px;
+}
+
+
+/* ui-polish-gw-node-btn-fix */
+/* 1. Pastikan jarak antar blok (Koordinat GPS -> Lokasi gateway -> tombol) konsisten */
+.node-registration-form > *,
+.node-registration-subform > * {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.node-registration-form .node-registration-coord-group {
+  margin: 0 0 4px 0;
+}
+
+.node-registration-form .node-registration-field-label,
+.node-registration-subform .node-registration-field-label {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* 2. Hilangkan overlap <legend> "Akses dan pengiriman data" pada border fieldset */
+.node-registration-form .node-registration-routing {
+  display: grid;
+  gap: 12px;
+  margin: 6px 0 0 0;
+  padding: 14px 16px 16px;
+  border: 1px solid #e3ebf3;
+  border-radius: 14px;
+  background: #f4f8fd;
+}
+
+.node-registration-form .node-registration-routing legend {
+  float: left;
+  width: 100%;
+  margin: 0 0 4px 0;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 650;
+  color: #173d63;
+  line-height: 1.3;
+}
+
+.node-registration-form .node-registration-routing legend + * {
+  clear: both;
+}
+
+/* 3. Kunci tombol submit (Simpan node / Simpan pengaturan node / Simpan gateway) agar tetap pill horizontal */
+.node-registration-form .live-button,
+.node-registration-subform .live-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 44px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  white-space: nowrap;
+  justify-self: start;
+  flex-shrink: 0;
+}
+
+
+/* card-and-disclosure-spacing-fix */
+/* Jarak lega antara dropdown Lokasi gateway & tombol Simpan gateway */
+.node-registration-form .node-registration-field-label,
+.node-registration-subform .node-registration-field-label {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  margin-bottom: 12px;
+}
+
+/* Pastikan tombol Simpan node / Simpan gateway tidak pernah mepet ke elemen atas maupun garis bawah */
+.node-registration-form .live-button[type="submit"],
+.node-registration-subform .live-button[type="submit"],
+.node-registration-form button.live-button:not(.secondary),
+.node-registration-subform button.live-button:not(.secondary) {
+  margin-top: 6px;
+  margin-bottom: 6px;
+}
+
+/* Rapikan garis pembatas & jarak label "Perangkat" di dalam Pengaturan node / gateway */
+.node-registration-form .sprinkler-settings,
+.node-registration-card .sprinkler-settings {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid #e3ebf3;
+}
+
+.node-registration-form .sprinkler-settings > summary,
+.node-registration-card .sprinkler-settings > summary {
+  margin-bottom: 14px;
+  line-height: 1.4;
+}
+
+.node-registration-form .sprinkler-settings > .node-registration-subform,
+.node-registration-card .sprinkler-settings > .node-registration-subform {
+  display: grid;
+  gap: 14px;
+  padding-top: 4px;
+}
+
+.node-registration-form .sprinkler-settings > label,
+.node-registration-card .sprinkler-settings > label {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+
+/* wave1-unified-spacing */
+.node-registration-form .node-registration-fields,
+.node-registration-subform .node-registration-fields,
+.node-registration-form .settings-form .node-registration-fields,
+.node-registration-form .node-registration-choices {
+  margin-block: 0;
+  gap: 10px 14px;
+}
+
+.node-registration-form .node-registration-field-label,
+.node-registration-subform .node-registration-field-label,
+.node-registration-form .settings-form .node-registration-field-label {
+  margin-block: 0;
+  gap: 6px;
+}
+
+.node-registration-form,
+.node-registration-subform,
+.node-registration-form .settings-form {
+  display: grid;
+  gap: 12px;
+}
+
+.node-registration-form .sprinkler-settings {
+  margin-top: 10px;
+  padding-top: 14px;
+  border-top: 1px solid #e3ebf3;
+}
+
+.node-registration-form .sprinkler-settings > summary {
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+
+.node-registration-form .sprinkler-settings > .settings-form,
+.node-registration-form .sprinkler-settings > .node-registration-subform {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+}
+
+.node-registration-form .node-registration-coord-group {
+  gap: 8px;
+  padding: 12px 14px;
+  margin: 0;
+}
+
+.node-registration-form .node-registration-actions {
+  margin-top: 4px;
+}
+
+.node-registration-form .live-button[type="submit"],
+.node-registration-subform .live-button[type="submit"],
+.node-registration-form button.live-button:not(.secondary),
+.node-registration-subform button.live-button:not(.secondary) {
+  margin-block: 2px 0;
+}
+
+.node-registration-form .node-registration-coord-head .live-button.secondary {
+  min-height: 36px;
+}
+
+@media (max-width: 640px) {
+  .node-registration-form {
+    padding: 16px;
+    border-radius: 16px;
+  }
+  .node-registration-form .node-registration-fields,
+  .node-registration-subform .node-registration-fields,
+  .node-registration-form .settings-form .node-registration-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .node-registration-form .node-registration-coord-head .live-button.secondary {
+    min-height: 44px;
+    width: 100%;
+  }
+}
+
+@media (min-width: 1800px) {
+  .node-registration-form {
+    padding: 26px 30px;
+  }
+  .node-registration-form .live-button,
+  .node-registration-subform .live-button {
+    min-height: 48px;
+  }
+}

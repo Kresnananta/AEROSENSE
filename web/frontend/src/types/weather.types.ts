@@ -73,11 +73,50 @@ export interface Quake {
   potential: string;
   time: string;
 }
+export interface FeltQuake extends Quake {
+  felt: string;
+  date_label?: string | null;
+  time_label?: string | null;
+  shakemap?: string | null;
+  shakemap_url?: string | null;
+}
+export interface MarineWaveDay {
+  date: string;
+  max_height: number | null;
+  direction: number | null;
+  direction_label: string | null;
+  category: string;
+  tone: string;
+}
+export interface MarineWavePoint {
+  id: string;
+  name: string;
+  latitude: number;
+  longitude: number;
+  time: string | null;
+  wave_height: number | null;
+  wave_direction: number | null;
+  wave_direction_label: string | null;
+  wave_period: number | null;
+  category: string;
+  tone: string;
+  daily: MarineWaveDay[];
+}
+export interface MarineWaveBundle {
+  source: string;
+  source_url: string;
+  official_warning_url: string;
+  updated_at: string;
+  points: MarineWavePoint[];
+}
 export interface Hazards {
   cyclones: Cyclone[] | null;
   quakes: Quake[] | null;
   national_quakes?: Quake[] | null;
   quake_feed?: "bmkg_web" | "bmkg_json" | null;
+  latest_quake?: FeltQuake | null;
+  felt_quakes?: FeltQuake[] | null;
+  marine_waves?: MarineWaveBundle | null;
   sources: string[];
   updated_at: string;
 }

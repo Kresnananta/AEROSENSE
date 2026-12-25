@@ -59,6 +59,54 @@ export function RobotScreenPage() {
   }, [robot]);
 
   useEffect(() => {
+    if (!canUseScreen) return;
+    let disposed = false;
+    type LockLike = {
+      released?: boolean;
+      release: () => Promise<void>;
+      addEventListener?: (type: string, listener: () => void) => void;
+    };
+    let sentinel: LockLike | null = null;
+    const nav = window.navigator as Navigator & {
+      wakeLock?: { request: (type: "screen") => Promise<LockLike> };
+    };
+    const acquire = async () => {
+      if (disposed || window.document.visibilityState !== "visible" || !nav.wakeLock) return;
+      if (sentinel && !sentinel.released) return;
+      try {
+        const lock = await nav.wakeLock.request("screen");
+        if (disposed) {
+          void lock.release().catch(() => {});
+          return;
+        }
+        sentinel = lock;
+        lock.addEventListener?.("release", () => {
+          if (sentinel === lock) sentinel = null;
+        });
+      } catch {
+        // Fallback jika browser butuh interaksi pengguna pertama atau DPMS OS masih aktif
+      }
+    };
+    const onVisibility = () => {
+      if (window.document.visibilityState === "visible") void acquire();
+    };
+    const onGesture = () => void acquire();
+    void acquire();
+    window.document.addEventListener("visibilitychange", onVisibility);
+    window.document.addEventListener("fullscreenchange", onVisibility);
+    window.addEventListener("pointerdown", onGesture, { passive: true });
+    return () => {
+      disposed = true;
+      window.document.removeEventListener("visibilitychange", onVisibility);
+      window.document.removeEventListener("fullscreenchange", onVisibility);
+      window.removeEventListener("pointerdown", onGesture);
+      const current = sentinel;
+      sentinel = null;
+      if (current && !current.released) void current.release().catch(() => {});
+    };
+  }, [canUseScreen, active]);
+
+  useEffect(() => {
     if (!active || !userId || !canUseScreen) return;
     const controller = new AbortController();
     const receive = (payload: unknown) => sendToFrame("aerobot-receive", payload);

@@ -172,6 +172,7 @@ export function RegisterPage() {
                   <MonitoringSelect
                     id="reg-role"
                     className="register-select"
+                    searchable={false}
                     label="Daftar sebagai"
                     value={form.requested_role}
                     options={ROLES.map((pilihan) => ({ value: pilihan.value, label: pilihan.label }))}

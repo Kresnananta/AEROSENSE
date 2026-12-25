@@ -172,7 +172,7 @@ export function ChatPanel() {
       else setInput(text);
     });
   });
-  const canUseFullVoice = role === "robot" || role === "admin";
+  const canUseFullVoice = role === "robot" || role === "admin" || role === "super_admin";
   const handsFree = useHandsFreeVoice({
     userId,
     available: canUseFullVoice && voice.configured && !DEMO_MODE,
@@ -567,8 +567,16 @@ export function ChatPanel() {
               </div>
             )}
             {!robotId && availableNodes.length > 0 && (
-              <div className="chat-scope chat-scope--location">
-                <div className="chat-location-row">
+              <div
+                className="chat-scope chat-scope--location"
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  gap: 8,
+                }}
+              >
+                <div className="chat-location-row" style={{ flex: "0 1 auto", margin: 0 }}>
                   <span className="chat-location-pill" aria-live="polite">
                     <MapPin size={14} aria-hidden="true" />
                     <span>
@@ -600,8 +608,10 @@ export function ChatPanel() {
                   )}
                 </div>
                 {availableNodes.length > 1 && (
-                  <details className="chat-node-picker">
-                    <summary className="cursor-pointer">Pilih titik pantau</summary>
+                  <div
+                    className="chat-node-picker chat-node-picker--inline"
+                    style={{ flex: "1 1 180px", maxWidth: 260, margin: 0 }}
+                  >
                     <MonitoringSelect
                       label="Acuan percakapan"
                       value={nodeId || "__auto__"}
@@ -612,7 +622,7 @@ export function ChatPanel() {
                         ...availableNodes.map((n) => ({ value: n.id, label: n.name })),
                       ]}
                     />
-                  </details>
+                  </div>
                 )}
               </div>
             )}

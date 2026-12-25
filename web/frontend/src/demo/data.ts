@@ -200,7 +200,7 @@ export function demoEnvironment(index: number, now = Date.now()): EnvironmentRes
       kategori === "fire"
         ? "https://firms.modaps.eosdis.nasa.gov/"
         : kategori === "earthquake"
-          ? "https://data.bmkg.go.id/gempabumi/"
+          ? "https://www.bmkg.go.id/gempabumi/gempabumi-m5"
           : "https://open-meteo.com/",
     valid_at: jenis === "forecast" ? waktuISO(now + 3600000) : waktuValid,
     fresh_until: berlakuSampai,

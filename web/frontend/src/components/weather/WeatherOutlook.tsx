@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
   Activity,
@@ -56,7 +56,7 @@ export function WeatherOutlook({
   compact?: boolean;
 }) {
   const path = point
-    ? `/v1/weather?lat=${point.latitude.toFixed(3)}&lng=${point.longitude.toFixed(3)}`
+    ? `/v1/weather?lat=${point.latitude.toFixed(4)}&lng=${point.longitude.toFixed(4)}`
     : null;
   const wx = useLiveData<Outlook>(path, 900000, false);
   const hz = useLiveData<Hazards>(compact ? null : "/v1/hazards", 600000, false);
@@ -90,7 +90,7 @@ export function WeatherOutlook({
         <div>
           <h2 id="wx-title">Prakiraan cuaca</h2>
           <p>
-            {place ? `Sekitar ${place}` : "Sekitar lokasi acuan"} · model Open-Meteo
+            {place ? `Sekitar ${place}` : "Sekitar lokasi acuan"} · BMKG + Open-Meteo
             {o?.valid_at && !o.stale ? ` · ${clock(o.valid_at)} WIB` : ""}
           </p>
         </div>
@@ -201,7 +201,7 @@ export function WeatherOutlook({
               <div><dt>Hembusan angin</dt><dd>{unit(detail.gust, " km/jam")}</dd></div>
             </dl>
             {detailDay && <RainTimes hours={allHours.filter((h) => h.time.startsWith(detailDay.date))} />}
-            <small className="wx-detail-source">Prakiraan Open-Meteo · waktu WIB</small>
+            <small className="wx-detail-source">Sumber utama: BMKG · Pelengkap (UV, per jam, 7 hari): Open-Meteo (CC BY 4.0) · waktu WIB</small>
           </DialogContent>
         )}
       </Dialog>
@@ -288,6 +288,13 @@ export function QuakeHazardPanel() {
   const hz = useLiveData<Hazards>("/v1/hazards", 600000, false);
   const hazards = hz.data;
   const [quakesOpen, setQuakesOpen] = useState(false);
+  const [feltOpen, setFeltOpen] = useState(false);
+  const [shakemapFailed, setShakemapFailed] = useState(false);
+  const latestQuake = hazards?.latest_quake ?? null;
+  const feltQuakes = hazards?.felt_quakes ?? [];
+  useEffect(() => {
+    setShakemapFailed(false);
+  }, [latestQuake?.shakemap_url]);
   const quakes = hazards?.national_quakes ?? hazards?.quakes ?? [];
   const hasQuakeData = Array.isArray(hazards?.national_quakes ?? hazards?.quakes);
   const scope = hazards?.quake_feed === "bmkg_web"
@@ -317,6 +324,7 @@ export function QuakeHazardPanel() {
     );
   };
   return (
+    <div className="quake-panels-stack">
     <div className="wx-panel wx-hazard-panel">
       <button
         type="button"
@@ -365,6 +373,121 @@ export function QuakeHazardPanel() {
           </div>
         </div>
       </div>
+    </div>
+    <div className="wx-panel wx-hazard-panel quake-felt-panel">
+      <button
+        type="button"
+        className="wx-quake-toggle"
+        aria-expanded={feltOpen}
+        aria-controls="wx-felt-quake-drawer"
+        onClick={() => setFeltOpen((open) => !open)}
+      >
+        <header className="wx-quake-heading">
+          <Activity size={22} />
+          <div>
+            <h3>Gempa Dirasakan &amp; ShakeMap · BMKG</h3>
+            <p>
+              {latestQuake
+                ? `Terbaru M ${formatQuakeMagnitude(latestQuake.magnitude)}${latestQuake.felt ? ` · ${latestQuake.felt}` : ""}`
+                : feltQuakes.length > 0
+                  ? `${feltQuakes.length} kejadian dirasakan`
+                  : "Data gempa dirasakan belum tersedia"}
+            </p>
+          </div>
+        </header>
+        <span className="wx-quake-toggle-action">
+          {feltOpen ? "Tutup" : "Lihat daftar"}
+          <ChevronDown size={16} className="wx-quake-chevron" aria-hidden="true" />
+        </span>
+      </button>
+      <div
+        id="wx-felt-quake-drawer"
+        className={`wx-quake-drawer ${feltOpen ? "is-open" : ""}`}
+        aria-hidden={!feltOpen}
+        inert={!feltOpen || undefined}
+      >
+        <div className="wx-quake-drawer-inner">
+          {latestQuake && (
+            <div className="quake-latest-card">
+              <div className="quake-latest-info">
+                <div className="quake-latest-top">
+                  <span className="wx-magnitude">M {formatQuakeMagnitude(latestQuake.magnitude)}</span>
+                  <small>Gempa terbaru BMKG</small>
+                </div>
+                <strong>{latestQuake.region || "Lokasi belum tersedia"}</strong>
+                <div className="wx-quake-meta">
+                  {(latestQuake.date_label || latestQuake.time_label) ? (
+                    <span>{[latestQuake.date_label, latestQuake.time_label].filter(Boolean).join(" · ")}</span>
+                  ) : latestQuake.time ? (
+                    <time dateTime={latestQuake.time}>{formatQuakeTime(latestQuake.time)}</time>
+                  ) : null}
+                  {latestQuake.depth && <span>Kedalaman {latestQuake.depth}</span>}
+                </div>
+                {latestQuake.felt && <p className="quake-felt-badge">Dirasakan: {latestQuake.felt}</p>}
+                {latestQuake.potential && <p className="quake-latest-note">{latestQuake.potential}</p>}
+              </div>
+              {latestQuake.shakemap_url && !shakemapFailed ? (
+                <a
+                  href={latestQuake.shakemap_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="quake-shakemap-wrap"
+                  title="Buka gambar ShakeMap BMKG ukuran penuh"
+                >
+                  <img
+                    src={latestQuake.shakemap_url}
+                    alt={`Peta guncangan ShakeMap BMKG ${latestQuake.region || ""}`}
+                    className="quake-shakemap-img"
+                    loading="lazy"
+                    onError={() => setShakemapFailed(true)}
+                  />
+                  <span className="quake-shakemap-caption">
+                    Buka ShakeMap <ArrowUpRight size={13} aria-hidden="true" />
+                  </span>
+                </a>
+              ) : latestQuake.shakemap_url ? (
+                <a
+                  className="insight-text-link quake-shakemap-fallback"
+                  href={latestQuake.shakemap_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Buka ShakeMap resmi BMKG <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+              ) : null}
+            </div>
+          )}
+          <ul className="wx-hazards">
+            {feltQuakes.length === 0 ? (
+              <li className="is-muted">Data gempa dirasakan belum tersedia.</li>
+            ) : (
+              feltQuakes.map((q) => (
+                <li key={q.id} className="wx-quake">
+                  <div className="wx-quake-content">
+                    <strong>{q.region || "Lokasi belum tersedia"}</strong>
+                    <div className="wx-quake-meta">
+                      {(q.date_label || q.time_label) ? (
+                        <span>{[q.date_label, q.time_label].filter(Boolean).join(" · ")}</span>
+                      ) : q.time ? (
+                        <time dateTime={q.time}>{formatQuakeTime(q.time)}</time>
+                      ) : null}
+                      {q.depth && <span>Kedalaman {q.depth}</span>}
+                    </div>
+                    {q.felt && <p className="quake-felt-badge">Dirasakan: {q.felt}</p>}
+                  </div>
+                  <span className="wx-magnitude">M {formatQuakeMagnitude(q.magnitude)}</span>
+                </li>
+              ))
+            )}
+          </ul>
+          <div className="wx-foot">
+            <a className="insight-text-link" href="https://www.bmkg.go.id/data/gempabumi" target="_blank" rel="noopener noreferrer">
+              Data Gempa BMKG <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
     </div>
   );
 }

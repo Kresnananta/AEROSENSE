@@ -75,10 +75,10 @@ function planRequests(input, settings, now = Date.now()) {
       put(
         "bmkg_weather",
         "BMKG",
-        "https://data.bmkg.go.id/prakiraan-cuaca/",
-        21600,
+        "https://www.bmkg.go.id/cuaca/prakiraan-cuaca",
+        3600,
         [n],
-        `https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=${adm4}`,
+        `https://www.bmkg.go.id/publik/cuaca/${adm4}`,
       );
     if (settings.iqair_enabled === true && due("iqair", n))
       put(
@@ -96,17 +96,44 @@ function planRequests(input, settings, now = Date.now()) {
     "https://firms.modaps.eosdis.nasa.gov/",
     3600,
     nodes.filter((n) => due("firms", n)),
-    "https://firms.modaps.eosdis.nasa.gov/data/active_fire/viirs/csv/SUOMI_VIIRS_C2_SouthEast_Asia_24h.csv",
+    "https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-21-viirs-c2/csv/J2_VIIRS_C2_SouthEast_Asia_24h.csv",
     { radius_km: 50 },
   );
   put(
     "bmkg_quake",
     "BMKG",
-    "https://data.bmkg.go.id/gempabumi/",
+    "https://www.bmkg.go.id/gempabumi/gempabumi-m5",
     3600,
     nodes.filter((n) => due("bmkg_quake", n)),
-    "https://data.bmkg.go.id/DataMKG/TEWS/gempaterkini.json",
-    { radius_km: 300 },
+    "https://www.bmkg.go.id/publik/gempa/m5",
+    { radius_km: 500 },
+  );
+  put(
+    "bmkg_quake_latest",
+    "BMKG",
+    "https://www.bmkg.go.id/data/gempabumi",
+    1800,
+    nodes.filter((n) => due("bmkg_quake_latest", n)),
+    "https://www.bmkg.go.id/publik/gempa",
+    { radius_km: 500 },
+  );
+  put(
+    "bmkg_quake_felt",
+    "BMKG",
+    "https://www.bmkg.go.id/data/gempabumi",
+    1800,
+    nodes.filter((n) => due("bmkg_quake_felt", n)),
+    "https://www.bmkg.go.id/publik/gempa/dirasakan",
+    { radius_km: 500 },
+  );
+  put(
+    "openmeteo_marine",
+    "Open-Meteo Marine",
+    "https://open-meteo.com/en/docs/marine-api",
+    3600,
+    nodes.filter((n) => due("openmeteo_marine", n)),
+    "https://marine-api.open-meteo.com/v1/marine?latitude=3.9,-1.1,-6.1,-5.5,-8.1,-6.75,-8.75,-8.5,-8.1,-2.0,2.3,-4.8,-1.6,-6.5&longitude=99.6,99.4,105.5,107.0,107.5,112.75,112.75,115.8,121.5,117.6,122.0,128.0,138.0,136.5&current=wave_height,wave_direction,wave_period&daily=wave_height_max,wave_direction_dominant&timezone=Asia%2FJakarta&forecast_days=3",
+    { official_warning_url: "https://maritim.bmkg.go.id/cuaca/peringatan/gelombang" },
   );
   return planned;
 }

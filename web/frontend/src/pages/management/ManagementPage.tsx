@@ -218,7 +218,7 @@ export function ManagementPage() {
   const nodes = dashboard.data?.nodes || [];
   const node =
     nodes.find((n) => n.id === selected) ||
-    nodes.find((n) => ["admin", "operator"].includes(n.role)) ||
+    nodes.find((n) => ["super_admin", "admin", "operator"].includes(n.role)) ||
     nodes[0];
   const rules = useLiveData<{ rules: Rule[] }>(
     node ? `/v1/rules?node_id=${encodeURIComponent(node.id)}` : null,
@@ -228,9 +228,9 @@ export function ManagementPage() {
   const [savedNotice, setSavedNotice] = useState("");
   if (access.loading) return <DataState loading />;
   if (access.role === "robot") return <Navigate to={ROUTES.ENVIRONMENT} replace />;
-  const canManage = !!node && ["admin", "operator"].includes(node.role);
+  const canManage = !!node && ["super_admin", "admin", "operator"].includes(node.role);
   const availableMetrics = Object.keys(metricLabels).filter(
-    (key) => key !== "tvoc_ppb" && (key !== "pm25_ug_m3" || node?.pm25_validated),
+    (key) => key !== "tvoc_ppb",
   );
   const fallbackMetric = availableMetrics[0] || "temperature_c";
   const currentMetric = availableMetrics.includes(metric) ? metric : fallbackMetric;
@@ -283,7 +283,9 @@ export function ManagementPage() {
               {canManage ? "Akses pengelola lokasi" : "Akses lihat saja"}
             </span>
           </div>
-          <SprinklerControl key={node.id} nodeId={node.id} />
+          {canManage && (
+            <SprinklerControl key={node.id} nodeId={node.id} nodeName={node.name} />
+          )}
           <div className="management-layout">
             <section className="management-rules">
               <div className="management-section-heading">
@@ -314,7 +316,40 @@ export function ManagementPage() {
                         </button>
                       ))}
                   </div>
-                  {canManage ? (
+                  {currentMetric === "pm25_ug_m3" && !node.pm25_validated ? (
+                    <div className="management-readonly" style={{ display: "grid", gap: "12px", justifyItems: "start" }}>
+                      <p style={{ margin: 0 }}>
+                        Parameter <strong>PM2.5 estimasi</strong> belum diaktifkan pada node{" "}
+                        <strong>{node.name}</strong>. Pastikan sensor debu/partikulat sudah terhubung, lalu aktifkan untuk mengatur ambang peringatan dan otomasi WATERSENSE.
+                      </p>
+                      {canManage ? (
+                        <button
+                          type="button"
+                          className="live-button"
+                          onClick={async () => {
+                            try {
+                              await api.patch(`/v1/nodes/${encodeURIComponent(node.id)}`, {
+                                pm25_validated: true,
+                              });
+                              setSavedNotice("PM2.5 estimasi berhasil diaktifkan untuk node ini.");
+                              dashboard.refresh();
+                              rules.refresh();
+                            } catch (err) {
+                              setSavedNotice(
+                                err instanceof Error
+                                  ? err.message
+                                  : "Gagal mengaktifkan PM2.5 estimasi.",
+                              );
+                            }
+                          }}
+                        >
+                          Aktifkan PM2.5 estimasi
+                        </button>
+                      ) : (
+                        <p style={{ margin: 0 }}>Hubungi admin atau pengelola lokasi untuk mengaktifkan.</p>
+                      )}
+                    </div>
+                  ) : canManage ? (
                     <ThresholdEditor
                       key={`${node.id}:${currentMetric}:${saved?.high}:${saved?.danger_high}:${saved?.clear_below}:${saved?.enabled}:${saved?.cooldown_seconds}`}
                       node={node}

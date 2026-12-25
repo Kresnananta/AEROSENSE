@@ -67,7 +67,12 @@ const view = (r) =>
 
 export function accountRoutes({ db, one, rpc, user, send, filter, rawBody, rate, request, now = Date.now }) {
   const geoCache = new Map();
-  const isStaff = async (id) => !!(await one("ae_staff", "user_id=eq." + filter(id)));
+  const isStaff = async (id) => {
+    if (await one("ae_staff", "user_id=eq." + filter(id))) return true;
+    return !!(await one("ae_members", "user_id=eq." + filter(id) + "&role=eq.super_admin"));
+  };
+  const isSuperAdmin = async (id) =>
+    !!(await one("ae_members", "user_id=eq." + filter(id) + "&role=eq.super_admin"));
   const body = async (req, max = 4000) => JSON.parse((await rawBody(req, max)).toString() || "{}");
 
   async function ensureProfile(u) {
@@ -191,7 +196,7 @@ export function accountRoutes({ db, one, rpc, user, send, filter, rawBody, rate,
     let adminLocations = null;
     if (path === "/v1/staff/members" && !(await isStaff(u.id))) {
       adminLocations = new Set((await db(
-        "ae_members", "select=location_id&user_id=eq." + filter(u.id) + "&role=eq.admin",
+        "ae_members", "select=location_id&user_id=eq." + filter(u.id) + "&role=in.(admin,super_admin)",
       )).map((member) => member.location_id));
       if (!adminLocations.size) throw fail("Daftar anggota hanya untuk admin kawasan.", 403);
     }
@@ -225,12 +230,34 @@ export function accountRoutes({ db, one, rpc, user, send, filter, rawBody, rate,
       return true;
     }
 
-    if (path === "/v1/staff/members" && ["PATCH", "DELETE"].includes(req.method)) {
+    if (path === "/v1/staff/members" && ["POST", "PATCH", "DELETE"].includes(req.method)) {
       rate("staff-members:" + u.id, 30);
       const p = await body(req);
+      const superAdmin = await isSuperAdmin(u.id);
+      const staffRole = superAdmin || !adminLocations;
+      if (req.method === "POST") {
+        const email = typeof p.email === "string" ? p.email.trim().toLowerCase() : "";
+        const loc = typeof p.location_id === "string" ? p.location_id.trim() : "";
+        const allowedGrant = staffRole ? [...EDITABLE_ROLES, "admin"] : EDITABLE_ROLES;
+        if (!email || !email.includes("@") || !/^[a-zA-Z0-9_-]{1,40}$/.test(loc) || !allowedGrant.includes(p.role))
+          throw fail("Periksa email anggota, lokasi, dan peran yang dipilih.");
+        if (adminLocations && !adminLocations.has(loc)) throw fail("Anda tidak mengelola kawasan ini.", 403);
+        const profile = await one("ae_profiles", "email=eq." + filter(email));
+        if (!profile?.user_id) throw fail("Akun dengan email tersebut belum terdaftar di AEROSENSE.", 404);
+        await db(
+          "ae_members",
+          "on_conflict=user_id,location_id",
+          "POST",
+          { user_id: profile.user_id, location_id: loc, role: p.role },
+          "resolution=merge-duplicates,return=representation",
+        );
+        send(res, 201, { saved: true, user_id: profile.user_id, role: p.role });
+        return true;
+      }
+      const allowedEditable = staffRole ? [...EDITABLE_ROLES, "admin"] : EDITABLE_ROLES;
       if (!uuid.test(p.user_id || "") || !/^[a-zA-Z0-9_-]{1,40}$/.test(p.location_id || "") ||
-          !EDITABLE_ROLES.includes(p.current_role) ||
-          (req.method === "PATCH" && !EDITABLE_ROLES.includes(p.role)))
+          !allowedEditable.includes(p.current_role) ||
+          (req.method === "PATCH" && !allowedEditable.includes(p.role)))
         throw fail("Pilih anggota, lokasi, dan peran yang valid.");
       if (adminLocations && !adminLocations.has(p.location_id)) throw fail("Anda tidak mengelola kawasan ini.", 403);
       if (p.user_id === u.id) throw fail("Akses akun sendiri tidak dapat diubah di sini.", 403);

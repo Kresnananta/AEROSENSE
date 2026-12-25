@@ -15,7 +15,8 @@ export function NodeStatus({ node }: { node: LiveNode }) {
   return (
     <span
       className={`node-status status-${statusPemantauan.tone}`}
-      title="Status pemantauan berdasarkan ambang sensor yang diatur; bukan AQI atau kategori kesehatan."
+      title="Berdasarkan ambang sensor (bukan AQI)"
+      aria-label={`${statusPemantauan.label}. Berdasarkan ambang sensor yang diatur, bukan AQI atau kategori kesehatan.`}
     >
       <Icon size={14} aria-hidden="true" />
       {statusPemantauan.label}

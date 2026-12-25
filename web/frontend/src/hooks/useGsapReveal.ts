@@ -15,13 +15,13 @@ export function useGsapReveal(
       if (!targets.length) return;
       gsap.fromTo(
         targets,
-        { y: 14, opacity: 0 },
+        { y: 10, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.45,
-          stagger: 0.055,
-          ease: "power2.out",
+          duration: 0.38,
+          stagger: 0.045,
+          ease: "power3.out",
           clearProps: "transform,opacity",
         },
       );

@@ -119,6 +119,7 @@ function LocationMembers({ embedded = false }: { embedded?: boolean }) {
                     <label className="sr-only" htmlFor={"member-" + member.user_id}>Akses {member.name}</label>
                     <MonitoringSelect
                       id={"member-" + member.user_id}
+                      searchable={false}
                       name="role"
                       label={`Akses ${member.name}`}
                       defaultValue={member.role}

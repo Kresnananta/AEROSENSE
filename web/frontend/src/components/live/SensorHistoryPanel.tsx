@@ -102,6 +102,7 @@ export function SensorHistoryPanel({
             Parameter
             <MonitoringSelect
               label="Pilih parameter"
+              searchable={false}
               value={metric}
               onValueChange={onMetricChange}
               options={Object.entries(metricLabels).map(([value, [label]]) => ({ value, label }))}

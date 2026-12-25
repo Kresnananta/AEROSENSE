@@ -169,7 +169,9 @@ export function summarizeEnvironment(facts, now = Date.now()) {
   if (fire)
     add(
       "fire",
-      fire.value > 0 ? "Titik panas terdeteksi" : "Tidak ada titik panas tercatat",
+      fire.value > 0
+        ? `${fire.value.toLocaleString("id-ID")} titik panas di area ini`
+        : "Tidak ada titik panas terdekat",
       "Pantauan satelit NASA FIRMS selama 24 jam dalam radius 50 km dari titik acuan.",
       fire.value > 0
         ? "Cek lokasi dan informasi resmi. Titik panas belum tentu kebakaran."
@@ -225,8 +227,8 @@ export function summarizeEnvironment(facts, now = Date.now()) {
   if (quakes.length)
     add(
       "earthquake",
-      "Ada catatan gempa di sekitar wilayah",
-      "Daftar BMKG mencatat gempa magnitudo 5,0 atau lebih dalam radius 300 km dari titik acuan.",
+      `${quakes.length.toLocaleString("id-ID")} gempa di sekitar wilayah`,
+      `Daftar BMKG mencatat ${quakes.length.toLocaleString("id-ID")} gempa magnitudo 5,0 atau lebih dalam radius 500 km dari titik acuan.`,
       "Lihat waktu kejadian dan lokasi pusat gempa di peta.",
       quakes.slice(0, 2),
       "neutral",
@@ -235,8 +237,8 @@ export function summarizeEnvironment(facts, now = Date.now()) {
   else if (quakeCoverage)
     add(
       "earthquake",
-      "Tidak ada catatan gempa dalam cakupan",
-      "Tidak ada gempa M5,0+ dalam radius 300 km pada daftar BMKG yang diperiksa untuk 7 hari terakhir.",
+      "Tidak ada gempa di area ini",
+      "0 gempa M5,0+ dalam radius 500 km pada daftar BMKG yang diperiksa untuk 7 hari terakhir.",
       "Gempa di bawah M5,0 bisa tidak muncul di daftar ini.",
       [quakeCoverage],
       "neutral",

@@ -7,11 +7,18 @@ import { safeExternalUrl } from "@/lib/safeUrl";
 import { HeatField, HeatLegend, type HeatInfo, type HeatScope } from "./HeatField";
 import type { HeatLayerKey } from "./heatLayers";
 import { DeviceLocation } from "./DeviceLocation";
+import { NationalFireLayer } from "./NationalFireLayer";
+import {
+  NodePm25Layer,
+  NodePm25Legend,
+  hasFreshSensorMetric,
+  type NodePm25Info,
+} from "./NodePm25Layer";
 import { Link } from "react-router-dom";
 import type { GeoPoint } from "@/lib/nearbyNodes";
 import { ArrowUpRight } from "@/components/ui/aeroIcons";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Hazards, Quake } from "@/types/weather.types";
 import {
   MapContainer,
@@ -309,6 +316,7 @@ export function LiveMap({
   heat = "off",
   hazards = null,
   showCyclones = true,
+  showFire = false,
 }: {
   nodes: LiveNode[];
   selected: string;
@@ -316,6 +324,7 @@ export function LiveMap({
   onSelect: (id: string) => void;
   userLocation?: GeoPoint;
   radiusKm?: number;
+  showFire?: boolean;
   locationLabel?: string;
   events?: EnvironmentEvent[];
   showNodes?: boolean;
@@ -329,6 +338,10 @@ export function LiveMap({
 }) {
   const [devicePoint, setDevicePoint] = useState<GeoPoint | null>(null);
   const [heatInfo, setHeatInfo] = useState<{ layer: HeatLayerKey; data: HeatInfo } | null>(null);
+  const [nodePm25Info, setNodePm25Info] = useState<NodePm25Info | null>(null);
+  const [nodeTempInfo, setNodeTempInfo] = useState<NodePm25Info | null>(null);
+  const hasNodePm25 = useMemo(() => hasFreshSensorMetric(nodes, "pm25"), [nodes]);
+  const hasNodeTemp = useMemo(() => hasFreshSensorMetric(nodes, "temperature"), [nodes]);
   const [heatScope, setHeatScope] = useState<HeatScope>("detail");
   const hazardPoints = (hazards?.national_quakes ?? hazards?.quakes ?? [])
     .filter((q) => Number.isFinite(q.latitude) && Number.isFinite(q.longitude))
@@ -486,14 +499,37 @@ export function LiveMap({
             </CircleMarker>
           </>
         )}
-        {heat !== "off" && (
+        {heat === "pm25" ? (
+          hasNodePm25 ? (
+            <NodePm25Layer metric="pm25" nodes={nodes} onInfo={setNodePm25Info} />
+          ) : (
+            <HeatField
+              key="pm25-fallback"
+              layer="pm25"
+              onInfo={(data) => setHeatInfo({ layer: "pm25", data })}
+              onScope={setHeatScope}
+            />
+          )
+        ) : heat === "temperature" ? (
+          <>
+            <HeatField
+              key="temperature"
+              layer="temperature"
+              onInfo={(data) => setHeatInfo({ layer: "temperature", data })}
+              onScope={setHeatScope}
+            />
+            {hasNodeTemp && (
+              <NodePm25Layer metric="temperature" nodes={nodes} onInfo={setNodeTempInfo} />
+            )}
+          </>
+        ) : heat !== "off" ? (
           <HeatField
             key={heat}
             layer={heat}
             onInfo={(data) => setHeatInfo({ layer: heat, data })}
             onScope={setHeatScope}
           />
-        )}
+        ) : null}
         {hazards && (
           <HazardMarkers data={hazards} showCyclones={showCyclones} />
         )}
@@ -580,7 +616,7 @@ export function LiveMap({
               icon={mapIcon("fire")}
               title={e.title}
               alt="Titik panas satelit"
-              opacity={e.stale ? 0.55 : 1}
+              opacity={e.category === "fire" ? 1 : e.stale ? 0.55 : 1}
             >
               <Tooltip direction="top">
                 Titik panas satelit · {dateLabel(e.observed_at)}
@@ -614,15 +650,50 @@ export function LiveMap({
             </Marker>
           );
         })}
+        {showFire && <NationalFireLayer />}
       </MapContainer>
     </div>
   );
   return (
     <div className="map-figure">
       {map}
-      {heat !== "off" && (
+      {heat === "pm25" ? (
+        hasNodePm25 ? (
+          <NodePm25Legend metric="pm25" info={nodePm25Info} />
+        ) : (
+          <HeatLegend
+            layer="pm25"
+            info={
+              heatInfo?.layer === "pm25" && heatInfo.data
+                ? {
+                    ...heatInfo.data,
+                    source: `${heatInfo.data.source || "Open-Meteo CAMS"} · fallback (belum ada data sensor node)`,
+                  }
+                : null
+            }
+            scope={heatScope}
+          />
+        )
+      ) : heat === "temperature" ? (
+        hasNodeTemp ? (
+          <NodePm25Legend metric="temperature" info={nodeTempInfo} />
+        ) : (
+          <HeatLegend
+            layer="temperature"
+            info={
+              heatInfo?.layer === "temperature" && heatInfo.data
+                ? {
+                    ...heatInfo.data,
+                    source: `${heatInfo.data.source || "Open-Meteo"} · fallback (belum ada data sensor node)`,
+                  }
+                : null
+            }
+            scope={heatScope}
+          />
+        )
+      ) : heat !== "off" ? (
         <HeatLegend layer={heat} info={heatInfo?.layer === heat ? heatInfo.data : null} scope={heatScope} />
-      )}
+      ) : null}
     </div>
   );
 }

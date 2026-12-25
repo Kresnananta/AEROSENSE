@@ -3,7 +3,7 @@ function normalizeHazardEvents(
   data,
   area,
   now = Date.now(),
-  radiusKm = provider === "firms" ? 50 : 300,
+  radiusKm = provider === "firms" ? 50 : 500,
 ) {
   const clean = (v) =>
     String(v ?? "")
@@ -67,7 +67,7 @@ function normalizeHazardEvents(
       source: fire ? "NASA FIRMS / VIIRS" : "BMKG",
       source_url: fire
         ? "https://firms.modaps.eosdis.nasa.gov/"
-        : "https://data.bmkg.go.id/gempabumi/",
+        : "https://www.bmkg.go.id/gempabumi/gempabumi-m5",
       coordinate_kind: fire ? "satellite_pixel_center" : "epicenter",
       data_origin: "external_api",
       role: "supplementary",
@@ -290,7 +290,7 @@ function summarizeEnvironment(facts, now = Date.now()) {
   if (fire)
     add(
       "fire",
-      fire.value > 0 ? "Titik panas terdeteksi" : "Tidak ada titik panas tercatat",
+      fire.value > 0 ? "Titik panas terdeteksi" : "Tidak ada titik panas terdekat",
       "Pantauan satelit NASA FIRMS selama 24 jam dalam radius 50 km dari titik acuan.",
       fire.value > 0
         ? "Cek lokasi dan informasi resmi. Titik panas belum tentu kebakaran."
@@ -347,7 +347,7 @@ function summarizeEnvironment(facts, now = Date.now()) {
     add(
       "earthquake",
       "Ada catatan gempa di sekitar wilayah",
-      "Daftar BMKG mencatat gempa magnitudo 5,0 atau lebih dalam radius 300 km dari titik acuan.",
+      "Daftar BMKG mencatat gempa magnitudo 5,0 atau lebih dalam radius 500 km dari titik acuan.",
       "Lihat waktu kejadian dan lokasi pusat gempa di peta.",
       quakes.slice(0, 2),
       "neutral",
@@ -357,7 +357,7 @@ function summarizeEnvironment(facts, now = Date.now()) {
     add(
       "earthquake",
       "Tidak ada catatan gempa dalam cakupan",
-      "Tidak ada gempa M5,0+ dalam radius 300 km pada daftar BMKG yang diperiksa untuk 7 hari terakhir.",
+      "Tidak ada gempa M5,0+ dalam radius 500 km pada daftar BMKG yang diperiksa untuk 7 hari terakhir.",
       "Gempa di bawah M5,0 bisa tidak muncul di daftar ini.",
       [quakeCoverage],
       "neutral",

@@ -76,7 +76,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "Apa bedanya data estimasi wilayah dan pembacaan sensor aktual?",
-    a: "Estimasi wilayah berasal dari model cuaca dan atmosfer (Open-Meteo/CAMS, BMKG, dan sumber publik resmi), sedangkan pembacaan sensor aktual berasal langsung dari perangkat sensor AEROSENSE yang terpasang di lokasi.",
+    a: "Estimasi wilayah berasal dari sumber publik (BMKG untuk cuaca utama & gempa M5,0+; Open-Meteo untuk pelengkap UV, per jam, dan 7 hari · CC BY 4.0; serta NASA FIRMS untuk titik panas), sedangkan pembacaan sensor aktual berasal langsung dari perangkat sensor AEROSENSE yang terpasang di lokasi.",
   },
   {
     q: "Bagaimana cara kerja AERO-BOT dan fitur suara?",

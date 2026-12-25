@@ -294,9 +294,9 @@ function RainParticles({ field }: { field: Field }) {
           const r = Math.max(0, sample(field.g, field.v, ll.lat, ll.lng, true) ?? 0);
           const row = (ll.lat - field.g.south) / field.g.step;
           const col = (ll.lng - field.g.west) / field.g.step;
-          const visible = r >= 0.2 && coverage(field.g, "rain", r, row, col) >= 0.12;
+          const visible = r >= 0.1 && coverage(field.g, "rain", r, row, col) >= 0.06;
           rainGrid[y * cw + x] = visible ? r : 0;
-          if (visible && r >= 0.25) wetCells.push({ x: px, y: py });
+          if (visible && r >= 0.12) wetCells.push({ x: px, y: py });
         }
       }
       if (!wetCells.length) {
@@ -320,7 +320,7 @@ function RainParticles({ field }: { field: Field }) {
         const cx = Math.min(cw - 1, Math.max(0, Math.floor(d.x / CELL)));
         const cy = Math.min(ch - 1, Math.max(0, Math.floor(d.y / CELL)));
         const mm = rainGrid[cy * cw + cx];
-        if (d.life <= 0 || mm < 0.2 || d.y > H || d.x < 0) {
+        if (d.life <= 0 || mm < 0.1 || d.y > H || d.x < 0) {
           drops[i] = spawnDrop();
           continue;
         }
@@ -434,7 +434,7 @@ function weatherPoint(
     return { point, position, value, band, text, cloud, name };
   }
 
-  if (!name && opacity < 0.12) return null;
+  if (!name && opacity < (layer === "rain" ? 0.06 : 0.12)) return null;
   const band = layer === "rain"
     ? HEAT_LAYERS.rain.stops.slice(1).reduce((index, [stop], i) => {
         const midpoint = (stop + HEAT_LAYERS.rain.stops[i][0]) / 2;
@@ -513,6 +513,9 @@ function fieldLabels(map: LeafletMap, field: Field, layer: HeatLayerKey, scope: 
   if (scope === "detail") {
     areas.push(...weatherRegions(map, field, layer));
   } else {
+    if (layer === "rain") {
+      areas.push(...weatherRegions(map, field, layer).slice(0, scope === "province" ? 6 : 10));
+    }
     const bounds = map.getBounds();
     for (const [name, lat, lng] of referencePoints[scope] as [string, number, number][]) {
       const position: [number, number] = [lat, lng];

@@ -20,6 +20,7 @@ import { useLiveData } from "@/hooks/useLiveData";
 import { useScrollEdges } from "@/hooks/useScrollEdges";
 import { useDayPeriod } from "@/hooks/useDayPeriod";
 import { useGsapReveal } from "@/hooks/useGsapReveal";
+import { MarineWavePanel } from "@/components/weather/MarineWavePanel";
 import { DataState } from "@/components/shared/DataState";
 import { AnimatedNumber } from "@/components/shared/AnimatedNumber";
 import { ConditionScene } from "@/components/environment/ConditionScene";
@@ -306,7 +307,7 @@ export function SensorOverview() {
             <div className="env-pillar-head">
               <div>
                 <h2 id="pillars-heading">Kondisi lingkungan menyeluruh</h2>
-                <p>Ringkasan lintas parameter untuk {node?.name || "lokasi pantau"}</p>
+                <p>{node?.name || "Lokasi pantau"}</p>
               </div>
               <Link
                 className="insight-text-link"
@@ -321,9 +322,50 @@ export function SensorOverview() {
               {PILLARS.map(({ id, label, icon: Icon, art }) => {
                 const insight = insights.find((item) => item.category === id);
                 const pillarTone = insight?.available ? insight.tone : "pending";
-                const highlight = insight ? environmentHighlights(insight, facts)[0] : undefined;
+                let highlight = insight ? environmentHighlights(insight, facts)[0] : undefined;
+                let noteText = insight?.available ? insight.title : undefined;
+
+                if (id === "fire") {
+                  const cleanFireNote = noteText?.trim() || "";
+                  if (
+                    /^tidak ada titik panas (?:tercatat|terdekat|di area ini|dalam cakupan)[.!]?$/i.test(
+                      cleanFireNote,
+                    )
+                  ) {
+                    noteText = "Tidak ada titik panas terdekat";
+                  }
+                }
+
+                if (id === "earthquake" && insight?.available) {
+                  const nowMs = Date.now();
+                  const quakeEvents = facts.filter(
+                    (f) =>
+                      f.category === "earthquake" &&
+                      f.kind === "event" &&
+                      !f.stale &&
+                      Date.parse(f.fresh_until) > nowMs &&
+                      Boolean(f.valid_at),
+                  );
+                  const quakeCount = quakeEvents.length;
+                  const magMatch =
+                    typeof quakeEvents[0]?.value === "string"
+                      ? quakeEvents[0].value.match(/magnitudo\s+([\d.,]+)/i)
+                      : null;
+                  highlight = {
+                    label: "Gempa di area sekitar",
+                    value: quakeCount.toLocaleString("id-ID"),
+                    unit: "kejadian",
+                  };
+                  noteText =
+                    quakeCount > 0
+                      ? magMatch
+                        ? `${quakeCount.toLocaleString("id-ID")} gempa · maks M${magMatch[1]}`
+                        : `${quakeCount.toLocaleString("id-ID")} gempa di area ini`
+                      : "Tidak ada gempa di area ini";
+                }
+
                 const fallbackTitle = insight?.available
-                  ? insight.title
+                  ? noteText || insight.title
                   : environment.loading
                     ? "Memuat…"
                     : "Menunggu pembaruan";
@@ -357,7 +399,9 @@ export function SensorOverview() {
                           {highlight.value}
                           {highlight.unit && <small>{highlight.unit}</small>}
                         </span>
-                        {insight?.available && <small className="env-pillar-note">{insight.title}</small>}
+                        {insight?.available && noteText && (
+                          <small className="env-pillar-note">{noteText}</small>
+                        )}
                       </>
                     ) : (
                       <span className="env-pillar-value is-text">{fallbackTitle}</span>
@@ -368,8 +412,17 @@ export function SensorOverview() {
             </div>
           </section>
 
+          <div data-reveal className="overview-marine-slot">
+            <MarineWavePanel
+              variant="carousel"
+              focusLat={node?.latitude ?? null}
+              focusLng={node?.longitude ?? null}
+            />
+          </div>
+
           {nodes.length > 0 && (
-              <div className="node-strip-toolbar">
+            <div className="node-strip-group">
+              <div className="node-strip-toolbar" style={{ gap: 8 }}>
                 <input
                   type="search"
                   className="sensor-node-search__input"
@@ -378,28 +431,49 @@ export function SensorOverview() {
                   placeholder="Cari node lain…"
                   aria-label="Cari perangkat node"
                 />
-              </div>
-            )}
-            {nodes.length > 1 && (
-            <div data-reveal className="scroll-vignette" {...nodeEdges}>
-              <div ref={nodeRail} className="node-strip" aria-label="Status perangkat">
-                {visibleNodes.map((n: LiveNode) => (
+                {nodeSearchQuery && (
                   <button
-                    key={n.id}
                     type="button"
-                    aria-pressed={n.id === node?.id}
-                    onClick={() => {
-                      setSelected(n.id);
-                      const next = new URLSearchParams(params);
-                      next.set("node_id", n.id);
-                      setParams(next);
+                    onClick={() => setNodeSearchQuery("")}
+                    aria-label="Hapus pencarian node"
+                    style={{
+                      height: 36,
+                      padding: "0 12px",
+                      borderRadius: 999,
+                      border: "1px solid #cddff0",
+                      background: "#ffffff",
+                      color: "#0b2342",
+                      fontSize: "0.82rem",
+                      fontWeight: 700,
+                      cursor: "pointer",
                     }}
                   >
-                    <strong>{n.name}</strong>
-                    <NodeStatus node={n} />
+                    Hapus ×
                   </button>
-                ))}
+                )}
               </div>
+              {nodes.length > 1 && (
+                <div data-reveal className="scroll-vignette" {...nodeEdges}>
+                  <div ref={nodeRail} className="node-strip" aria-label="Status perangkat">
+                    {visibleNodes.map((n: LiveNode) => (
+                      <button
+                        key={n.id}
+                        type="button"
+                        aria-pressed={n.id === node?.id}
+                        onClick={() => {
+                          setSelected(n.id);
+                          const next = new URLSearchParams(params);
+                          next.set("node_id", n.id);
+                          setParams(next);
+                        }}
+                      >
+                        <strong>{n.name}</strong>
+                        <NodeStatus node={n} />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 

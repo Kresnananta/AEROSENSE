@@ -7,6 +7,7 @@ import { DEMO_MODE } from "@/lib/demoMode";
 import { DemoBanner } from "@/components/shared/DemoBanner";
 import { DataState } from "@/components/shared/DataState";
 import { RoleRequestDialog } from "@/components/account/RoleRequestDialog";
+import { GlobalRobotOverlay } from "./GlobalRobotOverlay";
 
 const AeroBotPage = lazy(() =>
   import("@/pages/aerobot/AeroBotPage").then((m) => ({ default: m.AeroBotPage })),
@@ -62,6 +63,7 @@ function DashboardShell() {
       </main>
 
       <BottomNav />
+      <GlobalRobotOverlay />
     </div>
   );
 }

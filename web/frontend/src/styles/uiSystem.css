@@ -3690,11 +3690,15 @@ body[data-scroll-locked] {
 }
 
 /* aerosense-dashboard-pill-lock-v2 */
+:is(body, .app-shell) .node-strip-group {
+  display: grid;
+  gap: 8px;
+}
 :is(body, .app-shell) .node-strip-toolbar,
 :is(body, .app-shell) .sensor-node-search {
   display: flex;
   align-items: center;
-  margin: 4px 0 6px !important;
+  margin: 0 !important;
 }
 :is(body, .app-shell) .sensor-node-search__input {
   width: 240px;
@@ -3710,9 +3714,223 @@ body[data-scroll-locked] {
 }
 :is(body, .app-shell) .node-strip-toolbar + .scroll-vignette,
 :is(body, .app-shell) .sensor-node-search + .scroll-vignette {
-  margin-top: 2px !important;
+  margin-top: 0 !important;
 }
 :is(body, .app-shell) .scroll-vignette .node-strip {
   gap: 8px !important;
-  padding-top: 2px !important;
+  padding-top: 0 !important;
+}
+
+/* Dedicated Gelombang section styling matching AEROSENSE tokens */
+.app-shell .marine-section-stack {
+  display: grid;
+  gap: var(--space-4, 16px);
+}
+.app-shell .marine-hero {
+  background: linear-gradient(135deg, #e8f4ff 0%, #f4f9ff 58%, #e0f2fe 100%);
+  border: 1px solid #cddff0;
+}
+.app-shell .marine-hero-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 132px;
+  padding: 18px 20px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid #bfdbfe;
+  box-shadow: 0 12px 28px rgba(8, 104, 220, 0.1);
+  color: #0868dc;
+  align-self: center;
+  justify-self: end;
+}
+.app-shell .marine-hero-icon-wrap {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #dceeff 0%, #bae6fd 100%);
+  color: #064ea8;
+}
+.app-shell .marine-hero-badge small {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #0b2342;
+  letter-spacing: -0.01em;
+}
+.app-shell .marine-hero[data-day-period="night"] {
+  background: linear-gradient(135deg, #0b2342 0%, #113563 58%, #184982 100%);
+  border-color: rgba(186, 230, 253, 0.25);
+}
+.app-shell .marine-hero[data-day-period="night"] .marine-hero-badge {
+  background: rgba(11, 35, 66, 0.65);
+  border-color: rgba(186, 230, 253, 0.3);
+  color: #7dd3fc;
+}
+.app-shell .marine-hero[data-day-period="night"] .marine-hero-icon-wrap {
+  background: rgba(56, 189, 248, 0.18);
+  color: #bae6fd;
+}
+.app-shell .marine-hero[data-day-period="night"] .marine-hero-badge small {
+  color: #e0f2fe;
+}
+@media (max-width: 768px) {
+  .app-shell .marine-hero-badge {
+    justify-self: start;
+    flex-direction: row;
+    min-width: 0;
+    padding: 10px 14px;
+    border-radius: 16px;
+  }
+  .app-shell .marine-hero-icon-wrap {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+  }
+}
+
+/* wave4-unified-motion-marine-carousel */
+:root {
+  --aero-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --aero-dur-fast: 150ms;
+  --aero-dur-base: 220ms;
+  --aero-dur-reveal: 380ms;
+}
+
+.app-shell .overview-marine-slot {
+  margin-top: 14px;
+}
+
+.app-shell .marine-carousel-section {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid rgba(11, 35, 66, 0.08);
+  box-shadow: 0 2px 10px rgba(11, 35, 66, 0.04);
+}
+
+.app-shell .marine-carousel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.app-shell .marine-carousel-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.app-shell .marine-carousel-title h3 {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: #0b2342;
+}
+
+.app-shell .marine-carousel-title p {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  color: #4b6584;
+}
+
+.app-shell .marine-carousel-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.app-shell .marine-nav-group {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.app-shell .marine-nav-btn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid rgba(11, 35, 66, 0.12);
+  background: #f8fbff;
+  color: #0b2342;
+  cursor: pointer;
+  transition: transform var(--aero-dur-fast) var(--aero-ease),
+    background-color var(--aero-dur-fast) var(--aero-ease),
+    border-color var(--aero-dur-fast) var(--aero-ease);
+}
+
+.app-shell .marine-nav-btn:hover {
+  background: #edf5ff;
+  border-color: rgba(8, 104, 220, 0.3);
+}
+
+.app-shell .marine-nav-btn:active {
+  transform: scale(0.95);
+}
+
+.app-shell .marine-carousel-track {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 2px;
+  padding: 2px 2px 6px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.app-shell .marine-carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+.app-shell .marine-carousel-card {
+  flex: 0 0 min(290px, 84vw);
+  scroll-snap-align: start;
+  background: #f7faff;
+  border-color: rgba(11, 35, 66, 0.08);
+  transition: transform var(--aero-dur-base) var(--aero-ease),
+    box-shadow var(--aero-dur-base) var(--aero-ease),
+    border-color var(--aero-dur-base) var(--aero-ease);
+}
+
+.app-shell .marine-carousel-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(8, 104, 220, 0.22);
+  box-shadow: 0 8px 20px rgba(11, 35, 66, 0.07);
+}
+
+.app-shell .marine-empty {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #4b6584;
+}
+
+.app-shell .env-pillar-card,
+.app-shell .wx-quake-toggle,
+.app-shell .live-button,
+.app-shell .marine-card {
+  transition-timing-function: var(--aero-ease);
+  transition-duration: var(--aero-dur-base);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .marine-carousel-track {
+    scroll-behavior: auto;
+  }
+  .app-shell .marine-carousel-card,
+  .app-shell .marine-nav-btn,
+  .app-shell .env-pillar-card,
+  .app-shell .wx-quake-toggle {
+    transition: none;
+  }
 }

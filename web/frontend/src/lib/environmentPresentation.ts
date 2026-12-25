@@ -39,6 +39,7 @@ export type Scene =
   | "fire"
   | "fire-night"
   | "flood"
+  | "marine"
   | "earthquake"
   | "sensor";
 export type Highlight = { label: string; value: string; unit: string };
@@ -226,7 +227,7 @@ export function environmentHighlights(
       [/kadar air tanah/i, "Kelembapan tanah (0–1 cm)"],
       [/suhu tanah/i, "Suhu tanah"],
     ],
-    fire: [[/Jumlah (?:deteksi )?titik panas/i, "Titik panas tercatat dalam 24 jam"]],
+    fire: [[/Jumlah (?:deteksi )?titik panas/i, "Titik panas di area sekitar (24 jam)"]],
   };
   const picks = byCategory[insight.category] || [];
   if (insight.category === "flood") {
