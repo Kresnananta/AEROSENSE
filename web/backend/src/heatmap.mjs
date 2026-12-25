@@ -14,14 +14,14 @@ export const LAYERS = {
     url: "https://air-quality-api.open-meteo.com/v1/air-quality",
     field: "pm2_5",
     unit: "µg/m³",
-    source: "Open-Meteo / CAMS (model kualitas udara)",
+    source: "Open-Meteo (CAMS PM2.5 · fallback)",
     minStep: 0.2,
   },
   aqi: {
     url: "https://air-quality-api.open-meteo.com/v1/air-quality",
     field: "pm2_5",
     unit: "AQI",
-    source: "Open-Meteo / CAMS (AQI Indonesia / ISPU)",
+    source: "Open-Meteo (CAMS ISPU · fallback)",
     minStep: 0.2,
   },
   rain: {
@@ -60,8 +60,8 @@ export const LAYERS = {
 const WEATHER_FIELDS = "temperature_2m,precipitation,cloud_cover,cape,wind_speed_10m,wind_direction_10m";
 const AIR_FIELDS = "pm2_5";
 const TARGET_POINTS = 81;
-const POINT_TTL = 45 * 60_000;
-const POINT_MAX_AGE = 12 * 60 * 60_000;
+const POINT_TTL = 10 * 60_000;
+const POINT_MAX_AGE = 6 * 60 * 60_000;
 const MAP_BUDGETS = [[60_000, 900], [3_600_000, 4_500], [86_400_000, 12_000]];
 const MAX_AXIS = 32;
 const MAX_SPAN = 60;
@@ -74,10 +74,23 @@ export function heatGrid(south, west, north, east, minStep = 0.1) {
     lngSpan = east - west;
   if (Math.max(latSpan, lngSpan) > MAX_SPAN) throw fail("Perbesar peta untuk melihat heatmap.");
 
-  const area = Math.sqrt((latSpan * lngSpan) / TARGET_POINTS);
-  const longest = Math.max(latSpan, lngSpan) / (MAX_AXIS - 2);
-  const scale = Math.max(0, Math.ceil(Math.log2(Math.max(area, longest) / minStep)));
-  const step = minStep * 2 ** scale;
+  const maxSpan = Math.max(latSpan, lngSpan);
+  const baseStep = Math.max(minStep, 0.2);
+  const scale =
+    maxSpan <= 3.0
+      ? 0
+      : Math.max(
+          0,
+          Math.ceil(
+            Math.log2(
+              Math.max(
+                Math.sqrt((latSpan * lngSpan) / TARGET_POINTS),
+                maxSpan / (MAX_AXIS - 2),
+              ) / baseStep,
+            ),
+          ),
+        );
+  const step = baseStep * 2 ** scale;
   const firstRow = Math.floor(south / step + 1e-9);
   const firstCol = Math.floor(west / step + 1e-9);
   const rows = Math.ceil(north / step - 1e-9) - firstRow + 1;
@@ -115,7 +128,7 @@ export function heatmapRoutes({ send, rate, request, now = Date.now, clientIp })
         const latitudes = chunk.map((point) => point.lat).join(",");
         const longitudes = chunk.map((point) => point.lng).join(",");
         const data = await request(
-          `${url}?latitude=${latitudes}&longitude=${longitudes}&current=${fields}&timezone=UTC`,
+          `${url}?latitude=${latitudes}&longitude=${longitudes}&current=${fields}&cell_selection=nearest&timezone=UTC`,
           { timeout: 12000 },
         );
         const list = Array.isArray(data) ? data : [data];

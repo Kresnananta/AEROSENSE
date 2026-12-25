@@ -57,3 +57,34 @@ export function mapIcon(kind: MapPinKind, tone: string = kind, active = false) {
     );
   return icons.get(key)!;
 }
+
+export function fireIcon(confidence: string | null | undefined) {
+  const tone = confidence === "high" ? "high" : confidence === "low" ? "low" : "nominal";
+  const key = "fire-animated-" + tone;
+  if (!icons.has(key)) {
+    const rippleSize = tone === "high" ? 58 : tone === "low" ? 40 : 48;
+    icons.set(key, divIcon({
+      className: "aerosense-map-marker fire-marker",
+      html: `<span class="map-pin pin-fire" aria-hidden="true">
+        <span class="map-fire-ripple" style="--fire-size:${rippleSize}px"></span>
+        ${mapPinArt("fire", false)}
+      </span>`,
+      ...pinGeometry,
+    }));
+  }
+  return icons.get(key)!;
+}
+
+export function fireGroupIcon(count: number) {
+  const key = "fire-group-" + count;
+  if (!icons.has(key)) {
+    icons.set(key, divIcon({
+      className: "aerosense-map-marker fire-group-marker",
+      html: `<span class="map-pin pin-fire map-fire-group" aria-hidden="true">${count}</span>`,
+      iconSize: [36, 36],
+      iconAnchor: [18, 18],
+      popupAnchor: [0, -18],
+    }));
+  }
+  return icons.get(key)!;
+}

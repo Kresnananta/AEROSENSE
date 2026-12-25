@@ -14,7 +14,7 @@ export function savedForecast(facts: EnvironmentFact[], now = Date.now()) {
   for (const fakta of facts) {
     if (
       fakta.category !== "weather" || fakta.kind !== "forecast" || fakta.stale ||
-      !(Date.parse(fakta.fresh_until) > now) || !fakta.source.startsWith("Open-Meteo") ||
+      !(Date.parse(fakta.fresh_until) > now) || !(fakta.source.startsWith("BMKG") || fakta.source.startsWith("Open-Meteo")) ||
       typeof fakta.value !== "number" || !Number.isFinite(fakta.value)
     ) continue;
     const kecocokan = /^Prakiraan (.+) \(hari WIB (\d{4}-\d{2}-\d{2})\)$/.exec(fakta.label);

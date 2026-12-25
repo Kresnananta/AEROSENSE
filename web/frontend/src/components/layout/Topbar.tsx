@@ -17,10 +17,13 @@ export function Topbar({
   const { canViewModel, role } = useAccess();
   const location = useLocation();
   const alertsFeed = useLiveData<{ alerts: Alert[] }>(
-    `/v1/alerts?account=${encodeURIComponent(user?.id || "guest")}`,
+    user ? `/v1/alerts?account=${encodeURIComponent(user.id)}` : null,
     60000,
   );
-  const unreadCount = (alertsFeed.data?.alerts || []).filter((a) => !a.acknowledged_at).length;
+  const cutoffMs = Date.now() - 24 * 3600_000;
+  const unreadCount = (alertsFeed.data?.alerts || []).filter(
+    (a) => !a.acknowledged_at && (!a.created_at || Date.parse(a.created_at) >= cutoffMs),
+  ).length;
 
   const currentItem = NAV_ITEMS.find((item) => item.path === location.pathname);
   const currentLabel =

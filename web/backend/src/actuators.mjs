@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { canManage } from "./access.mjs";
+import { canManage, isAdmin } from "./access.mjs";
 const idPattern = /^[a-z0-9-]{1,40}$/;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const fail = (message, status = 400) => {
@@ -170,10 +170,13 @@ export function actuatorRoutes({
       return false;
     const account = await user(req);
     if (path === "/v1/actuators/map" && req.method === "GET") {
-      const memberships = await db("ae_members", "select=location_id&user_id=eq." + filter(account.id));
+      const memberships = await db("ae_members", "select=location_id,role&user_id=eq." + filter(account.id));
+      const isSuperAdmin = memberships.some((m) => m.role === "super_admin");
       const locations = new Set(memberships.map((m) => m.location_id));
-      const nodes = locations.size ? await db("ae_nodes", "select=id,location_id") : [];
-      const ids = nodes.filter((n) => locations.has(n.location_id)).map((n) => filter(n.id));
+      const nodes = isSuperAdmin || locations.size ? await db("ae_nodes", "select=id,location_id") : [];
+      const ids = nodes
+        .filter((n) => isSuperAdmin || locations.has(n.location_id))
+        .map((n) => filter(n.id));
       const rows = ids.length ? await db(
         "ae_actuators",
         "node_id=in.(" + ids.join(",") + ")&latitude=not.is.null&select=id,name,node_id,latitude,longitude,last_seen_at,status",
@@ -197,11 +200,11 @@ export function actuatorRoutes({
         );
         actuators.push({
           ...actuatorView(a, commands),
-          ...(node.member_role === "admin" ? { espnow_policy: await localPolicy(a) } : {}),
+          ...(isAdmin(node.member_role) ? { espnow_policy: await localPolicy(a) } : {}),
         });
       }
       send(res, 200, {
-        actuators, can_manage: canManage(node.member_role), can_register: node.member_role === "admin",
+        actuators, can_manage: canManage(node.member_role), can_register: isAdmin(node.member_role),
         pm25_validated: node.pm25_validated === true,
       });
       return true;
@@ -221,7 +224,7 @@ export function actuatorRoutes({
       if (typeof nodeId !== "string" || !/^[a-zA-Z0-9_-]{1,40}$/.test(nodeId))
         fail("Pilih sensor acuan.");
       const node = await member(account, nodeId, true);
-      if (node.member_role !== "admin") fail("Pendaftaran WATERSENSE memerlukan admin lokasi.", 403);
+      if (!isAdmin(node.member_role)) fail("Pendaftaran WATERSENSE memerlukan admin lokasi.", 403);
       rate("sprinkler-config:" + account.id, 30);
       const autoMetric = creating ? null : p.auto_metric;
       if (autoMetric !== null && !["dust_ug_m3", "pm25_ug_m3"].includes(autoMetric))

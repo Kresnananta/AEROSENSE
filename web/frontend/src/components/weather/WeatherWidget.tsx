@@ -273,7 +273,7 @@ export function WeatherWidget({
           <div className="wx-sky-pill">
             <Sun size={14} aria-hidden="true" />
             <div>
-              <span>UV tertinggi</span>
+              <span>UV maks hari ini</span>
               <strong>{uvLabel(today.uv)}</strong>
             </div>
           </div>

@@ -1,9 +1,10 @@
-export const ROLE_RANK = { robot: 1, viewer: 2, auditor: 3, operator: 4, admin: 5 };
+export const ROLE_RANK = { robot: 1, viewer: 2, auditor: 3, operator: 4, admin: 5, super_admin: 6 };
 
-export const canViewModel = (role) => ["operator", "admin", "auditor"].includes(role);
-export const canAuditEsg = (role) => ["admin", "auditor"].includes(role);
-export const canManage = (role) => ["operator", "admin"].includes(role);
-export const canUseRobotScreen = (role) => ["robot", "operator", "admin"].includes(role);
+export const isAdmin = (role) => ["admin", "super_admin"].includes(role);
+export const canViewModel = (role) => ["operator", "admin", "super_admin", "auditor"].includes(role);
+export const canAuditEsg = (role) => ["admin", "super_admin", "auditor"].includes(role);
+export const canManage = (role) => ["operator", "admin", "super_admin"].includes(role);
+export const canUseRobotScreen = (role) => ["robot", "operator", "admin", "super_admin"].includes(role);
 
 export function highestRole(memberships = []) {
   return memberships.reduce(
@@ -33,6 +34,13 @@ export async function nodeAccess(
     n &&
     (await one("ae_members", "user_id=eq." + filter(userId) + "&location_id=eq." + filter(n.location_id)));
   if (m && (!write || canManage(m.role))) return Object.assign(n, { member_role: m.role });
+  if (n && !m) {
+    const sa = await one(
+      "ae_members",
+      "user_id=eq." + filter(userId) + "&role=eq.super_admin",
+    );
+    if (sa) return Object.assign(n, { member_role: "super_admin" });
+  }
   if (!m && !write && allowPublic && n?.public_read === true && n.enabled === true)
     return Object.assign(n, { member_role: "viewer", public_access: true });
   throw denied();

@@ -1,3 +1,4 @@
+import { resolveBmkgAdm4 as resolveBmkgAdm4Async } from "./bmkgAdm4.mjs";
 const fail = (message, status = 400) =>
   Object.assign(new Error(message), { status, publicMessage: message });
 
@@ -160,6 +161,7 @@ const inRegion = (lat, lng) =>
   lat >= REGION.south && lat <= REGION.north && lng >= REGION.west && lng <= REGION.east;
 
 export function parseCyclones(geo, now = Date.now()) {
+  if (geo == null || geo === "") return [];
   if (!Array.isArray(geo?.features)) throw fail("Format GDACS berubah.", 502);
   const out = [];
   for (const f of geo.features) {
@@ -359,6 +361,216 @@ export function weatherFacts(outlook, hazards, area, now = Date.now()) {
   return facts;
 }
 
+const BMKG_ICON_MAP = {
+  0: { wmo: 0, icon: "clear" },
+  1: { wmo: 1, icon: "partly" },
+  2: { wmo: 2, icon: "partly" },
+  3: { wmo: 3, icon: "cloudy" },
+  4: { wmo: 3, icon: "cloudy" },
+  5: { wmo: 45, icon: "fog" },
+  10: { wmo: 45, icon: "fog" },
+  45: { wmo: 45, icon: "fog" },
+  60: { wmo: 61, icon: "rain" },
+  61: { wmo: 63, icon: "rain" },
+  63: { wmo: 65, icon: "heavy-rain" },
+  80: { wmo: 80, icon: "rain" },
+  95: { wmo: 95, icon: "thunder" },
+  97: { wmo: 95, icon: "thunder" },
+};
+
+const BMKG_ADM4_POINTS = [
+  { adm4: "35.78.09.1001", name: "Keputih, Sukolilo", lat: -7.2897274689, lng: 112.8194771976 },
+];
+const BMKG_MAX_KM = 4;
+
+function pointDistanceKm(lat1, lon1, lat2, lon2) {
+  const rad = (d) => (d * Math.PI) / 180;
+  const dLat = rad(lat2 - lat1);
+  const dLon = rad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function resolveBmkgAdm4(lat, lng) {
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  let best = null;
+  let bestDist = Infinity;
+  for (const item of BMKG_ADM4_POINTS) {
+    const dist = pointDistanceKm(lat, lng, item.lat, item.lng);
+    if (dist <= BMKG_MAX_KM && dist < bestDist) {
+      best = item.adm4;
+      bestDist = dist;
+    }
+  }
+  return best;
+}
+
+function mapBmkgCondition(slot) {
+  const code = Number(slot?.weather);
+  const mapped = BMKG_ICON_MAP[code] || { wmo: 3, icon: "cloudy" };
+  return {
+    code: mapped.wmo,
+    icon: mapped.icon,
+    label: typeof slot?.weather_desc === "string" && slot.weather_desc.trim()
+      ? slot.weather_desc.trim()
+      : weatherLabel(mapped.wmo).label,
+  };
+}
+
+export function parseBmkgForecast(raw, lat, lng, now = Date.now()) {
+  const slots = (raw?.data?.[0]?.cuaca || []).flat().filter(Boolean);
+  if (!slots.length) throw fail("Data prakiraan BMKG kosong.", 502);
+
+  const normTime = (s) =>
+    s?.local_datetime
+      ? String(s.local_datetime).slice(0, 16).replace(" ", "T")
+      : s?.datetime
+        ? new Date(Date.parse(s.datetime) + 7 * 3600000).toISOString().slice(0, 16)
+        : "";
+
+  let startIdx = 0;
+  let bestDiff = Infinity;
+  slots.forEach((s, idx) => {
+    const t = Date.parse(s.datetime);
+    if (!Number.isFinite(t)) return;
+    const diff = Math.abs(t - now);
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      startIdx = idx;
+    }
+  });
+  const curSlot = slots[startIdx];
+  const curHour = Number(normTime(curSlot).slice(11, 13));
+
+  const dayHours = slots.slice(startIdx).map((s) => {
+    const t = normTime(s);
+    const hr = Number(t.slice(11, 13));
+    return {
+      time: t,
+      temperature: round(Number(s.t), 1),
+      rain_chance: null,
+      rain: typeof s.tp === "number" ? round(s.tp, 1) : null,
+      cape: null,
+      gust: null,
+      is_day: hr >= 6 && hr < 18,
+      ...mapBmkgCondition(s),
+    };
+  });
+
+  const hourly = dayHours.slice(0, 24);
+  const byDate = new Map();
+  for (const s of slots) {
+    const date = normTime(s).slice(0, 10);
+    if (!date) continue;
+    const list = byDate.get(date) || [];
+    list.push(s);
+    byDate.set(date, list);
+  }
+
+  const today = new Date(now + 7 * 3600000).toISOString().slice(0, 10);
+  const daily = [...byDate.entries()]
+    .filter(([date]) => date >= today)
+    .map(([date, list]) => {
+      const temps = list.map((s) => Number(s.t)).filter(Number.isFinite);
+      const midSlot = list[Math.floor(list.length / 2)] || list[0];
+      const cond = mapBmkgCondition(midSlot);
+      const totalRain = list.reduce((acc, s) => acc + (typeof s.tp === "number" ? s.tp : 0), 0);
+      return {
+        date,
+        ...cond,
+        max: temps.length ? round(Math.max(...temps), 1) : null,
+        min: temps.length ? round(Math.min(...temps), 1) : null,
+        rain: round(totalRain, 1),
+        rain_chance: null,
+        gust: null,
+        uv: null,
+      };
+    });
+
+  return {
+    latitude: raw?.lokasi?.lat ?? lat,
+    longitude: raw?.lokasi?.lon ?? lng,
+    source: "BMKG (prakiraan resmi)",
+    valid_at: curSlot?.datetime || null,
+    current: {
+      temperature: round(Number(curSlot?.t), 1),
+      feels_like: null,
+      humidity: round(Number(curSlot?.hu)),
+      rain: typeof curSlot?.tp === "number" ? round(curSlot.tp, 1) : 0,
+      cloud: round(Number(curSlot?.tcc)),
+      wind: round(Number(curSlot?.ws)),
+      wind_direction: round(Number(curSlot?.wd_deg)),
+      gust: null,
+      is_day: curHour >= 6 && curHour < 18,
+      ...mapBmkgCondition(curSlot),
+    },
+    hourly,
+    day_hours: dayHours,
+    daily,
+    alerts: weatherAlerts(hourly, daily),
+  };
+}
+
+export function mergeHybridForecast(bmkg, om, reqLat = null, reqLng = null, bmkgAttempted = true, bmkgMeta = null) {
+  const latitude = Number.isFinite(reqLat) ? reqLat : (om?.latitude ?? bmkg?.latitude ?? null);
+  const longitude = Number.isFinite(reqLng) ? reqLng : (om?.longitude ?? bmkg?.longitude ?? null);
+
+  if (bmkg && !om) {
+    return { ...bmkg, latitude, longitude, ...(bmkgMeta ? { bmkg_location: bmkgMeta } : {}) };
+  }
+  if (!bmkg && om) {
+    return {
+      ...om,
+      latitude,
+      longitude,
+      source: bmkgAttempted
+        ? "Open-Meteo (cadangan saat BMKG tidak tersedia)"
+        : "Open-Meteo (model cuaca)",
+    };
+  }
+
+  const current = {
+    ...om.current,
+    ...bmkg.current,
+    feels_like: bmkg.current.feels_like ?? om.current.feels_like,
+    gust: bmkg.current.gust ?? om.current.gust,
+    rain: bmkg.current.rain ?? om.current.rain,
+  };
+
+  const hourly = om.hourly.length ? om.hourly : bmkg.hourly;
+  const day_hours = om.day_hours?.length ? om.day_hours : bmkg.day_hours;
+
+  const bmkgByDate = new Map(bmkg.daily.map((d) => [d.date, d]));
+  const daily = (om.daily.length ? om.daily : bmkg.daily).map((d) => {
+    const b = bmkgByDate.get(d.date);
+    if (!b) return d;
+    return {
+      ...d,
+      label: b.label || d.label,
+      icon: b.icon || d.icon,
+      code: b.code ?? d.code,
+      max: b.max ?? d.max,
+      min: b.min ?? d.min,
+      rain: b.rain ?? d.rain,
+    };
+  });
+
+  return {
+    latitude,
+    longitude,
+    source: "BMKG (utama) + Open-Meteo (pelengkap)",
+    ...(bmkgMeta ? { bmkg_location: bmkgMeta } : {}),
+    valid_at: bmkg.valid_at || om.valid_at,
+    current,
+    hourly,
+    day_hours,
+    daily,
+    alerts: weatherAlerts(hourly, daily),
+  };
+}
+
 const FORECAST =
   "https://api.open-meteo.com/v1/forecast?current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day" +
   "&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,cape,wind_gusts_10m,is_day" +
@@ -415,21 +627,70 @@ export function weatherService({ request, now = Date.now, openMeteo = openMeteoR
   }
 
   const outlook = async (latitude, longitude) => {
-    const lat = Math.round(latitude * 100) / 100;
-    const lng = Math.round(longitude * 100) / 100;
-    const key = `wx:${lat}:${lng}`;
+    const lat = Math.round(latitude * 10000) / 10000;
+    const lng = Math.round(longitude * 10000) / 10000;
+    const adm4 = await resolveBmkgAdm4Async(lat, lng);
+    const key = `wx:hybrid:${adm4 || "om"}:${lat}:${lng}`;
+
+    const buildOutput = (bundle, stale = false) => {
+      const bmkgRaw = bundle.bmkgRaw;
+      const loc = bmkgRaw?.data?.[0]?.lokasi ?? bmkgRaw?.lokasi ?? null;
+      const bLat = Number(loc?.lat);
+      const bLon = Number(loc?.lon);
+      const distKm =
+        Number.isFinite(bLat) && Number.isFinite(bLon)
+          ? Math.round(pointDistanceKm(lat, lng, bLat, bLon) * 100) / 100
+          : null;
+      const validBmkg = bmkgRaw && (distKm === null || distKm <= BMKG_MAX_KM);
+      const bmkgParsed = validBmkg ? parseBmkgForecast(bmkgRaw, lat, lng, now()) : null;
+      const omParsed = bundle.omRaw ? parseForecast(bundle.omRaw, now()) : null;
+      const bmkgMeta = validBmkg
+        ? {
+            adm4,
+            name: loc?.desa || null,
+            latitude: Number.isFinite(bLat) ? bLat : null,
+            longitude: Number.isFinite(bLon) ? bLon : null,
+            distance_km: distKm,
+          }
+        : null;
+      const merged = mergeHybridForecast(bmkgParsed, omParsed, lat, lng, Boolean(adm4), bmkgMeta);
+      return stale ? { ...merged, stale: true } : merged;
+    };
+
     try {
-      const data = await cached(key, FORECAST_TTL, async () => {
-        const raw = await openMeteo(`${FORECAST}&latitude=${lat}&longitude=${lng}`, { timeout: 8000 });
-        forecastParts(raw);
-        return raw;
+      const bundle = await cached(key, FORECAST_TTL, async () => {
+        const [bmkgRes, omRes] = await Promise.allSettled([
+          adm4
+            ? request(`https://www.bmkg.go.id/publik/cuaca/${encodeURIComponent(adm4)}`, { timeout: 8000 })
+            : Promise.resolve(null),
+          openMeteo(`${FORECAST}&latitude=${lat}&longitude=${lng}`, { timeout: 8000 }),
+        ]);
+
+        const bmkgRaw =
+          adm4 && bmkgRes.status === "fulfilled" && Array.isArray(bmkgRes.value?.data?.[0]?.cuaca)
+            ? bmkgRes.value
+            : null;
+        let omRaw = null;
+        if (omRes.status === "fulfilled") {
+          try {
+            forecastParts(omRes.value);
+            omRaw = omRes.value;
+          } catch {
+            omRaw = null;
+          }
+        }
+
+        if (!bmkgRaw && !omRaw) {
+          throw fail("BMKG dan Open-Meteo tidak dapat dijangkau.", 502);
+        }
+        return { bmkgRaw, omRaw };
       });
-      return parseForecast(data, now());
+      return buildOutput(bundle);
     } catch {
       const previous = cache.get(key);
       if (previous && now() < previous.until - FORECAST_TTL + FORECAST_MAX_AGE) {
-        const outlook = parseForecast(previous.value, now());
-        if (outlook.hourly.length && outlook.daily.length) return { ...outlook, stale: true };
+        const out = buildOutput(previous.value, true);
+        if (out.hourly.length && out.daily.length) return out;
       }
       throw forecastUnavailable();
     }
@@ -444,12 +705,141 @@ export function weatherService({ request, now = Date.now, openMeteo = openMeteoR
     }
   };
 
+  const BMKG_LATEST_URL = "https://www.bmkg.go.id/publik/gempa";
+  const BMKG_FELT_URL = "https://www.bmkg.go.id/publik/gempa/dirasakan";
+  const BMKG_MARITIME_PAGE = "https://maritim.bmkg.go.id/cuaca/peringatan/gelombang";
+  const MARINE_POINTS = [
+    { id: "laut_jawa_jatim", name: "Laut Jawa (Utara Jatim)", lat: -6.75, lng: 112.75 },
+    { id: "selatan_jatim", name: "Perairan Selatan Jawa Timur", lat: -8.75, lng: 112.75 },
+  ];
+  const MARINE_URL =
+    "https://marine-api.open-meteo.com/v1/marine" +
+    "?latitude=" + MARINE_POINTS.map((p) => p.lat).join(",") +
+    "&longitude=" + MARINE_POINTS.map((p) => p.lng).join(",") +
+    "&current=wave_height,wave_direction,wave_period" +
+    "&daily=wave_height_max,wave_direction_dominant" +
+    "&timezone=Asia%2FJakarta&forecast_days=3";
+
+  const compassId = (deg) => {
+    if (!Number.isFinite(deg)) return null;
+    const dirs = ["Utara", "Timur Laut", "Timur", "Tenggara", "Selatan", "Barat Daya", "Barat", "Barat Laut"];
+    return dirs[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+  };
+
+  const waveCategory = (h) => {
+    if (!Number.isFinite(h)) return { label: "Tidak tersedia", tone: "unknown" };
+    if (h < 0.5) return { label: "Tenang", tone: "calm" };
+    if (h < 1.25) return { label: "Rendah", tone: "low" };
+    if (h < 2.5) return { label: "Sedang", tone: "moderate" };
+    if (h < 4.0) return { label: "Tinggi", tone: "high" };
+    if (h < 6.0) return { label: "Sangat Tinggi", tone: "very_high" };
+    return { label: "Ekstrem", tone: "extreme" };
+  };
+
+  const parseBmkgFeltItem = (row, idx) => {
+    if (!row || typeof row !== "object") return null;
+    const [latStr, lngStr] = String(row.Coordinates ?? "").split(",");
+    const latitude = Number(latStr);
+    const longitude = Number(lngStr);
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+    if (Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return null;
+    const magnitude = Number(String(row.Magnitude ?? "").replace(",", "."));
+    const parsedTime = Date.parse(String(row.DateTime ?? ""));
+    const time = Number.isFinite(parsedTime) ? new Date(parsedTime).toISOString() : "";
+    const shakemapRaw = typeof row.Shakemap === "string" ? row.Shakemap.trim() : "";
+    const shakemap = /^[A-Za-z0-9._-]+\.(jpg|jpeg|png)$/i.test(shakemapRaw) ? shakemapRaw : null;
+    return {
+      id: `bmkg_felt:${time || idx}:${latitude}:${longitude}`,
+      latitude,
+      longitude,
+      magnitude: Number.isFinite(magnitude) ? magnitude : 0,
+      depth: typeof row.Kedalaman === "string" ? row.Kedalaman.trim() : "",
+      region: typeof row.Wilayah === "string" ? row.Wilayah.trim() : "",
+      potential: typeof row.Potensi === "string" ? row.Potensi.trim() : "",
+      felt: typeof row.Dirasakan === "string" ? row.Dirasakan.trim() : "",
+      time,
+      date_label: typeof row.Tanggal === "string" ? row.Tanggal.trim() : null,
+      time_label: typeof row.Jam === "string" ? row.Jam.trim() : null,
+      shakemap,
+      shakemap_url: shakemap ? `https://cdn.bmkg.go.id/${shakemap}` : null,
+    };
+  };
+
+  const latestQuake = () =>
+    cached("bmkg_latest_quake", 600000, async () => {
+      const data = await request(BMKG_LATEST_URL, { timeout: 6000 });
+      const raw = data?.Infogempa?.gempa;
+      const item = Array.isArray(raw) ? raw[0] : raw;
+      return parseBmkgFeltItem(item, 0);
+    });
+
+  const feltQuakes = () =>
+    cached("bmkg_felt_quakes", 600000, async () => {
+      const data = await request(BMKG_FELT_URL, { timeout: 6000 });
+      const raw = data?.Infogempa?.gempa;
+      const list = Array.isArray(raw) ? raw : raw ? [raw] : [];
+      return list.slice(0, 15).map(parseBmkgFeltItem).filter(Boolean);
+    });
+
+  const marineWaves = () =>
+    cached("marine_waves", 3600000, async () => {
+      const data = await openMeteo(MARINE_URL, { timeout: 10000 });
+      const list = Array.isArray(data) ? data : [data];
+      const points = MARINE_POINTS.map((meta, idx) => {
+        const row = list[idx];
+        const cur = row?.current ?? {};
+        const height = typeof cur.wave_height === "number" && Number.isFinite(cur.wave_height) ? cur.wave_height : null;
+        const direction = typeof cur.wave_direction === "number" && Number.isFinite(cur.wave_direction) ? cur.wave_direction : null;
+        const period = typeof cur.wave_period === "number" && Number.isFinite(cur.wave_period) ? cur.wave_period : null;
+        const cat = waveCategory(height);
+        const dailyTimes = Array.isArray(row?.daily?.time) ? row.daily.time : [];
+        const dailyMax = Array.isArray(row?.daily?.wave_height_max) ? row.daily.wave_height_max : [];
+        const dailyDir = Array.isArray(row?.daily?.wave_direction_dominant) ? row.daily.wave_direction_dominant : [];
+        return {
+          id: meta.id,
+          name: meta.name,
+          latitude: typeof row?.latitude === "number" ? row.latitude : meta.lat,
+          longitude: typeof row?.longitude === "number" ? row.longitude : meta.lng,
+          time: typeof cur.time === "string" ? cur.time : null,
+          wave_height: height,
+          wave_direction: direction,
+          wave_direction_label: compassId(direction),
+          wave_period: period,
+          category: cat.label,
+          tone: cat.tone,
+          daily: dailyTimes.slice(0, 3).map((date, dIdx) => {
+            const mh = typeof dailyMax[dIdx] === "number" && Number.isFinite(dailyMax[dIdx]) ? dailyMax[dIdx] : null;
+            const dd = typeof dailyDir[dIdx] === "number" && Number.isFinite(dailyDir[dIdx]) ? dailyDir[dIdx] : null;
+            const dc = waveCategory(mh);
+            return {
+              date,
+              max_height: mh,
+              direction: dd,
+              direction_label: compassId(dd),
+              category: dc.label,
+              tone: dc.tone,
+            };
+          }),
+        };
+      });
+      return {
+        source: "Open-Meteo Marine (CC BY 4.0)",
+        source_url: "https://open-meteo.com/en/docs/marine-weather-api",
+        official_warning_url: BMKG_MARITIME_PAGE,
+        updated_at: new Date(now()).toISOString(),
+        points,
+      };
+    });
+
   const hazards = () =>
     cached("hazards", 600000, async () => {
       const day = (ms) => new Date(ms).toISOString().slice(0, 10);
-      const [tc, eq] = await Promise.allSettled([
+      const [tc, eq, latestEq, feltEq, marine] = await Promise.allSettled([
         request(`${GDACS}&fromdate=${day(now() - 7 * 86400000)}&todate=${day(now() + 86400000)}`, { timeout: 8000 }),
         nationalQuakes(),
+        latestQuake(),
+        feltQuakes(),
+        marineWaves(),
       ]);
       const read = (r, parse) => {
         try {
@@ -465,7 +855,14 @@ export function weatherService({ request, now = Date.now, openMeteo = openMeteoR
         quakes: national?.records.filter(({ time }) => Date.parse(time) >= earliest) ?? null,
         national_quakes: national?.records ?? null,
         quake_feed: national?.feed ?? null,
-        sources: ["GDACS (siklon tropis)", "BMKG (gempa M5+)"],
+        latest_quake: latestEq.status === "fulfilled" ? latestEq.value : null,
+        felt_quakes: feltEq.status === "fulfilled" ? feltEq.value : null,
+        marine_waves: marine.status === "fulfilled" ? marine.value : null,
+        sources: [
+          "GDACS (siklon tropis)",
+          "BMKG (gempa M5+, dirasakan & ShakeMap)",
+          "Open-Meteo Marine (CC BY 4.0)",
+        ],
         updated_at: new Date(now()).toISOString(),
       };
     });

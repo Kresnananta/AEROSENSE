@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-import { useAccess } from "@/hooks/useAccess";
+import { useAccess, ROLE_LABELS } from "@/hooks/useAccess";
 import { DataState } from "@/components/shared/DataState";
 import { AccountPreferences } from "@/components/account/AccountPreferences";
 import { WhatsAppSettings } from "@/components/live/WhatsAppSettings";
 export function SystemPage() {
   const auth = useAuth(),
     navigate = useNavigate();
-  const { canManage, canUseRobotScreen, role } = useAccess();
+  const { canUseRobotScreen, role } = useAccess();
   const [notice, setNotice] = useState("");
   return (
     <div className="app-section-stack settings-page">
@@ -26,10 +26,25 @@ export function SystemPage() {
         />
       ) : (
         <div className="live-panel settings-unified">
-          <section className="settings-list" aria-label="Akun">
-            <div className="settings-row d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <section className="settings-list" aria-label="Akun" style={{ padding: "0 4px" }}>
+            <div className="settings-row d-flex flex-wrap align-items-center justify-content-between gap-3" style={{ paddingInline: 0 }}>
               <div>
-                <h2 className="mb-1">Akun</h2>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 4 }}>
+                  <h2 className="mb-0">Akun</h2>
+                  <span
+                    style={{
+                      padding: "3px 10px",
+                      borderRadius: 999,
+                      background: role === "super_admin" || role === "admin" ? "#dceeff" : "#edf5ff",
+                      border: "1px solid #cddff0",
+                      color: "#064ea8",
+                      fontSize: "0.75rem",
+                      fontWeight: 700,
+                    }}
+                  >
+                    {ROLE_LABELS[role] || role}
+                  </span>
+                </div>
                 <p className="mb-0">{auth.user.email}</p>
               </div>
               <button
@@ -47,10 +62,10 @@ export function SystemPage() {
               </button>
             </div>
             {canUseRobotScreen && (
-              <div className="settings-row">
+              <div className="settings-row d-flex flex-wrap align-items-center justify-content-between gap-3" style={{ paddingInline: 0 }}>
                 <div>
-                  <h2>Layar AERO-BOT</h2>
-                  <p>
+                  <h2 className="mb-1">Layar AERO-BOT</h2>
+                  <p className="mb-0">
                     {role === "robot"
                       ? "Tampilan wajah fisik dan Hub Lingkungan untuk unit AERO-BOT."
                       : "Hubungkan layar wajah AERO-BOT fisik ke akun ini."}
@@ -58,17 +73,6 @@ export function SystemPage() {
                 </div>
                 <Link className="live-button secondary" to="/robot-screen">
                   Buka layar robot
-                </Link>
-              </div>
-            )}
-            {canManage && (
-              <div className="settings-row">
-                <div>
-                  <h2>Ambang kawasan</h2>
-                  <p>Batas waspada, bahaya, dan notifikasi perangkat di lokasi yang Anda kelola.</p>
-                </div>
-                <Link className="live-button secondary" to="/management">
-                  Kelola ambang
                 </Link>
               </div>
             )}

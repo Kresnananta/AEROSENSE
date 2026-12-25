@@ -69,6 +69,7 @@ export function SensorMapControls({
           <span>Kejadian publik</span>
           <MonitoringSelect
             label="Kejadian publik"
+            searchable={false}
             value={eventType}
             onValueChange={onEventTypeChange}
             options={[
@@ -83,6 +84,7 @@ export function SensorMapControls({
           <span>Lapisan wilayah</span>
           <MonitoringSelect
             label="Lapisan wilayah"
+            searchable={false}
             value={heat}
             onValueChange={onHeatChange}
             options={[

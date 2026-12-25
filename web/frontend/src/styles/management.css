@@ -332,3 +332,58 @@
     font-size: 20px;
   }
 }
+
+/* concentric-param-tabs-fix */
+.management-parameters {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: #eff5fb;
+  border: 1px solid #dce9f5;
+  border-radius: 14px;
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+.management-parameters button {
+  margin: 0;
+  padding: 7px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #42627b;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  box-shadow: none;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.management-parameters button:hover {
+  color: #173d63;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.management-parameters button[aria-pressed="true"],
+.management-parameters button[aria-selected="true"],
+.management-parameters button.active {
+  background: #ffffff;
+  color: #0868dc;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 0 0 1px #dce9f5;
+}
+
+
+/* saved-notice-spacing-fix */
+.management-rules [role="status"],
+.management-rules .management-saved-notice,
+.management-rules .threshold-notice {
+  margin-top: 14px;
+  display: block;
+}
+
+.management-rules form .live-button {
+  margin-bottom: 4px;
+}

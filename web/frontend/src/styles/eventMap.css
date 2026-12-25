@@ -559,3 +559,77 @@
   color: var(--aero-ink);
   overflow-wrap: anywhere;
 }
+
+/* Animasi ripple & cluster titik panas (meniru marker gempa) */
+.map-fire-ripple {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-end: 2px;
+  inline-size: var(--fire-size, 48px);
+  block-size: var(--fire-size, 48px);
+  border-radius: 50%;
+  border: 2px solid #ea580c;
+  background: rgba(234, 88, 12, 0.16);
+  transform: translate(-50%, 50%) scale(0.4);
+  pointer-events: none;
+  animation: fire-ripple-pulse 2.2s ease-out infinite;
+}
+
+.map-fire-group {
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 50%;
+  background: #ea580c;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  border: 2px solid #fff;
+  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.4);
+  position: relative;
+}
+
+.map-fire-group::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid #ea580c;
+  pointer-events: none;
+  animation: fire-ripple-pulse 2.2s ease-out infinite;
+}
+
+@keyframes fire-ripple-pulse {
+  0% {
+    opacity: 0.85;
+    transform: translate(-50%, 50%) scale(0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 50%) scale(1.25);
+  }
+}
+
+.map-fire-group::after {
+  animation-name: fire-group-pulse;
+}
+
+@keyframes fire-group-pulse {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-fire-ripple,
+  .map-fire-group::after {
+    animation: none;
+    opacity: 0.35;
+  }
+}

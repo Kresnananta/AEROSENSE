@@ -41,6 +41,13 @@ type Actuator = {
   };
   commands: Command[];
 };
+function toSlug(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 40);
+}
 const labels: Record<string, string> = {
   queued: "Menunggu pengiriman",
   dispatching: "Mengirim ke perangkat",
@@ -188,6 +195,7 @@ function SprinklerCard({ actuator: a, canManage, nodeId }: {
             Durasi sesi
             <MonitoringSelect
               label={"Durasi sesi " + a.name}
+              searchable={false}
               value={minutes}
               onValueChange={(v) => {
                 setMinutes(v);
@@ -276,6 +284,8 @@ function SprinklerSettings({
   actuators,
   pm25,
   mode,
+  selectedId,
+  onSelectChange,
   onCloseAdd,
   onSaved,
 }: {
@@ -283,14 +293,19 @@ function SprinklerSettings({
   actuators: Actuator[];
   pm25: boolean;
   mode: "add" | "edit";
+  selectedId?: string;
+  onSelectChange?: (id: string) => void;
   onCloseAdd?: () => void;
   onSaved?: () => void;
 }) {
   const [selected, setSelected] = useState(actuators[0]?.id ?? "");
+  const [addName, setAddName] = useState("");
+  const [addId, setAddId] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const isAdd = mode === "add";
-  const actuator = isAdd ? undefined : actuators.find((item) => item.id === selected) ?? actuators[0];
+  const activeId = selectedId ?? selected;
+  const actuator = isAdd ? undefined : actuators.find((item) => item.id === activeId) ?? actuators[0];
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
@@ -337,6 +352,8 @@ function SprinklerSettings({
       } else {
         await api.post("/v1/actuators", values);
         element.reset();
+        setAddName("");
+        setAddId("");
         onSaved?.();
       }
       setMessage(actuator ? "Pengaturan tersimpan." : "Perangkat WATERSENSE berhasil ditambahkan.");
@@ -364,12 +381,31 @@ function SprinklerSettings({
         <form key="add-watersense" onSubmit={(event) => void save(event)}>
           <div className="sprinkler-field-group">
             <label>
-              ID perangkat
-              <input name="id" required maxLength={40} pattern="[a-z0-9\-]+" placeholder="mist-02" />
+              Nama perangkat
+              <input
+                name="name"
+                required
+                maxLength={80}
+                placeholder="WATERSENSE Taman Utara"
+                value={addName}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setAddName(val);
+                  if (!addId || addId === toSlug(addName)) setAddId(toSlug(val));
+                }}
+              />
             </label>
             <label>
-              Nama perangkat
-              <input name="name" required maxLength={80} placeholder="WATERSENSE Taman Utara" />
+              ID perangkat
+              <input
+                name="id"
+                required
+                maxLength={40}
+                pattern="[a-z0-9\-]+"
+                placeholder="Otomatis dari nama (mis. mist-02)"
+                value={addId}
+                onChange={(e) => setAddId(e.target.value)}
+              />
             </label>
           </div>
           <div className="sprinkler-field-group">
@@ -408,6 +444,7 @@ function SprinklerSettings({
             options={actuators.map((item) => ({ value: item.id, label: `${item.name} · ${item.id}` }))}
             onValueChange={(value) => {
               setSelected(value);
+              onSelectChange?.(value);
               setMessage("");
             }}
           />
@@ -424,6 +461,7 @@ function SprinklerSettings({
             <MonitoringSelect
               name="auto_metric"
               label="Aktivasi otomatis"
+              searchable={false}
               defaultValue={actuator.auto_metric ?? ""}
               options={[
                 { value: "", label: "Nonaktif" },
@@ -457,6 +495,7 @@ function SprinklerSettings({
               <MonitoringSelect
                 name="espnow_duration_ms"
                 label="Durasi otomatis ESP-NOW"
+                searchable={false}
                 defaultValue={String(actuator.espnow_duration_ms ?? 1800000)}
                 options={[
                   { value: "1800000", label: "30 menit" },
@@ -497,7 +536,7 @@ function SprinklerSettings({
         </details>
         <div className="sprinkler-actions">
           <button className="live-button" disabled={busy}>
-            {busy ? "Menyimpan…" : "Simpan pengaturan"}
+            {busy ? "Menyimpan…" : "Simpan pengaturan WATERSENSE"}
           </button>
           {message && <span role="status">{message}</span>}
         </div>
@@ -505,12 +544,15 @@ function SprinklerSettings({
     </details>
   );
 }
-export function SprinklerControl({ nodeId }: { nodeId: string }) {
+export function SprinklerControl({ nodeId, nodeName }: { nodeId: string; nodeName?: string }) {
   const [adding, setAdding] = useState(false);
+  const [selectedId, setSelectedId] = useState("");
   const data = useLiveData<{ actuators: Actuator[]; can_manage: boolean; can_register: boolean; pm25_validated: boolean }>(
     `/v1/actuators?node_id=${encodeURIComponent(nodeId)}`,
     10000,
   );
+  const actuators = data.data?.actuators ?? [];
+  const activeActuator = actuators.find((a) => a.id === selectedId) ?? actuators[0];
   return (
     <section className="sprinkler-section" aria-labelledby="sprinkler-heading">
       <header>
@@ -583,19 +625,82 @@ export function SprinklerControl({ nodeId }: { nodeId: string }) {
           </div>
         </div>
       ) : (
-        <div className="sprinkler-list">
-          {data.data.actuators.map((a) => (
-            <SprinklerCard key={a.id} actuator={a} canManage={data.data!.can_manage} nodeId={nodeId} />
-          ))}
+        <div className="sprinkler-workspace">
+          {actuators.length > 1 && (
+            <div className="sprinkler-directory">
+              <div className="sprinkler-directory-head">
+                <span>Daftar perangkat node {nodeName || nodeId} ({actuators.length})</span>
+                {actuators.length > 3 && activeActuator && (
+                  <div className="sprinkler-directory-search">
+                    <MonitoringSelect
+                      label="Cari perangkat WATERSENSE"
+                      searchable={true}
+                      value={activeActuator.id}
+                      options={actuators.map((item) => ({
+                        value: item.id,
+                        label: `${item.name} · ${item.id}`,
+                      }))}
+                      onValueChange={(value) => setSelectedId(value)}
+                    />
+                  </div>
+                )}
+              </div>
+              <div className="sprinkler-directory-rows" role="listbox" aria-label="Pilih perangkat WATERSENSE">
+                {actuators.map((item) => {
+                  const isSelected = activeActuator?.id === item.id;
+                  const metaParts = [
+                    item.id,
+                    item.online && typeof item.status.battery_v === "number"
+                      ? `${item.status.battery_v.toFixed(1)} V`
+                      : null,
+                    item.online && item.status.session_active
+                      ? "Menyemprot"
+                      : item.enabled
+                        ? "Siap"
+                        : "Nonaktif",
+                  ].filter(Boolean);
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="option"
+                      aria-selected={isSelected}
+                      className={`sprinkler-directory-row${isSelected ? " is-selected" : ""}`}
+                      onClick={() => setSelectedId(item.id)}
+                    >
+                      <div className="sprinkler-directory-info">
+                        <strong>{item.name}</strong>
+                        <span>{metaParts.join(" · ")}</span>
+                      </div>
+                      <span className={`sprinkler-connection${item.online ? " online" : ""}`}>
+                        <Radio size={13} aria-hidden="true" />
+                        {item.online ? "Terhubung" : "Offline"}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+          {activeActuator && (
+            <SprinklerCard
+              key={activeActuator.id}
+              actuator={activeActuator}
+              canManage={data.data!.can_manage}
+              nodeId={nodeId}
+            />
+          )}
         </div>
       )}
-      {data.data?.can_register && data.data.actuators.length > 0 && (
+      {data.data?.can_register && actuators.length > 0 && (
         <SprinklerSettings
           key={nodeId}
           nodeId={nodeId}
-          actuators={data.data.actuators}
+          actuators={actuators}
           pm25={data.data.pm25_validated}
           mode="edit"
+          selectedId={activeActuator?.id}
+          onSelectChange={setSelectedId}
           onSaved={data.refresh}
         />
       )}

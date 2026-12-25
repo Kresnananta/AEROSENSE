@@ -29,6 +29,8 @@ import {
   sensorSummary,
   type SensorRule,
 } from "@/lib/environmentPresentation";
+import { weatherSceneForPeriod } from "@/lib/timeOfDay";
+import type { WeatherOutlook as WeatherOutlookData } from "@/types/weather.types";
 import {
   dateLabel,
   metricLabels,
@@ -88,6 +90,17 @@ export function SensorOverview() {
       : null,
     60000,
   );
+  const wxUrl =
+    node &&
+    typeof node.latitude === "number" &&
+    Number.isFinite(node.latitude) &&
+    typeof node.longitude === "number" &&
+    Number.isFinite(node.longitude)
+      ? `/v1/weather?lat=${node.latitude.toFixed(4)}&lng=${node.longitude.toFixed(4)}`
+      : null;
+  const weather = useLiveData<WeatherOutlookData>(wxUrl, 600000, false);
+  const liveWx = weather.data && !weather.data.stale ? weather.data.current : null;
+  const isNightMode = dayPeriod === "night" || liveWx?.is_day === false;
 
   useGsapReveal(rootRef, [node?.id, Boolean(dashboard.data), Boolean(environment.data)]);
 
@@ -194,6 +207,7 @@ export function SensorOverview() {
             dashboard.refresh();
             rules.refresh();
             environment.refresh();
+            weather.refresh();
           }}
           aria-label="Perbarui ringkasan lingkungan"
         >
@@ -317,13 +331,86 @@ export function SensorOverview() {
               </Link>
             </div>
 
-            <div className="env-pillar-grid">
+            <div className="env-pillar-grid" data-day-period={isNightMode ? "night" : "day"}>
               {PILLARS.map(({ id, label, icon: Icon, art }) => {
                 const insight = insights.find((item) => item.category === id);
-                const pillarTone = insight?.available ? insight.tone : "pending";
-                const highlight = insight ? environmentHighlights(insight, facts)[0] : undefined;
+                let pillarTone = insight?.available ? insight.tone : "pending";
+                let highlight = insight ? environmentHighlights(insight, facts)[0] : undefined;
+                let noteText = insight?.available ? insight.title : undefined;
+                let cardArt: string = art;
+
+                if (id === "weather" && liveWx) {
+                  const period = isNightMode ? "night" : liveWx.is_day === true ? "day" : dayPeriod;
+                  cardArt = weatherSceneForPeriod({
+                    icon: liveWx.icon,
+                    code: liveWx.code,
+                    period,
+                    isDay: liveWx.is_day,
+                  });
+                  if (liveWx.temperature != null) {
+                    highlight = {
+                      label: "Suhu saat ini",
+                      value: String(Math.round(liveWx.temperature)),
+                      unit: "°C",
+                    };
+                  }
+                  noteText = liveWx.label;
+                  if (["heavy-rain", "thunder"].includes(liveWx.icon)) {
+                    pillarTone = "warning";
+                  } else if (["drizzle", "rain"].includes(liveWx.icon)) {
+                    pillarTone = "notice";
+                  } else {
+                    pillarTone = "calm";
+                  }
+                } else if (id === "weather") {
+                  if (isNightMode) cardArt = "cloudy-night";
+                } else if (id === "air_quality" && isNightMode) {
+                  cardArt = "air-night";
+                } else if (id === "fire" && isNightMode) {
+                  cardArt = "fire-night";
+                }
+
+                if (id === "fire") {
+                  const cleanFireNote = noteText?.trim() || "";
+                  if (
+                    /^tidak ada titik panas (?:tercatat|terdekat|dalam cakupan)[.!]?$/i.test(
+                      cleanFireNote,
+                    )
+                  ) {
+                    noteText = "Tidak ada titik panas di area ini";
+                  }
+                }
+
+                if (id === "earthquake" && insight?.available) {
+                  const nowMs = Date.now();
+                  const quakeEvents = facts.filter(
+                    (f) =>
+                      f.category === "earthquake" &&
+                      f.kind === "event" &&
+                      !f.stale &&
+                      Date.parse(f.fresh_until) > nowMs &&
+                      Boolean(f.valid_at),
+                  );
+                  const quakeCount = quakeEvents.length;
+                  const magMatch =
+                    typeof quakeEvents[0]?.value === "string"
+                      ? quakeEvents[0].value.match(/magnitudo\s+([\d.,]+)/i)
+                      : null;
+                  highlight = {
+                    label: "Gempa di area sekitar",
+                    value: quakeCount.toLocaleString("id-ID"),
+                    unit: "kejadian",
+                  };
+                  noteText =
+                    quakeCount > 0
+                      ? magMatch
+                        ? `${quakeCount.toLocaleString("id-ID")} gempa · maks M${magMatch[1]}`
+                        : `${quakeCount.toLocaleString("id-ID")} gempa di area ini`
+                      : "Tidak ada gempa di area ini";
+                }
+
                 const fallbackTitle = insight?.available
-                  ? insight.title
+                  ? noteText || insight.title
                   : environment.loading
                     ? "Memuat…"
                     : "Menunggu pembaruan";
@@ -333,10 +420,12 @@ export function SensorOverview() {
                     key={id}
                     to={`/environment?topic=${id}${node ? `&node_id=${encodeURIComponent(node.id)}` : ""}`}
                     className={`env-pillar-card tone-${pillarTone}`}
+                    data-day-period={isNightMode ? "night" : "day"}
+                    data-pillar={id}
                   >
                     <img
                       className="env-pillar-bg"
-                      src={conditionArtUrl(art)}
+                      src={conditionArtUrl(cardArt)}
                       alt=""
                       aria-hidden="true"
                       loading="lazy"
@@ -357,7 +446,9 @@ export function SensorOverview() {
                           {highlight.value}
                           {highlight.unit && <small>{highlight.unit}</small>}
                         </span>
-                        {insight?.available && <small className="env-pillar-note">{insight.title}</small>}
+                        {((id === "weather" && liveWx) || insight?.available) && noteText && (
+                          <small className="env-pillar-note">{noteText}</small>
+                        )}
                       </>
                     ) : (
                       <span className="env-pillar-value is-text">{fallbackTitle}</span>
@@ -369,7 +460,8 @@ export function SensorOverview() {
           </section>
 
           {nodes.length > 0 && (
-              <div className="node-strip-toolbar">
+            <div className="node-strip-group">
+              <div className="node-strip-toolbar" style={{ gap: 8 }}>
                 <input
                   type="search"
                   className="sensor-node-search__input"
@@ -378,28 +470,49 @@ export function SensorOverview() {
                   placeholder="Cari node lain…"
                   aria-label="Cari perangkat node"
                 />
-              </div>
-            )}
-            {nodes.length > 1 && (
-            <div data-reveal className="scroll-vignette" {...nodeEdges}>
-              <div ref={nodeRail} className="node-strip" aria-label="Status perangkat">
-                {visibleNodes.map((n: LiveNode) => (
+                {nodeSearchQuery && (
                   <button
-                    key={n.id}
                     type="button"
-                    aria-pressed={n.id === node?.id}
-                    onClick={() => {
-                      setSelected(n.id);
-                      const next = new URLSearchParams(params);
-                      next.set("node_id", n.id);
-                      setParams(next);
+                    onClick={() => setNodeSearchQuery("")}
+                    aria-label="Hapus pencarian node"
+                    style={{
+                      height: 36,
+                      padding: "0 12px",
+                      borderRadius: 999,
+                      border: "1px solid #cddff0",
+                      background: "#ffffff",
+                      color: "#0b2342",
+                      fontSize: "0.82rem",
+                      fontWeight: 700,
+                      cursor: "pointer",
                     }}
                   >
-                    <strong>{n.name}</strong>
-                    <NodeStatus node={n} />
+                    Hapus ×
                   </button>
-                ))}
+                )}
               </div>
+              {nodes.length > 1 && (
+                <div data-reveal className="scroll-vignette" {...nodeEdges}>
+                  <div ref={nodeRail} className="node-strip" aria-label="Status perangkat">
+                    {visibleNodes.map((n: LiveNode) => (
+                      <button
+                        key={n.id}
+                        type="button"
+                        aria-pressed={n.id === node?.id}
+                        onClick={() => {
+                          setSelected(n.id);
+                          const next = new URLSearchParams(params);
+                          next.set("node_id", n.id);
+                          setParams(next);
+                        }}
+                      >
+                        <strong>{n.name}</strong>
+                        <NodeStatus node={n} />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 

@@ -76,7 +76,7 @@ function planRequests(input, settings, now = Date.now()) {
         "bmkg_weather",
         "BMKG",
         "https://data.bmkg.go.id/prakiraan-cuaca/",
-        21600,
+        3600,
         [n],
         `https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=${adm4}`,
       );
@@ -105,8 +105,35 @@ function planRequests(input, settings, now = Date.now()) {
     "https://data.bmkg.go.id/gempabumi/",
     3600,
     nodes.filter((n) => due("bmkg_quake", n)),
-    "https://data.bmkg.go.id/DataMKG/TEWS/gempaterkini.json",
+    "https://www.bmkg.go.id/publik/gempa/m5",
     { radius_km: 300 },
+  );
+  put(
+    "bmkg_quake_latest",
+    "BMKG",
+    "https://www.bmkg.go.id/data/gempabumi",
+    1800,
+    nodes.filter((n) => due("bmkg_quake_latest", n)),
+    "https://www.bmkg.go.id/publik/gempa",
+    { radius_km: 500 },
+  );
+  put(
+    "bmkg_quake_felt",
+    "BMKG",
+    "https://www.bmkg.go.id/data/gempabumi",
+    1800,
+    nodes.filter((n) => due("bmkg_quake_felt", n)),
+    "https://www.bmkg.go.id/publik/gempa/dirasakan",
+    { radius_km: 500 },
+  );
+  put(
+    "openmeteo_marine",
+    "Open-Meteo Marine",
+    "https://open-meteo.com/en/docs/marine-weather-api",
+    3600,
+    nodes.filter((n) => due("openmeteo_marine", n)),
+    "https://marine-api.open-meteo.com/v1/marine?latitude=-6.75,-8.75&longitude=112.75,112.75&current=wave_height,wave_direction,wave_period&daily=wave_height_max,wave_direction_dominant&timezone=Asia%2FJakarta&forecast_days=3",
+    { official_warning_url: "https://maritim.bmkg.go.id/cuaca/peringatan/gelombang" },
   );
   return planned;
 }

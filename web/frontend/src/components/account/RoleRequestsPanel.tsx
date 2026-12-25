@@ -25,7 +25,31 @@ export function RoleRequestsPanel() {
   const [permintaanDiproses, setPermintaanDiproses] = useState<Set<string>>(() => new Set());
   const inFlightRef = useRef<Set<string>>(new Set());
   const [pesanStatus, setPesanStatus] = useState("");
+  const [memberEmail, setMemberEmail] = useState("");
+  const [memberLocation, setMemberLocation] = useState("");
+  const [memberRole, setMemberRole] = useState("operator");
+  const [memberBusy, setMemberBusy] = useState(false);
   if (antreanPermintaan.error || !antreanPermintaan.data) return null;
+  async function tambahAnggota(e: React.FormEvent) {
+    e.preventDefault();
+    if (memberBusy) return;
+    setMemberBusy(true);
+    setPesanStatus("");
+    try {
+      await api.post("/v1/staff/members", {
+        email: memberEmail.trim(),
+        location_id: (memberLocation || antreanPermintaan.data?.locations[0]?.id || "").trim(),
+        role: memberRole,
+      });
+      setPesanStatus("Anggota berhasil ditambahkan/diperbarui.");
+      setMemberEmail("");
+      antreanPermintaan.refresh();
+    } catch (galat) {
+      setPesanStatus(galat instanceof Error ? galat.message : "Gagal menambahkan anggota.");
+    } finally {
+      setMemberBusy(false);
+    }
+  }
   async function tinjauPermintaan(
     permintaan: Request,
     form: HTMLFormElement,
@@ -95,6 +119,7 @@ export function RoleRequestsPanel() {
               <MonitoringSelect
                 name="role"
                 label="Peran yang diberikan"
+                searchable={false}
                 defaultValue={permintaan.requested_role}
                 options={ROLES.map(([v, l]) => ({ value: v, label: l }))}
               />
@@ -123,6 +148,50 @@ export function RoleRequestsPanel() {
           <option key={lokasi.id} value={lokasi.id}>{lokasi.nodes.join(", ")}</option>
         ))}
       </datalist>
+      <details className="insight-disclosure role-requests-disclosure" style={{ marginTop: 12 }}>
+        <summary>
+          <span>Tambah atau ubah peran anggota lewat email</span>
+          <ChevronDown size={15} aria-hidden="true" />
+        </summary>
+        <form className="role-request" onSubmit={(e) => void tambahAnggota(e)}>
+          <label>
+            Email akun terdaftar
+            <input
+              type="email"
+              required
+              placeholder="nama@domain.com"
+              value={memberEmail}
+              onChange={(e) => setMemberEmail(e.target.value)}
+            />
+          </label>
+          <label>
+            Lokasi
+            <input
+              list="role-locations"
+              required
+              pattern="[a-zA-Z0-9_-]{2,40}"
+              placeholder="ID lokasi"
+              value={memberLocation || antreanPermintaan.data.locations[0]?.id || ""}
+              onChange={(e) => setMemberLocation(e.target.value)}
+            />
+          </label>
+          <label>
+            Peran
+            <MonitoringSelect
+              label="Peran anggota baru"
+              searchable={false}
+              value={memberRole}
+              onValueChange={setMemberRole}
+              options={ROLES.map(([v, l]) => ({ value: v, label: l }))}
+            />
+          </label>
+          <div className="role-request-actions">
+            <button type="submit" className="live-button" disabled={memberBusy}>
+              {memberBusy ? "Menyimpan…" : "Simpan anggota"}
+            </button>
+          </div>
+        </form>
+      </details>
     </section>
   );
 }

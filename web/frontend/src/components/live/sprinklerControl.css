@@ -230,3 +230,88 @@
     font-size: 13px;
   }
 }
+
+
+/* watersense-list-first */
+.sprinkler-workspace {
+  display: grid;
+  gap: 20px;
+}
+
+.sprinkler-directory {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid #e3ebf3;
+  border-radius: 14px;
+  background: #f4f8fd;
+}
+
+.sprinkler-directory-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  font-weight: 650;
+  color: #173d63;
+}
+
+.sprinkler-directory-search {
+  min-width: min(100%, 260px);
+}
+
+.sprinkler-directory-rows {
+  display: grid;
+  gap: 8px;
+}
+
+.sprinkler-directory-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #dce9f5;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #173d63;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.sprinkler-directory-row:hover {
+  border-color: #b7d2ec;
+  background: #fafdff;
+}
+
+.sprinkler-directory-row.is-selected {
+  border-color: #0868dc;
+  background: #f0f7ff;
+  box-shadow: 0 0 0 1px rgba(8, 104, 220, 0.18);
+}
+
+.sprinkler-directory-info {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.sprinkler-directory-info strong {
+  font-size: 14px;
+  font-weight: 650;
+  color: #173d63;
+}
+
+.sprinkler-directory-info span {
+  font-size: 12px;
+  color: #42627b;
+}
+
+.sprinkler-directory-row .sprinkler-connection {
+  margin-left: 0;
+  flex: none;
+}

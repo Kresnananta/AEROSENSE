@@ -164,17 +164,32 @@ export function SensorWorkspace({
   const hazardData = showHazards ? hazards.data : null;
   const mapQuakes = hazardData?.national_quakes ?? hazardData?.quakes;
   const hasBmkgFeed = Array.isArray(mapQuakes);
+  const showNationalFire =
+    mode === "map" && (eventType === "all" || eventType === "fire");
+  const nationalFire = useLiveData<{ national_total?: number; events?: unknown[] }>(
+    showNationalFire ? "/v1/environment/events?category=fire" : null,
+    120000,
+    false,
+  );
+  const nationalFireData = showNationalFire ? nationalFire.data : null;
+  const hasNationalFireFeed = typeof nationalFireData?.national_total === "number";
+  const nationalFireCount = hasNationalFireFeed
+    ? nationalFireData.national_total ?? 0
+    : 0;
   const events = (environment.data?.events || []).filter(
     (event) =>
       (eventType === "all" || event.category === eventType) &&
-      !(hasBmkgFeed && event.category === "earthquake"),
+      !(hasBmkgFeed && event.category === "earthquake") &&
+      !(hasNationalFireFeed && event.category === "fire"),
   );
-  const totalEventCount = events.length + (mapQuakes?.length ?? 0);
+  const totalEventCount =
+    events.length + (mapQuakes?.length ?? 0) + nationalFireCount;
   const isLoadingEvents =
     (environment.loading && !environment.data) ||
     ((eventType === "all" || eventType === "earthquake") &&
       hazards.loading &&
-      !hazards.data);
+      !hazards.data) ||
+    (showNationalFire && nationalFire.loading && !nationalFire.data);
   const eventCountLabel =
     eventType === "none"
       ? ""
@@ -419,6 +434,7 @@ export function SensorWorkspace({
                       autoLocate={eventType === "none" && !mapParams.has("node_id")}
                       onSelect={setSelected}
                       events={mode === "map" && eventType !== "none" ? events : []}
+                      showFire={mode === "map" && (eventType === "all" || eventType === "fire")}
                       watersense={user ? watersense.data?.actuators : undefined}
                       focusedWatersense={mapParams.get("watersense")}
                       heat={heat}

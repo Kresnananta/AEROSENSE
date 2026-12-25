@@ -75,7 +75,7 @@ export function sample(g: Grid, v: number[][], lat: number, lng: number, monoton
   if (g.rows === 1 && g.cols === 1) return nilaiPada(0, 0);
   const indeksBaris = Math.max(0, Math.min(Math.floor(posisiBaris), g.rows - 2)),
     indeksKolom = Math.max(0, Math.min(Math.floor(posisiKolom), g.cols - 2));
-  const interpolasi = monotone ? mc : cr;
+  const interpolasi = monotone ? mc : mc;
   const nilaiBaris = (baris: number) =>
     interpolasi(
       nilaiPada(baris, indeksKolom - 1),
@@ -84,11 +84,18 @@ export function sample(g: Grid, v: number[][], lat: number, lng: number, monoton
       nilaiPada(baris, indeksKolom + 2),
       posisiKolom - indeksKolom,
     );
-  return interpolasi(
+  const hasil = interpolasi(
     nilaiBaris(indeksBaris - 1),
     nilaiBaris(indeksBaris),
     nilaiBaris(indeksBaris + 1),
     nilaiBaris(indeksBaris + 2),
     posisiBaris - indeksBaris,
   );
+  const corners = [
+    nilaiPada(indeksBaris, indeksKolom),
+    nilaiPada(indeksBaris, indeksKolom + 1),
+    nilaiPada(indeksBaris + 1, indeksKolom),
+    nilaiPada(indeksBaris + 1, indeksKolom + 1),
+  ];
+  return Math.min(Math.max(...corners), Math.max(Math.min(...corners), hasil));
 }

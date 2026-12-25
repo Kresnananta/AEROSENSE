@@ -1,4 +1,4 @@
-import { cr, filledGrid, mc, sample, type Grid } from "@/lib/heatGrid";
+import { filledGrid, mc, sample, type Grid } from "@/lib/heatGrid";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ImageOverlay, Marker, Pane, useMap } from "react-leaflet";
 import { divIcon, Point, popup, type LayerEvent, type LeafletMouseEvent, type Map as LeafletMap } from "leaflet";
@@ -49,8 +49,7 @@ function coverage(g: Grid, layer: HeatLayerKey, value: number, row: number, col:
 
 function render(map: LeafletMap, g: Grid, v: number[][], key: HeatLayerKey) {
   const stops = HEAT_LAYERS[key].stops;
-  const monotone = key === "rain";
-  const interp = monotone ? mc : cr;
+  const interp = mc;
   const W = Math.min(720, (g.cols - 1) * 32 + 1),
     H = Math.min(520, (g.rows - 1) * 32 + 1);
   const canvas = document.createElement("canvas");
@@ -107,7 +106,16 @@ type Field = {
   covers: [[number, number], [number, number]];
   uv?: { u: number[][]; v: number[][] };
 };
-type CachedField = { field: Field; overlay: Overlay; expires: number };
+type CachedField = {
+  field: Field;
+  overlay: Overlay;
+  expires: number;
+  fetchedAt: number;
+  layer: HeatLayerKey;
+  zoom: number;
+  stale: boolean;
+  cacheKey: string;
+};
 
 function windComponents(g: Grid, speed: number[][]) {
   const u: number[][] = [],
@@ -404,6 +412,8 @@ type WeatherPoint = {
   name?: string;
 };
 
+const BEST_POINT_VALUES = new Map<string, { value: number; step: number; expires: number }>();
+
 function weatherPoint(
   { g, v, uv }: Field,
   layer: HeatLayerKey,
@@ -414,7 +424,17 @@ function weatherPoint(
   const [lat, lng] = position;
   const raw = sample(g, v, lat, lng, layer === "rain");
   if (raw == null || !Number.isFinite(raw)) return null;
-  const value = layer === "temperature" ? raw : Math.max(0, raw);
+  let value = layer === "temperature" ? raw : Math.max(0, raw);
+  if (name && layer !== "cloud") {
+    const lk = `${layer}:${lat.toFixed(2)}:${lng.toFixed(2)}`;
+    const nowMs = Date.now();
+    const prev = BEST_POINT_VALUES.get(lk);
+    if (prev && prev.expires > nowMs && prev.step < g.step) {
+      value = prev.value;
+    } else {
+      BEST_POINT_VALUES.set(lk, { value, step: g.step, expires: nowMs + 10 * 60_000 });
+    }
+  }
   const row = (lat - g.south) / g.step;
   const col = (lng - g.west) / g.step;
   const opacity = coverage(g, layer, value, row, col);
@@ -434,7 +454,7 @@ function weatherPoint(
     return { point, position, value, band, text, cloud, name };
   }
 
-  if (!name && opacity < 0.12) return null;
+  if (!name && opacity < (layer === "rain" ? 0.05 : 0.12)) return null;
   const band = layer === "rain"
     ? HEAT_LAYERS.rain.stops.slice(1).reduce((index, [stop], i) => {
         const midpoint = (stop + HEAT_LAYERS.rain.stops[i][0]) / 2;
@@ -511,7 +531,26 @@ function fieldLabels(map: LeafletMap, field: Field, layer: HeatLayerKey, scope: 
 
   const areas: WeatherPoint[][] = [];
   if (scope === "detail") {
-    areas.push(...weatherRegions(map, field, layer));
+    const bounds = map.getBounds();
+    const { g } = field;
+    const stride = g.step >= 0.4 ? 1 : g.step >= 0.2 ? 1 : 2;
+    const startRow = Math.max(0, Math.floor((bounds.getSouth() - g.south) / g.step));
+    const endRow = Math.min(g.rows - 1, Math.ceil((bounds.getNorth() - g.south) / g.step));
+    const startCol = Math.max(0, Math.floor((bounds.getWest() - g.west) / g.step));
+    const endCol = Math.min(g.cols - 1, Math.ceil((bounds.getEast() - g.west) / g.step));
+    for (let r = startRow; r <= endRow; r++) {
+      if (r % stride !== 0) continue;
+      for (let c = startCol; c <= endCol; c++) {
+        if (c % stride !== 0) continue;
+        const lat = g.south + r * g.step;
+        const lng = g.west + c * g.step;
+        const position: [number, number] = [lat, lng];
+        if (!bounds.contains(position)) continue;
+        const pt = weatherPoint(field, layer, map.latLngToContainerPoint(position), position);
+        if (pt && fitsMap(pt)) areas.push([pt]);
+      }
+    }
+    if (!areas.length) areas.push(...weatherRegions(map, field, layer));
   } else {
     const bounds = map.getBounds();
     for (const [name, lat, lng] of referencePoints[scope] as [string, number, number][]) {
@@ -595,10 +634,10 @@ const LAYER_CACHE = new Map<HeatLayerKey, CachedField[]>();
 
 /* aerosense-adaptive-heat-lock-v3 */
 const HEAT_TTL_BY_LAYER: Record<string, number> = {
-  pm25: 20_000,
-  temperature: 45_000,
-  temp: 45_000,
-  default: 180_000,
+  pm25: 10 * 60_000,
+  temperature: 10 * 60_000,
+  temp: 10 * 60_000,
+  default: 10 * 60_000,
 };
 function heatLayerTtl(layer: string): number {
   return HEAT_TTL_BY_LAYER[layer] ?? HEAT_TTL_BY_LAYER.default;
@@ -635,10 +674,10 @@ function heatEntryValid(entry: any, layer: string, zoom: number): boolean {
 
 /* aer-adaptive-cache-v1 */
 const HEAT_TTL_MS: Record<string, number> = {
-  pm25: 25_000,
-  temperature: 45_000,
-  temp: 45_000,
-  default: 180_000,
+  pm25: 10 * 60_000,
+  temperature: 10 * 60_000,
+  temp: 10 * 60_000,
+  default: 10 * 60_000,
 };
 function heatTtlMs(layer: string): number {
   return HEAT_TTL_MS[layer] ?? HEAT_TTL_MS.default;
@@ -695,8 +734,7 @@ void resolveAdaptiveHeatEntry;
 const INFLIGHT_GRIDS = new Map<string, Promise<Grid>>();
 
 function quantizeBounds(b: { s: number; w: number; n: number; e: number }) {
-  const span = Math.max(b.n - b.s, b.e - b.w);
-  const q = span > 4 ? 0.2 : 0.1;
+  const q = 0.2;
   return {
     s: Math.max(REGION.south, Math.floor(b.s / q) * q),
     w: Math.max(REGION.west, Math.floor(b.w / q) * q),
@@ -744,7 +782,7 @@ export function HeatField({
 
     const detail = document.createElement("small");
     const time = modelTime(field.g.valid_at);
-    detail.textContent = ["Estimasi model", field.g.source, time].filter(Boolean).join(" · ");
+    detail.textContent = ["Estimasi model (Open-Meteo)", field.g.source, time].filter(Boolean).join(" · ");
     card.append(detail);
     readingPopup.setLatLng(position).setContent(card).openOn(map);
     if (fromKeyboard) readingPopup.getElement()?.querySelector<HTMLElement>(".leaflet-popup-close-button")?.focus();
@@ -830,14 +868,27 @@ export function HeatField({
       const view = clip(map.getBounds());
       if (!view) return;
       const zoom = map.getZoom();
-      const exactCached = cache.find((entry: any) => entry && !entry.stale && Math.round(Number(entry.zoom ?? -99)) === Math.round(zoom) && isHeatEntryFresh({ ...entry, layer }));
-      if (exactCached) {
-        show(exactCached);
-        return;
+      const paddedCheck = clip(map.getBounds().pad(0.2));
+      const coveringCached = cache.find(
+        (entry) =>
+          entry &&
+          !entry.stale &&
+          isHeatEntryFresh(entry) &&
+          containsView(entry.overlay.bounds, view),
+      );
+      if (coveringCached && paddedCheck) {
+        const qb = quantizeBounds(paddedCheck);
+        const span = Math.max(qb.n - qb.s, qb.e - qb.w);
+        const wantFine = span <= 3.0;
+        const isFine = coveringCached.field.g.step <= 0.25;
+        if (!wantFine || isFine) {
+          show(coveringCached);
+          return;
+        }
       }
       if (!active) {
         /* aer-heatmap-lock-v2 */
-    const preview = cache.find((entry: any) => heatEntryValid(entry, layer, zoom));
+        const preview = cache.find((entry) => heatEntryValid(entry, layer, zoom) && containsView(entry.overlay.bounds, view));
         if (preview) show(preview);
       }
       if (pending) {
@@ -846,7 +897,7 @@ export function HeatField({
       }
 
       timer = setTimeout(async () => {
-        const padded = clip(map.getBounds().pad(0.55));
+        const padded = clip(map.getBounds().pad(0.2));
         if (!padded) return;
         const b = quantizeBounds(padded);
         const zoom = map.getZoom();
@@ -883,7 +934,12 @@ export function HeatField({
               ...(g.direction ? { uv: windComponents(g, windGrid) } : {}),
             },
             overlay: { url: render(map, g, v, layer), bounds },
-            expires: Date.now() + (g.stale ? 90_000 : 15 * 60_000),
+            expires: Date.now() + (g.stale ? 90_000 : 10 * 60_000),
+            fetchedAt: Date.now(),
+            layer,
+            zoom,
+            stale: Boolean(g.stale),
+            cacheKey: buildHeatCacheKey(layer, zoom, b.s, b.w, b.n, b.e, "grid"),
           };
           const current = clip(map.getBounds());
           const coversCurrent = current && containsView(bounds, current) && map.getZoom() <= zoom + 1;

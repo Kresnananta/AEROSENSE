@@ -1674,35 +1674,108 @@ body[data-scroll-locked] {
   display: grid;
   align-content: start;
   gap: var(--space-3);
-  min-height: 146px;
-  padding: var(--space-5);
+  min-height: 158px;
+  padding: 20px 22px;
   border-radius: 0;
-  background: var(--ui-skyline-day);
+  background: linear-gradient(155deg, #f7fbff 0%, #e7f2ff 100%);
   border: 0;
   box-shadow: none;
   color: var(--ui-ink-strong);
   text-decoration: none;
-  transition: background-color 150ms ease;
+  transition: background-color 160ms ease, transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.app-shell .env-pillar-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(95deg, rgba(247, 251, 255, 0.94) 0%, rgba(235, 245, 255, 0.72) 52%, rgba(235, 245, 255, 0) 82%);
+  pointer-events: none;
+  z-index: 1;
 }
 
 .app-shell .env-pillar-card> :not(.env-pillar-bg) {
   position: relative;
-  z-index: 1;
+  z-index: 2;
+}
+
+.app-shell .env-pillar-card .env-pillar-note {
+  max-width: 66%;
+  line-height: 1.38;
+  font-weight: 500;
+  color: #35506d;
+}
+
+.app-shell .env-pillar-card[data-day-period="night"] {
+  background: linear-gradient(155deg, #0b2342 0%, #123661 100%);
+  color: #f4f9ff;
+}
+
+.app-shell .env-pillar-card[data-day-period="night"]::after {
+  background: linear-gradient(95deg, rgba(11, 35, 66, 0.92) 0%, rgba(16, 48, 86, 0.68) 54%, rgba(16, 48, 86, 0) 85%);
+}
+
+.app-shell .env-pillar-grid[data-day-period="night"] {
+  background: #0b2342;
+  border-color: rgba(205, 223, 240, 0.22);
+}
+
+.app-shell .env-pillar-grid[data-day-period="night"] > .env-pillar-card {
+  border-color: rgba(205, 223, 240, 0.14);
+}
+
+.app-shell .env-pillar-card[data-day-period="night"] .env-pillar-title {
+  color: #cfe0f5;
+}
+
+.app-shell .env-pillar-card[data-day-period="night"] .env-pillar-title svg {
+  color: #7cc0ff;
+}
+
+.app-shell .env-pillar-card[data-day-period="night"] .env-pillar-value,
+.app-shell .env-pillar-card[data-day-period="night"] .env-pillar-value small {
+  color: #f5faff;
+}
+
+.app-shell .env-pillar-card[data-day-period="night"] .env-pillar-note {
+  color: #c8dcf2;
+}
+
+.app-shell .env-pillar-card[data-day-period="night"] .env-pillar-state.tone-notice,
+.app-shell .env-pillar-card[data-day-period="night"] .env-pillar-state.tone-calm,
+.app-shell .env-pillar-card[data-day-period="night"] .env-pillar-state.tone-pending {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #eef6ff;
+}
+
+.app-shell .env-pillar-card[data-day-period="night"] .env-pillar-state.tone-warning {
+  background: #c8f53b;
+  border-color: #c8f53b;
+  color: #0b2342;
+}
+
+.app-shell .env-pillar-card[data-day-period="night"][data-pillar="earthquake"] .env-pillar-bg {
+  filter: brightness(0.76) saturate(0.82) contrast(1.06);
 }
 
 .app-shell .env-pillar-bg {
   position: absolute;
-  right: -8px;
+  right: -10px;
   bottom: -10px;
-  width: 128px;
-  height: 128px;
+  width: 126px;
+  height: 126px;
   object-fit: contain;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.96;
+  opacity: 0.94;
   -webkit-mask-image: var(--ui-art-fade);
   mask-image: var(--ui-art-fade);
-  transition: opacity 180ms ease, transform 200ms ease;
+  transition: opacity 180ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.app-shell .env-pillar-card:hover .env-pillar-bg {
+  transform: scale(1.04) translateY(-2px);
 }
 
 .app-shell .env-pillar-card:hover {
@@ -3101,6 +3174,34 @@ body[data-scroll-locked] {
   }
 }
 
+/* Night-mode unified hairline dividers & badge pills */
+.app-shell .env-pillar-grid[data-day-period="night"] {
+  background: #0b2342;
+  border-color: rgba(205, 223, 240, 0.18);
+}
+
+.app-shell .env-pillar-grid[data-day-period="night"] > .env-pillar-card:nth-child(n) {
+  border-color: rgba(205, 223, 240, 0.14);
+}
+
+.app-shell .env-pillar-card[data-day-period="night"] .env-pillar-state:is(.tone-notice, .tone-neutral, .tone-warm, .tone-calm, .tone-pending) {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #eef6ff;
+}
+
+.app-shell .env-pillar-card[data-day-period="night"] .env-pillar-state.tone-warning {
+  background: #c8f53b;
+  border-color: #c8f53b;
+  color: #0b2342;
+}
+
+.app-shell .env-pillar-card[data-day-period="night"] .env-pillar-state.tone-danger {
+  background: #0b2342;
+  border-color: #c8f53b;
+  color: #c8f53b;
+}
+
 .app-shell .fire-hazard-panel .fire-hazard-icon { color: #ea580c; flex: none; }
 .app-shell .fire-stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; margin: 4px 0 12px; }
 .app-shell .fire-stat-item { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; border: 1px solid #dce9f5; background: #f4f8fd; }
@@ -3690,11 +3791,15 @@ body[data-scroll-locked] {
 }
 
 /* aerosense-dashboard-pill-lock-v2 */
+:is(body, .app-shell) .node-strip-group {
+  display: grid;
+  gap: 8px;
+}
 :is(body, .app-shell) .node-strip-toolbar,
 :is(body, .app-shell) .sensor-node-search {
   display: flex;
   align-items: center;
-  margin: 4px 0 6px !important;
+  margin: 0 !important;
 }
 :is(body, .app-shell) .sensor-node-search__input {
   width: 240px;
@@ -3710,9 +3815,80 @@ body[data-scroll-locked] {
 }
 :is(body, .app-shell) .node-strip-toolbar + .scroll-vignette,
 :is(body, .app-shell) .sensor-node-search + .scroll-vignette {
-  margin-top: 2px !important;
+  margin-top: 0 !important;
 }
 :is(body, .app-shell) .scroll-vignette .node-strip {
   gap: 8px !important;
-  padding-top: 2px !important;
+  padding-top: 0 !important;
+}
+
+/* Dedicated Gelombang section styling matching AEROSENSE tokens */
+.app-shell .marine-section-stack {
+  display: grid;
+  gap: var(--space-4, 16px);
+}
+.app-shell .marine-hero {
+  background: linear-gradient(135deg, #e8f4ff 0%, #f4f9ff 58%, #e0f2fe 100%);
+  border: 1px solid #cddff0;
+}
+.app-shell .marine-hero-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 132px;
+  padding: 18px 20px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid #bfdbfe;
+  box-shadow: 0 12px 28px rgba(8, 104, 220, 0.1);
+  color: #0868dc;
+  align-self: center;
+  justify-self: end;
+}
+.app-shell .marine-hero-icon-wrap {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #dceeff 0%, #bae6fd 100%);
+  color: #064ea8;
+}
+.app-shell .marine-hero-badge small {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #0b2342;
+  letter-spacing: -0.01em;
+}
+.app-shell .marine-hero[data-day-period="night"] {
+  background: linear-gradient(135deg, #0b2342 0%, #113563 58%, #184982 100%);
+  border-color: rgba(186, 230, 253, 0.25);
+}
+.app-shell .marine-hero[data-day-period="night"] .marine-hero-badge {
+  background: rgba(11, 35, 66, 0.65);
+  border-color: rgba(186, 230, 253, 0.3);
+  color: #7dd3fc;
+}
+.app-shell .marine-hero[data-day-period="night"] .marine-hero-icon-wrap {
+  background: rgba(56, 189, 248, 0.18);
+  color: #bae6fd;
+}
+.app-shell .marine-hero[data-day-period="night"] .marine-hero-badge small {
+  color: #e0f2fe;
+}
+@media (max-width: 768px) {
+  .app-shell .marine-hero-badge {
+    justify-self: start;
+    flex-direction: row;
+    min-width: 0;
+    padding: 10px 14px;
+    border-radius: 16px;
+  }
+  .app-shell .marine-hero-icon-wrap {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+  }
 }

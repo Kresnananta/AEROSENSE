@@ -1,3 +1,124 @@
+import { resolveBmkgAdm4 as resolveBmkgAdm4Async } from "./bmkgAdm4.mjs";
+
+const BMKG_QUAKE_CACHE = { until: 0, records: [] };
+
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const toRad = (d) => (d * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function normalizeSourceUrl(rawUrl, provider, adm4Fallback = "") {
+  const url = typeof rawUrl === "string" ? rawUrl.trim() : "";
+  if (
+    provider === "bmkg_weather" ||
+    /api\.bmkg\.go\.id\/publik\/prakiraan-cuaca/i.test(url) ||
+    /bmkg\.go\.id\/publik\/cuaca/i.test(url)
+  ) {
+    const m = url.match(/(\d{2}\.\d{2}\.\d{2}\.\d{4})/);
+    const code = m ? m[1] : adm4Fallback;
+    return code
+      ? `https://www.bmkg.go.id/cuaca/prakiraan-cuaca/${code}`
+      : "https://www.bmkg.go.id/cuaca/prakiraan-cuaca";
+  }
+  if (provider === "bmkg_quake" || /data\.bmkg\.go\.id\/DataMKG/i.test(url)) {
+    return "https://www.bmkg.go.id/gempabumi/gempabumi-m5";
+  }
+  if (provider === "firms" || /firms\.modaps\.eosdis\.nasa\.gov\/api/i.test(url)) {
+    return "https://firms.modaps.eosdis.nasa.gov/map/";
+  }
+  if (
+    provider === "openmeteo_weather" ||
+    /api\.open-meteo\.com/i.test(url) ||
+    /open-meteo\.com\/en\/docs/i.test(url)
+  ) {
+    return "https://open-meteo.com/en/licence";
+  }
+  return url;
+}
+
+async function fetchBmkgQuakes() {
+  const now = Date.now();
+  if (BMKG_QUAKE_CACHE.until > now) return BMKG_QUAKE_CACHE.records;
+  const res = await fetch("https://data.bmkg.go.id/DataMKG/TEWS/gempaterkini.json", {
+    signal: AbortSignal.timeout(6000),
+  });
+  if (!res.ok) throw new Error(`BMKG Quake HTTP ${res.status}`);
+  const json = await res.json();
+  const list = json?.Infogempa?.gempa;
+  const items = Array.isArray(list) ? list : list ? [list] : [];
+  const records = items
+    .map((q) => {
+      const [latStr, lngStr] = String(q.Coordinates || "").split(",");
+      const latitude = Number(latStr);
+      const longitude = Number(lngStr);
+      if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+      return {
+        latitude,
+        longitude,
+        magnitude: q.Magnitude,
+        depth: q.Kedalaman,
+        region: q.Wilayah,
+        potential: q.Potensi,
+        time: q.DateTime || null,
+      };
+    })
+    .filter(Boolean);
+  BMKG_QUAKE_CACHE.records = records;
+  BMKG_QUAKE_CACHE.until = now + 10 * 60_000;
+  return records;
+}
+
+const BMKG_WEATHER_CACHE = new Map();
+const BMKG_WEATHER_TTL = 15 * 60_000;
+
+const BMKG_ADM4_POINTS = [
+  { adm4: "35.78.09.1001", name: "Keputih, Sukolilo", lat: -7.2897274689, lng: 112.8194771976 },
+];
+const BMKG_MAX_KM = 4;
+
+function resolveBmkgAdm4(lat, lng) {
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  let best = null;
+  let bestDist = Infinity;
+  for (const item of BMKG_ADM4_POINTS) {
+    const dist = haversineKm(lat, lng, item.lat, item.lng);
+    if (dist <= BMKG_MAX_KM && dist < bestDist) {
+      best = item.adm4;
+      bestDist = dist;
+    }
+  }
+  return best;
+}
+
+async function fetchBmkgWeather(adm4) {
+  const now = Date.now();
+  const hit = BMKG_WEATHER_CACHE.get(adm4);
+  if (hit && hit.until > now) return hit.value;
+
+  const res = await fetch(`https://www.bmkg.go.id/publik/cuaca/${encodeURIComponent(adm4)}`, {
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) throw new Error(`BMKG HTTP ${res.status}`);
+  const json = await res.json();
+  const slots = (json?.data?.[0]?.cuaca || []).flat().filter(Boolean);
+  if (!slots.length) throw new Error("Data cuaca BMKG kosong");
+
+  const current =
+    slots.find((item) => Date.parse(item.datetime) >= now - 90 * 60_000) || slots[0];
+  const value = {
+    adm4,
+    lokasi: json?.data?.[0]?.lokasi || null,
+    current,
+  };
+  BMKG_WEATHER_CACHE.set(adm4, { value, until: now + BMKG_WEATHER_TTL });
+  return value;
+}
+
 import { readEventLayers } from "./environmentEvents.mjs";
 import { summarizeEnvironment, orderEnvironmentFacts } from "./environmentInsights.mjs";
 import { indonesianAqi, pm25ToIspu } from "./ispu.mjs";
@@ -50,7 +171,7 @@ export function webRoutes({ db, one, user, member, reader = member, send, filter
           return true;
         }
         await user(req);
-        send(res, 200, await readEnvironmentForPoint({ lat, lng, openMeteo }));
+        send(res, 200, await readEnvironmentForPoint({ lat, lng, openMeteo, db }));
         return true;
       }
       const nodeId = url.searchParams.get("node_id");
@@ -222,6 +343,7 @@ export async function readEnvironment({ db, one, node }, now = Date.now()) {
     "flood",
   ]);
   const rows = await db("ae_environment_area_cache", "area_id=eq." + encodeURIComponent(area.id));
+  const areaAdm4 = (await resolveBmkgAdm4Async(area.latitude, area.longitude)) || "";
   const providers = rows
     .filter((c) => providersAllowed.has(c.provider))
     .map((c) => ({
@@ -243,6 +365,11 @@ export async function readEnvironment({ db, one, node }, now = Date.now()) {
               )
               .map((f) => ({
                 ...f,
+                source_url: normalizeSourceUrl(
+                  f.source_url,
+                  c.provider,
+                  areaAdm4,
+                ),
                 stale:
                   !Number.isFinite(Date.parse(f.fresh_until)) || Date.parse(f.fresh_until) < now,
               }))
@@ -269,21 +396,20 @@ export async function readEnvironment({ db, one, node }, now = Date.now()) {
 const pointEnvCache = new Map();
 const pointEnvPending = new Map();
 
-export async function readEnvironmentForPoint({ lat, lng, openMeteo }, now = Date.now()) {
+export async function readEnvironmentForPoint({ lat, lng, openMeteo, db = null }, now = Date.now()) {
   if (!openMeteo) throw Object.assign(new Error("Layanan cuaca wilayah belum aktif"), { status: 503 });
-  const cacheKey = `${lat.toFixed(2)},${lng.toFixed(2)}`;
+  const cacheKey = `${lat.toFixed(4)},${lng.toFixed(4)}`;
   const cached = pointEnvCache.get(cacheKey);
   if (cached && cached.until > now) return cached.value;
   if (pointEnvPending.has(cacheKey)) return pointEnvPending.get(cacheKey);
-  const task = loadEnvironmentForPoint({ lat, lng, openMeteo }, cacheKey, now).finally(() => {
+  const task = loadEnvironmentForPoint({ lat, lng, openMeteo, db }, cacheKey, now).finally(() => {
     pointEnvPending.delete(cacheKey);
   });
   pointEnvPending.set(cacheKey, task);
   return task;
 }
 
-async function loadEnvironmentForPoint({ lat, lng, openMeteo }, cacheKey, now) {
-
+async function loadEnvironmentForPoint({ lat, lng, openMeteo, db = null }, cacheKey, now) {
   const areaId = "user-location";
   const area = {
     id: areaId,
@@ -294,7 +420,7 @@ async function loadEnvironmentForPoint({ lat, lng, openMeteo }, cacheKey, now) {
   };
   const freshUntil = new Date(now + 45 * 60000).toISOString();
   const isoWib = (t) => (typeof t === "string" ? (t.includes("+") || t.endsWith("Z") ? t : `${t}:00+07:00`) : null);
-  const fact = (id, category, label, value, unit, provider, source, sourceUrl, validAt, kind = "current") => ({
+  const fact = (id, category, label, value, unit, provider, source, sourceUrl, validAt, kind = "current", spatialContext = null, reference = null) => ({
     id,
     area_id: areaId,
     category,
@@ -303,90 +429,202 @@ async function loadEnvironmentForPoint({ lat, lng, openMeteo }, cacheKey, now) {
     unit,
     provider,
     source,
-    source_url: sourceUrl,
+    source_url: normalizeSourceUrl(sourceUrl, provider),
     valid_at: validAt,
     fresh_until: freshUntil,
     kind,
     stale: false,
-    reference: { latitude: area.latitude, longitude: area.longitude },
+    reference: reference || { latitude: area.latitude, longitude: area.longitude },
+    ...(spatialContext ? { spatial_context: spatialContext } : {}),
   });
-
-  const [wxRes, airRes, floodRes] = await Promise.allSettled([
-    openMeteo(
-      `https://api.open-meteo.com/v1/forecast?latitude=${area.latitude}&longitude=${area.longitude}&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,soil_moisture_0_to_1cm,soil_temperature_0cm&hourly=precipitation_probability&forecast_days=1&timezone=Asia%2FJakarta`,
-      { timeout: 10000 },
-    ),
-    openMeteo(
-      `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${area.latitude}&longitude=${area.longitude}&current=pm2_5,pm10&hourly=pm2_5&past_days=1&forecast_days=1&timezone=Asia%2FJakarta`,
-      { timeout: 10000 },
-    ),
-    openMeteo(
-      `https://flood-api.open-meteo.com/v1/flood?latitude=${area.latitude}&longitude=${area.longitude}&daily=river_discharge&forecast_days=3`,
-      { timeout: 10000 },
-    ),
-  ]);
 
   const providers = [];
   const nextRefresh = new Date(now + 15 * 60000).toISOString();
   const attempted = new Date(now).toISOString();
+  const adm4 = await resolveBmkgAdm4Async(area.latitude, area.longitude);
+  const FIRMS_REUSE_MAX_KM = 5;
+
+  const nearestFirmsTask = async () => {
+    if (!db) return { firmsRows: [], nearestArea: null, distKm: Infinity };
+    const areas = await db("ae_environment_areas", "enabled=eq.true");
+    if (!Array.isArray(areas) || !areas.length) {
+      return { firmsRows: [], nearestArea: null, distKm: Infinity };
+    }
+    let best = null;
+    let bestDist = Infinity;
+    for (const a of areas) {
+      if (!Number.isFinite(a.latitude) || !Number.isFinite(a.longitude)) continue;
+      const d = haversineKm(area.latitude, area.longitude, a.latitude, a.longitude);
+      if (d < bestDist) {
+        bestDist = d;
+        best = a;
+      }
+    }
+    if (!best || bestDist > FIRMS_REUSE_MAX_KM) {
+      return { firmsRows: [], nearestArea: best, distKm: bestDist };
+    }
+    const rows = await db(
+      "ae_environment_area_cache",
+      `area_id=eq.${encodeURIComponent(best.id)}&provider=eq.firms`,
+    );
+    return {
+      nearestArea: best,
+      distKm: bestDist,
+      firmsRows: Array.isArray(rows) ? rows : [],
+    };
+  };
+
+  const [bmkgRes, wxRes, firmsRes, quakeRes] = await Promise.allSettled([
+    adm4 ? fetchBmkgWeather(adm4) : Promise.resolve(null),
+    openMeteo(
+      `https://api.open-meteo.com/v1/forecast?latitude=${area.latitude}&longitude=${area.longitude}&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&hourly=precipitation_probability&daily=uv_index_max,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=3&timezone=Asia%2FJakarta`,
+      { timeout: 10000 },
+    ),
+    nearestFirmsTask(),
+    fetchBmkgQuakes(),
+  ]);
+
+  let bmkgLoaded = false;
+  if (adm4 && bmkgRes.status === "fulfilled" && bmkgRes.value?.current) {
+    const loc = bmkgRes.value?.lokasi ?? bmkgRes.value?.location ?? null;
+    const bLat = Number(loc?.lat);
+    const bLon = Number(loc?.lon);
+    const distKm =
+      Number.isFinite(bLat) && Number.isFinite(bLon)
+        ? haversineKm(area.latitude, area.longitude, bLat, bLon)
+        : null;
+    if (distKm === null || distKm <= BMKG_MAX_KM) {
+      const cur = bmkgRes.value.current;
+      const validAt = cur.datetime ? new Date(cur.datetime).toISOString() : attempted;
+      const srcUrl = `https://www.bmkg.go.id/cuaca/prakiraan-cuaca/${adm4}`;
+      const ctx = distKm !== null
+        ? `Rujukan kelurahan BMKG ${adm4} (${distKm.toFixed(1)} km dari koordinat Anda).`
+        : null;
+      const wxFacts = [];
+      if (typeof cur.t === "number")
+        wxFacts.push(fact("wx-temp", "weather", "Suhu udara", cur.t, "°C", "bmkg_weather", "BMKG (prakiraan resmi)", srcUrl, validAt, "current", ctx));
+      if (typeof cur.hu === "number")
+        wxFacts.push(fact("wx-hum", "weather", "Kelembapan udara", cur.hu, "%", "bmkg_weather", "BMKG (prakiraan resmi)", srcUrl, validAt, "current", ctx));
+      if (typeof cur.ws === "number")
+        wxFacts.push(fact("wx-wind", "weather", "Kecepatan angin", cur.ws, "km/jam", "bmkg_weather", "BMKG (prakiraan resmi)", srcUrl, validAt, "current", ctx));
+      if (typeof cur.tp === "number")
+        wxFacts.push(fact("wx-rain", "weather", "Presipitasi interval", cur.tp, "mm", "bmkg_weather", "BMKG (prakiraan resmi)", srcUrl, validAt, "current", ctx));
+      if (typeof cur.weather_desc === "string" && cur.weather_desc.trim())
+        wxFacts.push(fact("wx-desc", "weather", "Kondisi cuaca", cur.weather_desc.trim(), "", "bmkg_weather", "BMKG (prakiraan resmi)", srcUrl, validAt, "current", ctx));
+      if (wxFacts.length) {
+        providers.push({ provider: "bmkg_weather", last_attempt_at: attempted, refresh_after: nextRefresh, last_error: null, facts: wxFacts });
+        bmkgLoaded = true;
+      }
+    }
+  }
 
   if (wxRes.status === "fulfilled" && wxRes.value?.current) {
     const c = wxRes.value.current;
     const validAt = isoWib(c.time) || attempted;
-    const wxFacts = [];
-    if (typeof c.temperature_2m === "number")
-      wxFacts.push(fact("wx-temp", "weather", "Suhu udara", c.temperature_2m, "°C", "openmeteo_weather", "Open-Meteo (model cuaca)", "https://open-meteo.com/en/docs", validAt));
-    if (typeof c.relative_humidity_2m === "number")
-      wxFacts.push(fact("wx-hum", "weather", "Kelembapan udara", c.relative_humidity_2m, "%", "openmeteo_weather", "Open-Meteo (model cuaca)", "https://open-meteo.com/en/docs", validAt));
-    if (typeof c.wind_speed_10m === "number")
-      wxFacts.push(fact("wx-wind", "weather", "Kecepatan angin", c.wind_speed_10m, "km/jam", "openmeteo_weather", "Open-Meteo (model cuaca)", "https://open-meteo.com/en/docs", validAt));
-    if (typeof c.precipitation === "number")
-      wxFacts.push(fact("wx-rain", "weather", "Presipitasi interval", c.precipitation, "mm", "openmeteo_weather", "Open-Meteo (model cuaca)", "https://open-meteo.com/en/docs", validAt));
-    if (typeof c.weather_code === "number")
-      wxFacts.push(fact("wx-code", "weather", "Kode kondisi cuaca (WMO)", c.weather_code, "kode WMO", "openmeteo_weather", "Open-Meteo (model cuaca)", "https://open-meteo.com/en/docs", validAt));
+    const omLabel = bmkgLoaded ? "Open-Meteo (pelengkap · CC BY 4.0)" : "Open-Meteo (model cuaca · CC BY 4.0)";
+    const omUrl = "https://open-meteo.com/en/licence";
+    const omFacts = [];
+    if (!bmkgLoaded) {
+      if (typeof c.temperature_2m === "number")
+        omFacts.push(fact("wx-temp", "weather", "Suhu udara", c.temperature_2m, "°C", "openmeteo_weather", omLabel, omUrl, validAt));
+      if (typeof c.relative_humidity_2m === "number")
+        omFacts.push(fact("wx-hum", "weather", "Kelembapan udara", c.relative_humidity_2m, "%", "openmeteo_weather", omLabel, omUrl, validAt));
+      if (typeof c.wind_speed_10m === "number")
+        omFacts.push(fact("wx-wind", "weather", "Kecepatan angin", c.wind_speed_10m, "km/jam", "openmeteo_weather", omLabel, omUrl, validAt));
+      if (typeof c.precipitation === "number")
+        omFacts.push(fact("wx-rain", "weather", "Presipitasi interval", c.precipitation, "mm", "openmeteo_weather", omLabel, omUrl, validAt));
+    }
     const chances = wxRes.value.hourly?.precipitation_probability || [];
     const times = wxRes.value.hourly?.time || [];
-    const maxChance = chances.length ? Math.max(...chances.filter((v) => typeof v === "number")) : null;
+    const validChances = chances.filter((v) => typeof v === "number" && Number.isFinite(v));
+    const maxChance = validChances.length ? Math.max(...validChances) : wxRes.value.daily?.precipitation_probability_max?.[0];
     if (typeof maxChance === "number" && Number.isFinite(maxChance))
-      wxFacts.push(fact("wx-chance", "weather", "Peluang presipitasi maksimal hari ini", maxChance, "%", "openmeteo_weather", "Open-Meteo (model cuaca)", "https://open-meteo.com/en/docs", isoWib(times[0]) || validAt, "forecast"));
-    if (typeof c.soil_moisture_0_to_1cm === "number")
-      wxFacts.push(fact("soil-moist", "soil", "Kadar air tanah permukaan (0-1 cm)", c.soil_moisture_0_to_1cm, "m³/m³", "openmeteo_weather", "Open-Meteo (model tanah)", "https://open-meteo.com/en/docs", validAt));
-    if (typeof c.soil_temperature_0cm === "number")
-      wxFacts.push(fact("soil-temp", "soil", "Suhu tanah permukaan", c.soil_temperature_0cm, "°C", "openmeteo_weather", "Open-Meteo (model tanah)", "https://open-meteo.com/en/docs", validAt));
-    providers.push({ provider: "openmeteo_weather", last_attempt_at: attempted, refresh_after: nextRefresh, last_error: null, facts: wxFacts });
-  }
-
-  if (airRes.status === "fulfilled" && airRes.value?.current) {
-    const c = airRes.value.current;
-    const validAt = isoWib(c.time) || attempted;
-    const airFacts = [];
-    const hourlyPm = (airRes.value.hourly?.pm2_5 || []).filter((v) => typeof v === "number" && Number.isFinite(v));
-    const avg24 = hourlyPm.length >= 12 ? hourlyPm.slice(-24).reduce((s, v) => s + v, 0) / Math.min(24, hourlyPm.length) : null;
-    const ispu24 = avg24 !== null ? pm25ToIspu(avg24) : null;
-    if (ispu24 !== null)
-      airFacts.push(fact("air-ispu", "air_quality", "Estimasi ISPU PM2.5 (24 jam)", ispu24, "indeks ISPU", "openmeteo_air", "Open-Meteo / CAMS (AQI Indonesia)", "https://peraturan.bpk.go.id/Details/163466/permen-lhk-no-14-tahun-2020", validAt));
-    if (avg24 !== null)
-      airFacts.push(fact("air-pm25-24h", "air_quality", "Estimasi rata-rata PM2.5 24 jam", Math.round(avg24 * 100) / 100, "µg/m³", "openmeteo_air", "Open-Meteo / CAMS", "https://open-meteo.com/en/docs/air-quality-api", validAt));
-    if (typeof c.pm2_5 === "number") {
-      airFacts.push(fact("air-pm25", "air_quality", "Estimasi PM2.5 wilayah", c.pm2_5, "µg/m³", "openmeteo_air", "Open-Meteo / CAMS", "https://open-meteo.com/en/docs/air-quality-api", validAt));
-      const instantAqi = indonesianAqi(c.pm2_5, c.pm10);
-      if (instantAqi)
-        airFacts.push(fact("air-aqi-id", "air_quality", "AQI Indonesia (ISPU)", instantAqi.value, "indeks ISPU", "openmeteo_air", "Open-Meteo / CAMS (Permen LHK 14/2020)", "https://peraturan.bpk.go.id/Details/163466/permen-lhk-no-14-tahun-2020", validAt));
+      omFacts.push(fact("wx-chance", "weather", "Peluang hujan tertinggi hari ini", maxChance, "%", "openmeteo_weather", omLabel, omUrl, isoWib(times[0]) || validAt, "forecast"));
+    const uvMax = wxRes.value.daily?.uv_index_max?.[0];
+    if (typeof uvMax === "number" && Number.isFinite(uvMax))
+      omFacts.push(fact("wx-uv-max", "weather", "Indeks UV tertinggi hari ini", uvMax, "indeks UV", "openmeteo_weather", omLabel, omUrl, validAt, "forecast"));
+    const tMax = wxRes.value.daily?.temperature_2m_max?.[0];
+    if (typeof tMax === "number" && Number.isFinite(tMax))
+      omFacts.push(fact("wx-tmax", "weather", "Prakiraan suhu maksimum hari ini", tMax, "°C", "openmeteo_weather", omLabel, omUrl, validAt, "forecast"));
+    const tMin = wxRes.value.daily?.temperature_2m_min?.[0];
+    if (typeof tMin === "number" && Number.isFinite(tMin))
+      omFacts.push(fact("wx-tmin", "weather", "Prakiraan suhu minimum hari ini", tMin, "°C", "openmeteo_weather", omLabel, omUrl, validAt, "forecast"));
+    if (omFacts.length) {
+      providers.push({ provider: "openmeteo_weather", last_attempt_at: attempted, refresh_after: nextRefresh, last_error: null, facts: omFacts });
     }
-    providers.push({ provider: "openmeteo_air", last_attempt_at: attempted, refresh_after: nextRefresh, last_error: null, facts: airFacts });
   }
 
-  if (floodRes.status === "fulfilled" && floodRes.value?.daily?.time) {
-    const times = floodRes.value.daily.time;
-    const vals = floodRes.value.daily.river_discharge || [];
-    const floodFacts = times
-      .map((t, idx) =>
-        typeof vals[idx] === "number"
-          ? fact(`flood-${idx}`, "flood", "Prakiraan debit sungai", vals[idx], "m³/s", "openmeteo_flood", "Open-Meteo Flood", "https://open-meteo.com/en/docs/flood-api", `${t}T00:00:00Z`, "forecast")
-          : null,
-      )
-      .filter(Boolean);
-    providers.push({ provider: "openmeteo_flood", last_attempt_at: attempted, refresh_after: nextRefresh, last_error: null, facts: floodFacts });
+  let eventLayers = [];
+  if (firmsRes.status === "fulfilled" && firmsRes.value?.firmsRows?.length) {
+    const { firmsRows, nearestArea, distKm } = firmsRes.value;
+    const distNote = `Radius 50 km berpusat di ${nearestArea.name || "titik pantau"} (${distKm.toFixed(1)} km dari lokasi Anda).`;
+    for (const row of firmsRows) {
+      const rawFacts = Array.isArray(row.payload?.facts) ? row.payload.facts : [];
+      const adaptedFacts = rawFacts
+        .filter((f) => f && f.category === "fire")
+        .map((f) => ({
+          ...f,
+          area_id: areaId,
+          reference: { latitude: nearestArea.latitude, longitude: nearestArea.longitude },
+          source_url: normalizeSourceUrl(f.source_url, "firms"),
+          spatial_context: f.spatial_context ? `${f.spatial_context} ${distNote}` : distNote,
+          stale: !Number.isFinite(Date.parse(f.fresh_until)) || Date.parse(f.fresh_until) < now,
+        }));
+      providers.push({
+        provider: "firms",
+        last_attempt_at: row.last_attempt_at || attempted,
+        refresh_after: row.refresh_after || nextRefresh,
+        last_error: row.last_error ? "Pembaruan sumber belum berhasil" : null,
+        facts: orderEnvironmentFacts(adaptedFacts, now),
+      });
+    }
+    try {
+      const layersOut = readEventLayers(firmsRows, nearestArea, now);
+      eventLayers = Array.isArray(layersOut?.event_layers) ? layersOut.event_layers : [];
+    } catch {
+      eventLayers = [];
+    }
+  }
+
+  if (quakeRes.status === "fulfilled" && Array.isArray(quakeRes.value)) {
+    const matches = quakeRes.value
+      .map((q) => ({
+        ...q,
+        distanceKm: haversineKm(area.latitude, area.longitude, q.latitude, q.longitude),
+      }))
+      .filter((q) => {
+        const ts = q.time ? Date.parse(q.time) : 0;
+        const within7d = !ts || now - ts <= 7 * 86400_000;
+        return within7d && q.distanceKm <= 500;
+      })
+      .sort((a, b) => a.distanceKm - b.distanceKm);
+
+    const nearestQuake = matches[0] || null;
+    const text = nearestQuake
+      ? `Gempa M${nearestQuake.magnitude} ${nearestQuake.region}, kedalaman ${nearestQuake.depth}, sekitar ${Math.round(nearestQuake.distanceKm)} km dari lokasi Anda. ${nearestQuake.potential}`
+      : "Daftar BMKG tidak mencatat gempa M5+ dalam 500 km dari lokasi Anda selama 7 hari terakhir.";
+
+    providers.push({
+      provider: "bmkg_quake",
+      last_attempt_at: attempted,
+      refresh_after: nextRefresh,
+      last_error: null,
+      facts: [
+        fact(
+          "bmkg-quakes",
+          "earthquake",
+          "Gempa M5+ dari BMKG",
+          text,
+          "",
+          "bmkg_quake",
+          "BMKG (Gempa Bumi M5+)",
+          "https://www.bmkg.go.id/gempabumi/gempabumi-m5",
+          nearestQuake?.time || attempted,
+          "event",
+          "Jarak dihitung langsung dari koordinat yang diminta (radius 500 km, 7 hari terakhir).",
+        ),
+      ],
+    });
   }
 
   const facts = orderEnvironmentFacts(providers.flatMap((p) => p.facts), now);
@@ -395,7 +633,7 @@ async function loadEnvironmentForPoint({ lat, lng, openMeteo }, cacheKey, now) {
     node: null,
     providers,
     facts,
-    event_layers: [],
+    event_layers: eventLayers,
     insights: summarizeEnvironment(facts, now),
     summary_method: "rules-v1",
     fetched_at: attempted,

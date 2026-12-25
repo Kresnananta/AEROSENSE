@@ -57,7 +57,7 @@ export async function publicMonitoring(
         send(res, 400, { error: "Koordinat lokasi tidak valid" });
         return true;
       }
-      send(res, 200, await readEnvironmentForPoint({ lat, lng, openMeteo }));
+      send(res, 200, await readEnvironmentForPoint({ lat, lng, openMeteo, db }));
       return true;
     }
   }
