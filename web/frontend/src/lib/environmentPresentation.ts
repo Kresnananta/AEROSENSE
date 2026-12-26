@@ -162,15 +162,24 @@ export function conditionScene(
     const judul = insight.title || "";
     const malam = isDay === false || (isDay !== true && (periode === "night" || periodeSekarang === "night"));
 
-    if (typeof kodeCuaca === "number") {
-      if ([95, 96, 97, 99].includes(kodeCuaca)) return malam ? "storm-night" : "storm";
-      if ([51, 53, 55, 56, 57].includes(kodeCuaca)) return malam ? "drizzle-night" : "drizzle";
-      if ([61, 66, 80].includes(kodeCuaca)) return malam ? "light-rain-night" : "light-rain";
-      if ([63, 65, 67, 81, 82].includes(kodeCuaca)) return malam ? "rain-night" : "steady-rain";
-      if (kodeCuaca === 45 || kodeCuaca === 48) return malam ? "fog-night" : "fog";
+    const faktaDesc = currentFacts(facts, now).find(
+      (fakta) => fakta.category === "weather" && /^Kondisi cuaca$/i.test(fakta.label) && typeof fakta.value === "string",
+    );
+    const labelCuaca = typeof faktaDesc?.value === "string" ? faktaDesc.value : null;
+
+    if (labelCuaca || typeof kodeCuaca === "number") {
+      return weatherSceneForPeriod({
+        code: kodeCuaca,
+        label: labelCuaca,
+        period: periode,
+        isDay,
+        warm: /terasa hangat/i.test(judul),
+        hot: /terasa panas/i.test(judul),
+      }) as Scene;
     }
     if (/petir/i.test(judul)) return malam ? "storm-night" : "storm";
     if (/gerimis/i.test(judul)) return malam ? "drizzle-night" : "drizzle";
+    if (/hujan\s*(?:ringan|lokal)/i.test(judul)) return malam ? "light-rain-night" : "light-rain";
     if (/hujan/i.test(judul)) return malam ? "rain-night" : "steady-rain";
 
     return weatherSceneForPeriod({
@@ -271,7 +280,16 @@ export function environmentHighlights(
   });
 }
 
-export const TEMP_STATUS_PM25_ONLY = true;
+const SUMMARY_METRIC_NAME: Record<string, string> = {
+  pm25_ug_m3: "PM2.5",
+  dust_ug_m3: "Debu halus",
+  eco2_ppm: "eCO₂",
+  tvoc_ppb: "TVOC",
+  temperature_c: "Suhu",
+  humidity_pct: "Kelembapan",
+};
+
+export const TEMP_STATUS_PM25_ONLY = false;
 
 export function sensorSummary(
   node: LiveNode | undefined,
@@ -287,22 +305,30 @@ export function sensorSummary(
   const pembacaan = node?.latest;
   if (!pembacaan?.reading_id || pembacaan.stale || pembacaan.quality?.invalid === true)
     return belumCukup;
-  const aturanAktif = rules.filter(
-    (r) =>
-      r.enabled &&
-      (pm25Only ? ["pm25_ug_m3"] : ["tvoc_ppb", "pm25_ug_m3"]).includes(r.metric),
+  const aturanAktif = rules.filter((r) => {
+    if (!r.enabled) return false;
+    if (r.metric === "pm25_ug_m3" && node?.pm25_validated === false) return false;
+    return pm25Only
+      ? r.metric === "pm25_ug_m3"
+      : Object.prototype.hasOwnProperty.call(SUMMARY_METRIC_NAME, r.metric);
+  });
+  const suspectSet = new Set(
+    pembacaan.gru?.task === "fault_detection" && Array.isArray(pembacaan.gru.suspect)
+      ? pembacaan.gru.suspect
+      : [],
   );
-  const aturanTerpakai = aturanAktif.filter(
-    (r) =>
+  const aturanTerpakai = aturanAktif.filter((r) => {
+    if (suspectSet.has(r.metric)) return false;
+    const val = pembacaan.metrics[r.metric];
+    return (
       Number.isFinite(r.high) &&
-      r.high > 0 &&
       Number.isFinite(r.clear_below) &&
-      r.clear_below >= 0 &&
       r.clear_below < r.high &&
-      typeof pembacaan.metrics[r.metric] === "number" &&
-      Number.isFinite(pembacaan.metrics[r.metric]) &&
-      Number(pembacaan.metrics[r.metric]) >= 0,
-  );
+      typeof val === "number" &&
+      Number.isFinite(val) &&
+      (r.metric === "temperature_c" || val >= 0)
+    );
+  });
   const melewatiBatasBahaya = aturanTerpakai.find(
     (r) =>
       typeof r.danger_high === "number" &&
@@ -310,29 +336,44 @@ export function sensorSummary(
       r.danger_high > r.high &&
       Number(pembacaan.metrics[r.metric]) >= r.danger_high,
   );
-  if (melewatiBatasBahaya)
+  if (melewatiBatasBahaya) {
+    const nama = SUMMARY_METRIC_NAME[melewatiBatasBahaya.metric] || melewatiBatasBahaya.metric;
     return {
       label: "Bahaya",
-      title: "Udara tidak sehat.",
-      body: "Kadar di titik ini melewati batas bahaya.",
+      title: `${nama} melewati batas bahaya.`,
+      body: `Kadar ${nama} di titik ini melewati ambang bahaya (${melewatiBatasBahaya.danger_high} ${melewatiBatasBahaya.unit}).`,
       tone: "danger",
     };
+  }
   const melewatiBatasWaspada = aturanTerpakai.find(
     (r) =>
       Number(pembacaan.metrics[r.metric]) >= r.high ||
       (r.active && Number(pembacaan.metrics[r.metric]) > r.clear_below),
   );
-  if (melewatiBatasWaspada)
+  if (melewatiBatasWaspada) {
+    const nama = SUMMARY_METRIC_NAME[melewatiBatasWaspada.metric] || melewatiBatasWaspada.metric;
     return {
       label: "Waspada",
-      title: "Udara kurang sehat.",
-      body: "Kadar di titik ini melewati batas waspada.",
+      title: `${nama} melewati batas waspada.`,
+      body: `Kadar ${nama} di titik ini melewati ambang waspada (${melewatiBatasWaspada.high} ${melewatiBatasWaspada.unit}).`,
       tone: "warning",
     };
-  if (aturanTerpakai.length && aturanTerpakai.length === aturanAktif.length)
+  }
+  if (suspectSet.size > 0) {
+    const suspectNames = [...suspectSet]
+      .map((m) => SUMMARY_METRIC_NAME[m] || m)
+      .join(", ");
+    return {
+      label: "Anomali sensor",
+      title: `Deteksi anomali GRU pada ${suspectNames}.`,
+      body: "Pembacaan menyimpang dari pola fisik GRU sehingga dikecualikan dari overlay peta dan peringatan palsu.",
+      tone: "pending",
+    };
+  }
+  if (aturanTerpakai.length > 0)
     return {
       label: "Terpantau baik",
-      title: "Udara dalam batas baik.",
+      title: "Kondisi dalam batas baik.",
       body: "",
       tone: "calm",
     };

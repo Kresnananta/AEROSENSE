@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/aeroIcons";
 import { useLiveData } from "@/hooks/useLiveData";
 import { useDayPeriod } from "@/hooks/useDayPeriod";
+import { normalizeWeatherLabel } from "@/lib/timeOfDay";
 import { BMKG_EARTHQUAKES_URL } from "@/lib/constants";
 import { savedForecast } from "@/lib/savedForecast";
 import type { EnvironmentFact } from "@/types/live.types";
@@ -86,7 +87,8 @@ export function WeatherOutlook({
   const displayWeather = current ?? today;
 
   const allHours = (o?.day_hours ?? o?.hourly ?? []).slice(1);
-  const hours = allHours.slice(0, compact ? 12 : 24);
+  const isBmkg3h = o?.hourly_step === "3h" || o?.field_sources?.hourly === "BMKG";
+  const hours = allHours.slice(0, compact ? (isBmkg3h ? 8 : 12) : 24);
   const selectedTime = selection?.path === path ? selection.time : null;
   const detailHour = allHours.find((h) => h.time === selectedTime);
   const detailDay = o?.daily.find((d) => d.date === selectedTime);
@@ -105,7 +107,12 @@ export function WeatherOutlook({
         <div>
           <h2 id="wx-title">Prakiraan cuaca</h2>
           <p>
-            {place ? `Sekitar ${place}` : "Sekitar lokasi acuan"} · BMKG + Open-Meteo
+            {place ? `Sekitar ${place}` : "Sekitar lokasi acuan"} ·{" "}
+            {o?.field_sources?.current === "BMKG"
+              ? `Sumber utama: BMKG${o.bmkg_location?.name ? ` (${o.bmkg_location.name})` : ""}`
+              : o?.field_sources?.current === "Open-Meteo"
+                ? "Sumber: Open-Meteo"
+                : o?.source || "BMKG"}
             {o?.valid_at && !o.stale ? ` · ${clock(o.valid_at)} WIB` : ""}
           </p>
         </div>
@@ -206,17 +213,29 @@ export function WeatherOutlook({
                   {dateLabel(selectedTime!)}
                   {detailHour && ` · ${clock(detailHour.time)} WIB`}
                 </DialogDescription>
-                <DialogTitle>{detail.label}</DialogTitle>
+                <DialogTitle>{normalizeWeatherLabel(detail.label)}</DialogTitle>
               </div>
             </div>
             <dl className="wx-detail-stats">
               <div><dt>Suhu</dt><dd>{detailHour ? unit(detailHour.temperature, " °C") : `${unit(detailDay!.min, "°")} – ${unit(detailDay!.max, "°")}`}</dd></div>
               <div><dt>{detailDay ? "Peluang hujan tertinggi" : "Peluang hujan"}</dt><dd>{unit(detail.rain_chance, "%")}</dd></div>
-              <div><dt>{detailDay ? "Total curah hujan" : "Curah hujan satu jam terakhir"}</dt><dd>{unit(detail.rain, " mm")}</dd></div>
-              <div><dt>Hembusan angin</dt><dd>{unit(detail.gust, " km/jam")}</dd></div>
+              <div>
+                <dt>{detailDay ? "Total curah hujan" : isBmkg3h ? "Curah hujan (per 3 jam)" : "Curah hujan satu jam terakhir"}</dt>
+                <dd>{unit(detail.rain, " mm")}</dd>
+              </div>
+              <div>
+                <dt>{detailHour?.wind != null ? "Kecepatan angin" : "Hembusan angin"}</dt>
+                <dd>{unit(detailHour?.wind ?? detail.gust, " km/jam")}</dd>
+              </div>
             </dl>
             {detailDay && <RainTimes hours={allHours.filter((h) => h.time.startsWith(detailDay.date))} />}
-            <small className="wx-detail-source">Sumber utama: BMKG · Pelengkap (UV, per jam, 7 hari): Open-Meteo (CC BY 4.0) · waktu WIB</small>
+            <small className="wx-detail-source">
+              {detailHour
+                ? `Sumber prakiraan ${isBmkg3h ? "3 jam" : "jam"} ini: ${detailHour.source || o?.field_sources?.hourly || "BMKG"} · waktu WIB`
+                : detailDay?.source === "Open-Meteo"
+                  ? "Sumber prakiraan hari ini: Open-Meteo (di luar rentang 3 hari resmi BMKG) · waktu WIB"
+                  : `Sumber prakiraan hari ini: ${detailDay?.source || o?.field_sources?.daily || "BMKG"} · peluang & UV: Open-Meteo · waktu WIB`}
+            </small>
           </DialogContent>
         )}
       </Dialog>
@@ -226,9 +245,11 @@ export function WeatherOutlook({
 
 function RainTimes({ hours }: { hours: WeatherHour[] }) {
   const periods: { first: WeatherHour; last: WeatherHour }[] = [];
+  const toMs = (t: string) => Date.parse(t.length <= 16 ? t + ":00+07:00" : t);
   for (const h of hours.filter(isWet)) {
     const last = periods.at(-1);
-    if (last?.last.label === h.label && Number(h.time.slice(11, 13)) - Number(last.last.time.slice(11, 13)) === 1) {
+    const gapHours = last ? (toMs(h.time) - toMs(last.last.time)) / 3600000 : Infinity;
+    if (last?.last.label === h.label && gapHours > 0 && gapHours <= 3.1) {
       last.last = h;
     } else {
       periods.push({ first: h, last: h });
@@ -245,7 +266,7 @@ function RainTimes({ hours }: { hours: WeatherHour[] }) {
         <ul>
           {periods.map(({ first, last }) => (
             <li key={first.time}>
-              <span>{first.label}</span>
+              <span>{normalizeWeatherLabel(first.label)}</span>
               <strong>{clock(first.time)}{last !== first && `–${clock(last.time)}`} WIB</strong>
             </li>
           ))}

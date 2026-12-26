@@ -77,7 +77,7 @@ export function heatGrid(south, west, north, east, minStep = 0.1) {
   const maxSpan = Math.max(latSpan, lngSpan);
   const baseStep = Math.max(minStep, 0.2);
   const scale =
-    maxSpan <= 3.0
+    maxSpan <= 3.6
       ? 0
       : Math.max(
           0,

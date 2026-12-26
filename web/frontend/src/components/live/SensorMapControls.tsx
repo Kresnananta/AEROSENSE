@@ -80,22 +80,28 @@ export function SensorMapControls({
             ]}
           />
         </label>
-        <label className="map-filter">
+        <div className="map-filter map-filter-layers">
           <span>Lapisan wilayah</span>
-          <MonitoringSelect
-            label="Lapisan wilayah"
-            searchable={false}
-            value={heat}
-            onValueChange={onHeatChange}
-            options={[
-              { value: "off", label: "Peta dasar" },
-              ...Object.entries(HEAT_LAYERS).map(([value, layer]) => ({
-                value,
-                label: layer.label,
-              })),
-            ]}
-          />
-        </label>
+          <div className="map-layer-pills" role="group" aria-label="Pilih lapisan wilayah peta">
+            <button
+              type="button"
+              aria-pressed={heat === "off"}
+              onClick={() => onHeatChange("off")}
+            >
+              Peta dasar
+            </button>
+            {Object.entries(HEAT_LAYERS).map(([value, layer]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={heat === value}
+                onClick={() => onHeatChange(value)}
+              >
+                {layer.label}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
       <div className="map-controls-meta">
         <span role="status">{nodes.length} node{eventCountLabel}</span>

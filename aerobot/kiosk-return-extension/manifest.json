@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "AEROSENSE Kiosk Return",
+  "version": "1.0.0",
+  "description": "Menampilkan tombol mengambang Kembali ke AEROSENSE di tab eksternal pada layar kios.",
+  "permissions": ["tabs"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "exclude_matches": [
+        "https://aerosense.me/*",
+        "https://*.aerosense.me/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

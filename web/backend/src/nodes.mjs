@@ -6,6 +6,48 @@ const idPattern = /^[a-zA-Z0-9_-]{1,40}$/;
 const fail = (message, status = 400) =>
   Object.assign(new Error(message), { status, publicMessage: message });
 
+// Standar ambang awal mengikuti ISPU KLHK/BMKG (PM2.5) & kenyamanan termal/lingkungan Indonesia.
+// Setiap node tetap dapat mengubah ambang batasnya secara mandiri lewat menu Perangkat sensor.
+const DEFAULT_NODE_RULES = [
+  { metric: "dust_ug_m3", high: 55.4, danger_high: 150.4, clear_below: 35, unit: "µg/m³", cooldown_seconds: 1800, enabled: true },
+  { metric: "temperature_c", high: 35, danger_high: 38, clear_below: 33, unit: "°C", cooldown_seconds: 1800, enabled: true },
+  { metric: "humidity_pct", high: 85, danger_high: 95, clear_below: 78, unit: "%", cooldown_seconds: 1800, enabled: true },
+];
+const DEFAULT_PM25_RULE = {
+  metric: "pm25_ug_m3",
+  high: 55.4,
+  danger_high: 150.4,
+  clear_below: 35,
+  unit: "µg/m³",
+  cooldown_seconds: 1800,
+  enabled: true,
+};
+
+async function seedDefaultRules(db, nodeId, { includePm25 = false, onlyPm25 = false } = {}) {
+  const specs = onlyPm25
+    ? [DEFAULT_PM25_RULE]
+    : includePm25
+      ? [DEFAULT_PM25_RULE, ...DEFAULT_NODE_RULES]
+      : DEFAULT_NODE_RULES;
+  const rows = specs.map((rule) => ({
+    node_id: nodeId,
+    ...rule,
+    active: false,
+    last_alert_at: null,
+  }));
+  try {
+    await db(
+      "ae_rules",
+      "on_conflict=node_id,metric",
+      "POST",
+      rows,
+      "resolution=ignore-duplicates,return=minimal",
+    );
+  } catch (err) {
+    console.warn("[nodes] gagal membuat aturan default node:", nodeId, err?.message || err);
+  }
+}
+
 export function nodeRoutes({ db, user, send, filter, rawBody, rate, devices }) {
   return async (req, res, url) => {
     const options = url.pathname === "/v1/nodes/registration";
@@ -265,6 +307,9 @@ export function nodeRoutes({ db, user, send, filter, rawBody, rate, devices }) {
         if (p.enabled !== undefined) patch.enabled = p.enabled;
         const [updated] = await db("ae_nodes", query + "&location_id=eq." + filter(node.location_id), "PATCH", patch);
         if (!updated) throw fail("Sensor berubah. Muat ulang sebelum menyimpan.", 409);
+        if (p.pm25_validated === true) {
+          await seedDefaultRules(db, edit[1], { onlyPm25: true });
+        }
         send(res, 200, { node: updated });
         return true;
       }
@@ -291,6 +336,9 @@ export function nodeRoutes({ db, user, send, filter, rawBody, rate, devices }) {
         ...(p.pm25_validated === undefined ? {} : { pm25_validated: p.pm25_validated }),
       });
       if (!updated) throw fail("Sensor berubah. Muat ulang sebelum menyimpan.", 409);
+      if (p.pm25_validated === true) {
+        await seedDefaultRules(db, edit[1], { onlyPm25: true });
+      }
       send(res, 200, { node: updated });
       return true;
     }
@@ -345,6 +393,7 @@ export function nodeRoutes({ db, user, send, filter, rawBody, rate, devices }) {
       if (error.status === 409) throw fail("ID node sudah digunakan. Pilih ID lain.", 409);
       throw error;
     }
+    await seedDefaultRules(db, p.id);
     send(res, 201, { node: rows[0] });
     return true;
   };

@@ -1,12 +1,16 @@
 export interface WeatherHour {
   time: string;
   temperature: number | null;
+  humidity?: number | null;
+  wind?: number | null;
+  cloud?: number | null;
   rain_chance: number | null;
   rain: number | null;
   code: number | null;
   cape: number | null;
   gust: number | null;
   is_day?: boolean | null;
+  source?: "BMKG" | "Open-Meteo";
   label: string;
   icon: string;
 }
@@ -21,6 +25,7 @@ export interface WeatherDay {
   rain_chance: number | null;
   gust: number | null;
   uv: number | null;
+  source?: "BMKG" | "Open-Meteo";
 }
 export interface WeatherAlert {
   type: string;
@@ -32,6 +37,15 @@ export interface WeatherOutlook {
   latitude: number;
   longitude: number;
   source: string;
+  hourly_step?: "3h" | "1h";
+  bmkg_location?: {
+    adm4?: string | null;
+    name?: string | null;
+    latitude?: number | null;
+    longitude?: number | null;
+    distance_km?: number | null;
+  } | null;
+  field_sources?: Record<string, "BMKG" | "Open-Meteo">;
   valid_at: string | null;
   stale?: boolean;
   current: {

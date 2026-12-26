@@ -4,6 +4,7 @@ import { NAV_ITEMS, ROUTES } from "@/lib/constants";
 import { ROLE_LABELS, useAccess } from "@/hooks/useAccess";
 import { useAuth } from "@/hooks/useAuth";
 import {
+  AeroBotFace,
   Bell,
   FileText,
   LayoutGrid,
@@ -11,11 +12,9 @@ import {
   LineChart,
   Map,
   Menu,
-  MessageCircle,
   Radio,
   Settings,
   Settings2,
-  UserRound,
   X,
 } from "@/components/ui/aeroIcons";
 
@@ -25,7 +24,7 @@ const ICONS: Record<string, React.ElementType> = {
   LineChart,
   FileText,
   Bell,
-  MessageCircle,
+  MessageCircle: AeroBotFace,
   Radio,
   Leaf,
   Settings2,
@@ -34,7 +33,7 @@ const ICONS: Record<string, React.ElementType> = {
 const PRIMARY_ITEMS = [
   { path: ROUTES.DASHBOARD, label: "Ringkasan", icon: LayoutGrid },
   { path: ROUTES.ENVIRONMENT, label: "Lingkungan", icon: Leaf },
-  { path: ROUTES.AEROBOT, label: "AERO-BOT", icon: MessageCircle },
+  { path: ROUTES.AEROBOT, label: "AERO-BOT", icon: AeroBotFace },
   { path: ROUTES.SENSOR_MAP, label: "Peta", icon: Map },
 ] as const;
 
@@ -82,97 +81,80 @@ export function BottomNav() {
   return (
     <div className="app-dock-wrap">
       {open && (
-        <div
-          className="app-dock-sheet"
-          role="dialog"
-          aria-label="Menu lainnya"
-        >
-          <div className="app-dock-sheet-header">
-            <span>{user ? `${ROLE_LABELS[role]} · ${user.email}` : "Menu lainnya"}</span>
-            <button
-              type="button"
-              className="app-dock-sheet-close"
-              onClick={() => setOpen(false)}
-              aria-label="Tutup menu"
-            >
-              <X size={16} aria-hidden="true" />
-            </button>
-          </div>
-          <nav className="app-dock-sheet-list" aria-label="Menu tambahan">
-            {moreItems.map((item) => {
-              const Icon = ICONS[item.icon] || LayoutGrid;
-              return (
+        <>
+          <div
+            className="app-dock-backdrop"
+            aria-hidden="true"
+            onClick={() => setOpen(false)}
+          />
+          <div
+            className="app-dock-sheet"
+            role="dialog"
+            aria-label="Menu lainnya"
+          >
+            <div className="app-dock-sheet-header">
+              <span>{user ? `${ROLE_LABELS[role]} · ${user.email}` : "Menu lainnya"}</span>
+              <button
+                type="button"
+                className="app-dock-sheet-close"
+                onClick={() => setOpen(false)}
+                aria-label="Tutup menu"
+              >
+                <X size={16} aria-hidden="true" />
+              </button>
+            </div>
+            <nav className="app-dock-sheet-list" aria-label="Menu tambahan">
+              {moreItems.map((item) => {
+                const Icon = ICONS[item.icon] || LayoutGrid;
+                return (
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    onClick={() => setOpen(false)}
+                    className={({ isActive }) =>
+                      `app-dock-sheet-item${isActive ? " is-active" : ""}`
+                    }
+                  >
+                    <Icon size={18} aria-hidden="true" />
+                    <span>
+                      {item.path === ROUTES.ANALYTICS && !canViewModel
+                        ? "Riwayat udara"
+                        : item.label}
+                    </span>
+                  </NavLink>
+                );
+              })}
+              {canUseRobotScreen && (
                 <NavLink
-                  key={item.path}
-                  to={item.path}
+                  to="/robot-screen"
                   onClick={() => setOpen(false)}
                   className={({ isActive }) =>
                     `app-dock-sheet-item${isActive ? " is-active" : ""}`
                   }
                 >
-                  <Icon size={18} aria-hidden="true" />
-                  <span>
-                    {item.path === ROUTES.ANALYTICS && !canViewModel
-                      ? "Riwayat udara"
-                      : item.label}
-                  </span>
+                  <AeroBotFace size={18} aria-hidden="true" />
+                  <span>Layar AERO-BOT</span>
                 </NavLink>
-              );
-            })}
-            {canUseRobotScreen && (
+              )}
+              <div className="app-dock-sheet-divider" aria-hidden="true" />
               <NavLink
-                to="/robot-screen"
+                to={user ? ROUTES.SYSTEM : ROUTES.LOGIN}
                 onClick={() => setOpen(false)}
                 className={({ isActive }) =>
                   `app-dock-sheet-item${isActive ? " is-active" : ""}`
                 }
               >
-                <UserRound size={18} aria-hidden="true" />
-                <span>Layar AERO-BOT</span>
+                <Settings size={18} aria-hidden="true" />
+                <span>{user ? "Pengaturan akun" : "Masuk"}</span>
               </NavLink>
-            )}
-            <NavLink
-              to={ROUTES.FAQ}
-              onClick={() => setOpen(false)}
-              className={({ isActive }) =>
-                `app-dock-sheet-item${isActive ? " is-active" : ""}`
-              }
-            >
-              <FileText size={18} aria-hidden="true" />
-              <span>FAQ</span>
-            </NavLink>
-            <NavLink
-              to={ROUTES.TERMS}
-              onClick={() => setOpen(false)}
-              className={({ isActive }) =>
-                `app-dock-sheet-item${isActive ? " is-active" : ""}`
-              }
-            >
-              <FileText size={18} aria-hidden="true" />
-              <span>Ketentuan Layanan</span>
-            </NavLink>
-            <NavLink
-              to={ROUTES.PRIVACY}
-              onClick={() => setOpen(false)}
-              className={({ isActive }) =>
-                `app-dock-sheet-item${isActive ? " is-active" : ""}`
-              }
-            >
-              <FileText size={18} aria-hidden="true" />
-              <span>Kebijakan Privasi</span>
-            </NavLink>
-            <NavLink
-              to={user ? ROUTES.SYSTEM : ROUTES.LOGIN}
-              onClick={() => setOpen(false)}
-              className={({ isActive }) =>
-                `app-dock-sheet-item${isActive ? " is-active" : ""}`
-              }
-            >
-              <Settings size={18} aria-hidden="true" />
-              <span>{user ? "Pengaturan akun" : "Masuk"}</span>
-            </NavLink>
-          </nav>
-        </div>
+            </nav>
+            <div className="app-dock-sheet-legal" aria-label="Informasi layanan">
+              <NavLink to={ROUTES.FAQ} onClick={() => setOpen(false)}>FAQ</NavLink>
+              <NavLink to={ROUTES.TERMS} onClick={() => setOpen(false)}>Ketentuan</NavLink>
+              <NavLink to={ROUTES.PRIVACY} onClick={() => setOpen(false)}>Privasi</NavLink>
+            </div>
+          </div>
+        </>
       )}
 
       <nav className="app-bottom-dock" aria-label="Navigasi utama">

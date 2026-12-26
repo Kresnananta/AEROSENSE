@@ -176,10 +176,15 @@ async function speak(event) {
       utterance.rate = 0.93;
       utterance.voice = speechSynthesis.getVoices().find((v) => v.lang.startsWith("id")) || null;
       utterance.volume = muted ? 0 : 1;
+      const kick = setTimeout(() => {
+        if (run === token && speech === utterance && mode !== "speaking") setMode("speaking");
+      }, 220);
       utterance.onstart = () => {
+        clearTimeout(kick);
         if (run === token) setMode("speaking");
       };
       utterance.onend = () => {
+        clearTimeout(kick);
         if (run === token) {
           volume = 0;
           speech = null;
@@ -187,12 +192,11 @@ async function speak(event) {
         }
       };
       utterance.onerror = () => {
+        clearTimeout(kick);
         if (run === token) {
           volume = 0;
           speech = null;
           setMode("listening");
-          notice.textContent =
-            "Suara perangkat tidak tersedia. Gunakan rekaman atau suara AERO-BOT.";
         }
       };
       speechSynthesis.speak(utterance);

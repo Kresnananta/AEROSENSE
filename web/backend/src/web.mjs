@@ -1,4 +1,5 @@
 import { resolveBmkgAdm4 as resolveBmkgAdm4Async } from "./bmkgAdm4.mjs";
+import { normalizeBmkgCondition } from "./weather.mjs";
 
 const BMKG_QUAKE_CACHE = { until: 0, records: [] };
 
@@ -199,6 +200,7 @@ export function webRoutes({ db, one, user, member, reader = member, send, filter
       memberships = await db("ae_members", "user_id=eq." + filter(u.id)),
       nodes = [];
     const auditors = memberships.filter((m) => canAuditEsg(m.role));
+    const isSuperAdmin = memberships.some((m) => m.role === "super_admin");
     if (path === "/v1/access") {
       const role = highestRole(memberships);
       send(res, 200, {
@@ -214,12 +216,17 @@ export function webRoutes({ db, one, user, member, reader = member, send, filter
       throw Object.assign(new Error("Laporan lingkungan hanya tersedia untuk admin dan auditor."), {
         status: 403,
       });
-    for (const m of path === "/v1/esg/report" ? auditors : memberships) {
-      const found = await db(
-        "ae_nodes",
-        "location_id=eq." + filter(m.location_id) + "&enabled=eq.true",
-      );
-      nodes.push(...found.map((n) => ({ ...n, role: m.role })));
+    if (isSuperAdmin) {
+      const allEnabled = await db("ae_nodes", "enabled=eq.true");
+      nodes.push(...allEnabled.map((n) => ({ ...n, role: "super_admin" })));
+    } else {
+      for (const m of path === "/v1/esg/report" ? auditors : memberships) {
+        const found = await db(
+          "ae_nodes",
+          "location_id=eq." + filter(m.location_id) + "&enabled=eq.true",
+        );
+        nodes.push(...found.map((n) => ({ ...n, role: m.role })));
+      }
     }
 
     if (path !== "/v1/esg/report") {
@@ -509,8 +516,11 @@ async function loadEnvironmentForPoint({ lat, lng, openMeteo, db = null }, cache
         wxFacts.push(fact("wx-wind", "weather", "Kecepatan angin", cur.ws, "km/jam", "bmkg_weather", "BMKG (prakiraan resmi)", srcUrl, validAt, "current", ctx));
       if (typeof cur.tp === "number")
         wxFacts.push(fact("wx-rain", "weather", "Presipitasi interval", cur.tp, "mm", "bmkg_weather", "BMKG (prakiraan resmi)", srcUrl, validAt, "current", ctx));
-      if (typeof cur.weather_desc === "string" && cur.weather_desc.trim())
-        wxFacts.push(fact("wx-desc", "weather", "Kondisi cuaca", cur.weather_desc.trim(), "", "bmkg_weather", "BMKG (prakiraan resmi)", srcUrl, validAt, "current", ctx));
+      const bmkgCond = normalizeBmkgCondition(cur.weather, cur.weather_desc);
+      if (bmkgCond.label)
+        wxFacts.push(fact("wx-desc", "weather", "Kondisi cuaca", bmkgCond.label, "", "bmkg_weather", "BMKG (prakiraan resmi)", srcUrl, validAt, "current", ctx));
+      if (typeof bmkgCond.code === "number" && Number.isFinite(bmkgCond.code))
+        wxFacts.push(fact("wx-code", "weather", "Kode kondisi cuaca (WMO)", bmkgCond.code, "", "bmkg_weather", "BMKG (prakiraan resmi)", srcUrl, validAt, "current", ctx));
       if (wxFacts.length) {
         providers.push({ provider: "bmkg_weather", last_attempt_at: attempted, refresh_after: nextRefresh, last_error: null, facts: wxFacts });
         bmkgLoaded = true;

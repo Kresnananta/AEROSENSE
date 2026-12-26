@@ -12,6 +12,7 @@ import { AnimatedNumber } from "@/components/shared/AnimatedNumber";
 import { conditionArtUrl } from "@/lib/conditionArt";
 import {
   dayPeriodFromHour,
+  normalizeWeatherLabel,
   weatherSceneForPeriod,
   wibHour,
   type DayPeriod,
@@ -66,15 +67,8 @@ export function WeatherArt({
   }
   const resolvedPeriod = weatherPeriod(weather, period);
   const isDay = "is_day" in weather ? weather.is_day : null;
-  const effectiveCode =
-    icon === "drizzle"
-      ? 51
-      : icon === "heavy-rain"
-        ? 65
-        : icon === "rain" && code != null && [51, 53, 55, 56, 57].includes(code)
-          ? 61
-          : code;
-  const scene = weatherSceneForPeriod({ icon, code: effectiveCode, period: resolvedPeriod, isDay });
+  const label = "label" in weather ? weather.label : null;
+  const scene = weatherSceneForPeriod({ icon, code, label, period: resolvedPeriod, isDay });
   return (
     <img
       className="wx-art"
@@ -171,7 +165,7 @@ export function WeatherWidget({
 
   if (!today || !activeWeather) return null;
 
-  const windKmh = current?.wind ?? today.gust;
+  const windKmh = selectedHour?.wind ?? current?.wind ?? today.gust;
   const windLabel =
     windKmh == null
       ? "–"
@@ -179,8 +173,26 @@ export function WeatherWidget({
         ? `${Math.round(windKmh)} km/jam`
         : `${Math.round(windKmh * 0.621)} mph`;
 
+  const activeHumidity = selectedHour?.humidity ?? (!selectedHour ? current?.humidity : null);
   const rainChance = selectedHour?.rain_chance ?? today.rain_chance;
-  const rainMm = selectedHour?.rain ?? today.rain;
+  const rainMm = selectedHour?.rain ?? current?.rain ?? today.rain;
+  const activeIsWet = ["drizzle", "rain", "heavy-rain", "thunder"].includes(activeWeather.icon);
+  const rainDisplay =
+    rainMm == null
+      ? activeIsWet
+        ? "Gerimis / ringan"
+        : "–"
+      : rainMm <= 0 && activeIsWet
+        ? "< 0,5 mm"
+        : `${String(Math.round(rainMm * 10) / 10).replace(".", ",")} mm`;
+
+  const activeSource = selectedHour
+    ? selectedHour.source || outlook.field_sources?.hourly || "BMKG"
+    : outlook.field_sources?.current ||
+      (/bmkg/i.test(outlook.source || "") ? "BMKG" : "Open-Meteo");
+  const isBmkg3h = outlook.hourly_step === "3h" || outlook.field_sources?.hourly === "BMKG";
+  const bmkgDailyCount = outlook.daily.filter((d) => d.source === "BMKG").length;
+  const hasMixedDaily = bmkgDailyCount > 0 && bmkgDailyCount < outlook.daily.length;
 
   return (
     <div className="wx-widget">
@@ -189,7 +201,7 @@ export function WeatherWidget({
           <MapPin size={14} aria-hidden="true" />
           <span>{place || "Lokasi Anda"}</span>
           <span className="wx-widget-time">
-            · {selectedHour ? `${clock(selectedHour.time)} WIB` : "Sekarang"}
+            · {selectedHour ? `${clock(selectedHour.time)} WIB` : "Sekarang"} · Sumber: {activeSource}
           </span>
         </div>
         <div className="wx-unit-toggle" role="group" aria-label="Satuan suhu">
@@ -222,16 +234,16 @@ export function WeatherWidget({
               )}
               <span>°{unitMode}</span>
             </div>
-            <h3 className="wx-sky-label">{activeWeather.label}</h3>
+            <h3 className="wx-sky-label">{normalizeWeatherLabel(activeWeather.label)}</h3>
             <p className="wx-sky-range">
               T {fmtTemp(today.max, unitMode)} · R {fmtTemp(today.min, unitMode)}
-              {!selectedHour && current?.humidity != null && ` · Kelembapan ${Math.round(current.humidity)}%`}
+              {activeHumidity != null && ` · Kelembapan ${Math.round(activeHumidity)}%`}
             </p>
             {!selectedHour && firstWet && (
               <p className="wx-sky-rain">
                 <Umbrella size={14} aria-hidden="true" />
                 <span>
-                  {firstWet.label} mulai{" "}
+                  {normalizeWeatherLabel(firstWet.label)} mulai{" "}
                   <strong>
                     {firstWetDay !== today.date &&
                       `${firstWetDay === outlook.daily[1]?.date ? "besok" : dateLabel(firstWet.time)}, `}
@@ -267,7 +279,7 @@ export function WeatherWidget({
             <Droplets size={14} aria-hidden="true" />
             <div>
               <span>Curah hujan</span>
-              <strong>{rainMm != null ? `${String(Math.round(rainMm * 10) / 10).replace(".", ",")} mm` : "–"}</strong>
+              <strong>{rainDisplay}</strong>
             </div>
           </div>
           <div className="wx-sky-pill">
@@ -290,10 +302,18 @@ export function WeatherWidget({
       {hours.length > 0 && (
         <div className="wx-panel">
           <div className="wx-panel-heading">
-            <h3>{compact ? "12 jam ke depan" : "24 jam ke depan"}</h3>
+            <h3>
+              {isBmkg3h
+                ? compact
+                  ? "Prakiraan per 3 jam (BMKG)"
+                  : "Prakiraan per 3 jam · 3 hari (BMKG)"
+                : compact
+                  ? "12 jam ke depan"
+                  : "24 jam ke depan"}
+            </h3>
             <span>Ketuk jam untuk pratinjau · WIB</span>
           </div>
-          <div className="wx-strip" role="listbox" aria-label="Prakiraan per jam">
+          <div className="wx-strip" role="listbox" aria-label={isBmkg3h ? "Prakiraan per 3 jam BMKG" : "Prakiraan per jam"}>
             <button
               type="button"
               role="option"
@@ -307,6 +327,16 @@ export function WeatherWidget({
             </button>
             {hours.map((h, i) => {
               const active = i === hourIndex;
+              const slotDate = h.time.slice(0, 10);
+              const prevDate = i === 0 ? today.date : hours[i - 1].time.slice(0, 10);
+              const showDayTag = slotDate !== prevDate;
+              const shortDay =
+                slotDate === outlook.daily[1]?.date
+                  ? "Besok"
+                  : new Date(slotDate + "T12:00:00+07:00").toLocaleDateString("id-ID", {
+                      weekday: "short",
+                      timeZone: "Asia/Jakarta",
+                    });
               return (
                 <button
                   key={h.time}
@@ -322,6 +352,7 @@ export function WeatherWidget({
                     }
                   }}
                 >
+                  {showDayTag && <span className="wx-strip-day">{shortDay}</span>}
                   <span className="wx-strip-time">{clock(h.time)}</span>
                   <WeatherArt weather={h} size={34} />
                   <span className="wx-strip-temp">{fmtTemp(h.temperature, unitMode)}</span>
@@ -336,7 +367,13 @@ export function WeatherWidget({
         <div className="wx-panel">
           <div className="wx-panel-heading">
             <h3>7 hari ke depan</h3>
-            <span>Rentang suhu harian</span>
+            <span>
+              {hasMixedDaily
+                ? `Hari 1–${bmkgDailyCount} BMKG · Hari ${bmkgDailyCount + 1}–${outlook.daily.length} Open-Meteo`
+                : bmkgDailyCount > 0
+                  ? "Rentang suhu harian · BMKG"
+                  : "Rentang suhu harian · Open-Meteo"}
+            </span>
           </div>
           <ul className="wx-daily-bars" aria-label="Prakiraan tujuh hari">
             {outlook.daily.map((d, i) => {
@@ -354,7 +391,7 @@ export function WeatherWidget({
                     type="button"
                     className="wx-daily-row"
                     aria-haspopup="dialog"
-                    aria-label={`Rincian ${dayName(d.date, i)}, ${d.label}`}
+                    aria-label={`Rincian ${dayName(d.date, i)}, ${normalizeWeatherLabel(d.label)}`}
                     onClick={(e) => onOpenDetail(d.date, e.currentTarget)}
                   >
                     <span className="wx-daily-name">{dayName(d.date, i)}</span>

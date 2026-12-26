@@ -66,6 +66,7 @@ function syncChest(greet) {
 }
 let voiceBusyUntil = 0;
 let presenceEvent = null;
+let cameraPaused = false;
 function screenState() {
   return {
     awake: cameraMode ? presence.state(performance.now()).awake : state.action !== "sleep",
@@ -163,31 +164,69 @@ async function acknowledge(id, result) {
 }
 const server = http.createServer(async (req, res) => {
   try {
-    const chestStream =
-      req.url.split("?")[0] === "/presence/events" && req.headers.origin === chestOrigin;
+    const reqPath = req.url.split("?")[0];
+    const chestAllowed =
+      ["/presence/events", "/presence/pause", "/activity"].includes(reqPath) &&
+      req.headers.origin === chestOrigin;
+    const chestStream = reqPath === "/presence/events" && chestAllowed;
     if (
       req.headers.host !== `${host}:${port}` ||
-      (req.headers.origin && req.headers.origin !== origin && !chestStream)
+      (req.headers.origin && req.headers.origin !== origin && !chestAllowed)
     ) {
       res.writeHead(403);
       return res.end();
     }
     const url = new URL(req.url, origin);
-    if (url.pathname === "/presence/events") {
-      // Chrome checks a public page's request to this machine first (CORS / Local Network
-      // Access preflight); without this answer the chest page is never connected.
-      if (req.method === "OPTIONS" && chestStream) {
-        res.writeHead(204, {
+    const corsHeaders = chestAllowed
+      ? {
           "Access-Control-Allow-Origin": chestOrigin,
-          "Access-Control-Allow-Methods": "GET",
-          "Access-Control-Allow-Headers": "Cache-Control, Last-Event-ID",
           "Access-Control-Allow-Private-Network": "true",
           "Access-Control-Allow-Local-Network": "true",
-          "Access-Control-Max-Age": "600",
           Vary: "Origin",
-        });
+        }
+      : {};
+    if (req.method === "OPTIONS" && chestAllowed) {
+      res.writeHead(204, {
+        ...corsHeaders,
+        "Access-Control-Allow-Methods": "GET, POST",
+        "Access-Control-Allow-Headers": "Content-Type, Cache-Control, Last-Event-ID",
+        "Access-Control-Max-Age": "600",
+      });
+      return res.end();
+    }
+    if (url.pathname === "/presence/pause" && req.method === "POST") {
+      let raw = "";
+      for await (const chunk of req) {
+        raw += chunk;
+        if (raw.length > 1000) {
+          res.writeHead(413, corsHeaders);
+          return res.end();
+        }
+      }
+      let body;
+      try {
+        body = JSON.parse(raw);
+      } catch {
+        res.writeHead(400, corsHeaders);
         return res.end();
       }
+      if (typeof body?.paused !== "boolean") {
+        res.writeHead(400, corsHeaders);
+        return res.end();
+      }
+      cameraPaused = body.paused;
+      if (cameraPaused) {
+        presence.forceSleep();
+        if (state.action !== "sleep") emit({ action: "sleep" });
+        else syncChest(false);
+        console.log("[camera] DIJEDA — input presence dihentikan, robot masuk sleep");
+      } else {
+        console.log("[camera] AKTIF — menerima input presence kembali");
+      }
+      res.writeHead(200, { "Content-Type": "application/json", ...corsHeaders });
+      return res.end(JSON.stringify({ paused: cameraPaused }));
+    }
+    if (url.pathname === "/presence/events") {
       if (req.method !== "GET") {
         res.writeHead(405);
         return res.end();
@@ -237,10 +276,14 @@ const server = http.createServer(async (req, res) => {
       }
       voiceBusyUntil = ["thinking", "speaking"].includes(body.mode) ? Date.now() + 150000 : 0;
       broadcastServo(body.mode);
-      res.writeHead(204);
+      res.writeHead(204, corsHeaders);
       return res.end();
     }
     if (cameraMode && url.pathname === "/presence" && req.method === "POST") {
+      if (cameraPaused) {
+        res.writeHead(204);
+        return res.end();
+      }
       if (req.headers["content-type"]?.split(";")[0] !== "application/json") {
         res.writeHead(415);
         return res.end();

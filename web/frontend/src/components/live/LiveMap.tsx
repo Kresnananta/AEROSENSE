@@ -506,26 +506,28 @@ export function LiveMap({
             <HeatField
               key="pm25-fallback"
               layer="pm25"
+              nodes={valid}
               onInfo={(data) => setHeatInfo({ layer: "pm25", data })}
               onScope={setHeatScope}
             />
           )
         ) : heat === "temperature" ? (
-          <>
+          hasNodeTemp ? (
+            <NodePm25Layer metric="temperature" nodes={nodes} onInfo={setNodeTempInfo} />
+          ) : (
             <HeatField
-              key="temperature"
+              key="temperature-fallback"
               layer="temperature"
+              nodes={valid}
               onInfo={(data) => setHeatInfo({ layer: "temperature", data })}
               onScope={setHeatScope}
             />
-            {hasNodeTemp && (
-              <NodePm25Layer metric="temperature" nodes={nodes} onInfo={setNodeTempInfo} />
-            )}
-          </>
+          )
         ) : heat !== "off" ? (
           <HeatField
             key={heat}
             layer={heat}
+            nodes={valid}
             onInfo={(data) => setHeatInfo({ layer: heat, data })}
             onScope={setHeatScope}
           />

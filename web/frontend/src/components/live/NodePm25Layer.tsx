@@ -12,6 +12,8 @@ export interface NodePm25Info {
   error?: string;
   count: number;
   unvalidated: number;
+  faulty?: number;
+  usedGruFallback?: boolean;
   fallback?: boolean;
   metric?: NodeOverlayMetric;
 }
@@ -23,11 +25,15 @@ type SensorPoint = {
   lng: number;
   value: number;
   validated: boolean;
+  faulty: boolean;
+  gruEstimate: number | null;
   observedAt: string | null;
 };
 
 const MAX_RADIUS_KM = 3.5;
 const CLUSTER_LINK_KM = 12;
+const IDW_EPS_KM2 = 0.0004; // (~20 m)^2 — preserves local node readings while interpolating smoothly between neighbors
+const IDW_HALF_POWER = 1.25; // p = 2.5 inverse-distance weighting
 
 function escapeHtml(text: string) {
   return text
@@ -83,6 +89,7 @@ function cssForMetric(metric: NodeOverlayMetric, value: number) {
 
 export function extractSensorPoints(nodes: LiveNode[], metric: NodeOverlayMetric): SensorPoint[] {
   const out: SensorPoint[] = [];
+  const metricKey = metric === "temperature" ? "temperature_c" : "pm25_ug_m3";
   for (const n of nodes) {
     if (!Number.isFinite(n.latitude) || !Number.isFinite(n.longitude)) continue;
     const latest = n.latest;
@@ -92,6 +99,14 @@ export function extractSensorPoints(nodes: LiveNode[], metric: NodeOverlayMetric
     if (typeof raw !== "number" || !Number.isFinite(raw)) continue;
     if (metric === "pm25" && raw < 0) continue;
     if (metric === "temperature" && (raw < -30 || raw > 65)) continue;
+    const gru = latest.gru;
+    const isFaulty =
+      gru?.task === "fault_detection" &&
+      Array.isArray(gru.suspect) &&
+      gru.suspect.includes(metricKey);
+    const estRaw = gru?.estimates?.[metricKey];
+    const gruEstimate =
+      typeof estRaw === "number" && Number.isFinite(estRaw) ? estRaw : null;
     out.push({
       id: n.id,
       name: n.name,
@@ -102,6 +117,8 @@ export function extractSensorPoints(nodes: LiveNode[], metric: NodeOverlayMetric
         metric === "temperature"
           ? true
           : n.pm25_validated === true || latest.pm25_validated === true,
+      faulty: isFaulty,
+      gruEstimate,
       observedAt: latest.observed_at || latest.received_at || null,
     });
   }
@@ -109,7 +126,36 @@ export function extractSensorPoints(nodes: LiveNode[], metric: NodeOverlayMetric
 }
 
 export function hasFreshSensorMetric(nodes: LiveNode[], metric: NodeOverlayMetric): boolean {
-  return extractSensorPoints(nodes, metric).length > 0;
+  const points = extractSensorPoints(nodes, metric);
+  return points.some((p) => !p.faulty || p.gruEstimate != null);
+}
+
+function selectOverlayPoints(points: SensorPoint[]): {
+  surfacePoints: SensorPoint[];
+  usedGruFallback: boolean;
+} {
+  const healthy = points.filter((p) => !p.faulty);
+  const faulty = points.filter((p) => p.faulty);
+  const surfacePoints: SensorPoint[] = [...healthy];
+  let usedGruFallback = false;
+
+  // Sensor anomali GRU dikecualikan dari permukaan IDW agar sensor sehat di sekitarnya
+  // menutup area secara realistis. Jika tidak ada tetangga sehat dalam radius MAX_RADIUS_KM,
+  // pakai estimasi rekonstruksi GRU (bila tersedia) sebagai cadangan.
+  for (const f of faulty) {
+    const hasHealthyNeighbor = healthy.some(
+      (h) => haversineKm(f.lat, f.lng, h.lat, h.lng) <= MAX_RADIUS_KM,
+    );
+    if (!hasHealthyNeighbor && f.gruEstimate != null) {
+      surfacePoints.push({
+        ...f,
+        value: f.gruEstimate,
+        faulty: false,
+      });
+      usedGruFallback = true;
+    }
+  }
+  return { surfacePoints, usedGruFallback };
 }
 
 function clusterPoints(points: SensorPoint[]): SensorPoint[][] {
@@ -149,8 +195,8 @@ function renderClusterCanvas(
   const west = Math.min(...group.map((p) => p.lng)) - padLng;
   const east = Math.max(...group.map((p) => p.lng)) + padLng;
 
-  const w = 128;
-  const h = 128;
+  const w = 192;
+  const h = 192;
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
@@ -169,7 +215,7 @@ function renderClusterCanvas(
       for (const p of group) {
         const dist = haversineKm(lat, lng, p.lat, p.lng);
         if (dist < minDist) minDist = dist;
-        const wt = 1 / (dist * dist + 0.04);
+        const wt = 1 / Math.pow(dist * dist + IDW_EPS_KM2, IDW_HALF_POWER);
         wSum += wt;
         vSum += wt * p.value;
       }
@@ -191,6 +237,12 @@ function renderClusterCanvas(
   };
 }
 
+function formatMetricValue(metric: NodeOverlayMetric, value: number, validated = true) {
+  return metric === "temperature"
+    ? `${value.toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} °C`
+    : `${Math.round(Math.max(0, value))} µg/m³${validated ? "" : " *"}`;
+}
+
 export function NodePm25Layer({
   nodes,
   metric = "pm25",
@@ -201,42 +253,64 @@ export function NodePm25Layer({
   onInfo?: (info: NodePm25Info) => void;
 }) {
   const points = useMemo(() => extractSensorPoints(nodes, metric), [nodes, metric]);
-  const validatedCount = useMemo(() => points.filter((p) => p.validated).length, [points]);
-  const unvalidatedCount = points.length - validatedCount;
+  const { surfacePoints, usedGruFallback } = useMemo(() => selectOverlayPoints(points), [points]);
+  const healthyPoints = useMemo(() => points.filter((p) => !p.faulty), [points]);
+  const faultyCount = points.length - healthyPoints.length;
+  const validatedCount = useMemo(() => healthyPoints.filter((p) => p.validated).length, [healthyPoints]);
+  const unvalidatedCount = healthyPoints.length - validatedCount;
 
   const overlays = useMemo(
     () =>
-      clusterPoints(points)
+      clusterPoints(surfacePoints)
         .map((group) => ({
-          key: `${metric}:${group.map((g) => g.id).join(",")}`,
+          key: `${metric}:${group.map((g) => `${g.id}=${g.value.toFixed(1)}`).join(",")}`,
           rendered: renderClusterCanvas(group, metric),
         }))
         .filter((item): item is { key: string; rendered: { url: string; bounds: LatLngBoundsExpression } } => !!item.rendered),
-    [points, metric],
+    [surfacePoints, metric],
   );
 
-  const labelIcons = useMemo(
-    () =>
-      new Map(
-        points.map((p) => {
-          const formatted =
-            metric === "temperature"
-              ? `${p.value.toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} °C`
-              : `${Math.round(Math.max(0, p.value))} µg/m³${p.validated ? "" : " *"}`;
+  const labelIcons = useMemo(() => {
+    const sorted = [...points].sort((a, b) => b.lat - a.lat || a.id.localeCompare(b.id));
+    const offsets = new Map<string, number>();
+    for (let i = 0; i < sorted.length; i++) {
+      const cur = sorted[i];
+      let stack = 0;
+      for (let j = 0; j < i; j++) {
+        const prev = sorted[j];
+        if (haversineKm(cur.lat, cur.lng, prev.lat, prev.lng) <= 0.18) {
+          stack++;
+        }
+      }
+      offsets.set(cur.id, 14 + stack * 28);
+    }
+
+    return new Map(
+      points.map((p) => {
+        const formatted = formatMetricValue(metric, p.value, p.validated);
+        const yOffset = offsets.get(p.id) ?? 14;
+        let html: string;
+        if (p.faulty) {
+          const estText =
+            p.gruEstimate != null
+              ? `<small class="node-fault-est">Est. ${formatMetricValue(metric, p.gruEstimate, true)}</small>`
+              : "";
+          html = `<div class="node-pm25-label is-faulty" style="--label-y:${yOffset}px"><span>${escapeHtml(p.name)}</span><span class="node-fault-tag">Anomali GRU</span><s>${formatted}</s>${estText}</div>`;
+        } else {
           const bg = cssForMetric(metric, p.value);
-          const html = `<div class="node-pm25-label" style="--pm-color:${bg}"><span>${escapeHtml(p.name)}</span><strong>${formatted}</strong></div>`;
-          return [
-            p.id,
-            divIcon({
-              className: "node-pm25-icon",
-              html,
-              iconSize: [0, 0],
-            }),
-          ];
-        }),
-      ),
-    [points, metric],
-  );
+          html = `<div class="node-pm25-label" style="--pm-color:${bg};--label-y:${yOffset}px"><span>${escapeHtml(p.name)}</span><strong>${formatted}</strong></div>`;
+        }
+        return [
+          p.id,
+          divIcon({
+            className: "node-pm25-icon",
+            html,
+            iconSize: [0, 0],
+          }),
+        ];
+      }),
+    );
+  }, [points, metric]);
 
   useEffect(() => {
     if (!onInfo) return;
@@ -245,37 +319,43 @@ export function NodePm25Layer({
       .filter((t): t is string => Boolean(t))
       .sort()
       .at(-1) ?? null;
-    if (points.length === 0) {
+    if (surfacePoints.length === 0) {
       onInfo({
         source:
           metric === "temperature"
-            ? "Fallback Open-Meteo (belum ada suhu sensor node segar)"
-            : "Fallback Open-Meteo CAMS (belum ada PM2.5 sensor node segar)",
+            ? "Fallback Open-Meteo (belum ada suhu sensor node valid)"
+            : "Fallback Open-Meteo CAMS (belum ada PM2.5 sensor node valid)",
         valid_at: null,
         count: 0,
         unvalidated: 0,
+        faulty: faultyCount,
+        usedGruFallback: false,
         fallback: true,
         metric,
       });
       return;
     }
+    const faultSuffix =
+      faultyCount > 0 ? ` · ${faultyCount} anomali GRU dikecualikan` : "";
     const sourceLabel =
       metric === "temperature"
-        ? `Sensor fisik node AEROSENSE (${points.length} node utama · Open-Meteo latar wilayah)`
+        ? `Sensor fisik node AEROSENSE (${healthyPoints.length} node valid${faultSuffix})`
         : unvalidatedCount > 0 && validatedCount === 0
-          ? `Sensor fisik node AEROSENSE (${points.length} node, belum tervalidasi)`
+          ? `Sensor fisik node AEROSENSE (${healthyPoints.length} node belum tervalidasi${faultSuffix})`
           : unvalidatedCount > 0
-            ? `Sensor fisik node AEROSENSE (${validatedCount} tervalidasi, ${unvalidatedCount} belum tervalidasi)`
-            : `Sensor fisik node AEROSENSE (${validatedCount} node tervalidasi)`;
+            ? `Sensor fisik node AEROSENSE (${validatedCount} tervalidasi, ${unvalidatedCount} belum tervalidasi${faultSuffix})`
+            : `Sensor fisik node AEROSENSE (${validatedCount} node tervalidasi${faultSuffix})`;
     onInfo({
       source: sourceLabel,
       valid_at: newest,
-      count: points.length,
+      count: healthyPoints.length,
       unvalidated: unvalidatedCount,
+      faulty: faultyCount,
+      usedGruFallback,
       fallback: false,
       metric,
     });
-  }, [points, validatedCount, unvalidatedCount, metric, onInfo]);
+  }, [points, surfacePoints.length, healthyPoints.length, validatedCount, unvalidatedCount, faultyCount, usedGruFallback, metric, onInfo]);
 
   if (points.length === 0) return null;
 
@@ -332,6 +412,7 @@ export function NodePm25Legend({
         timeZone: "Asia/Jakarta",
       }) + " WIB"
     : null;
+  const faultyCount = info?.faulty ?? 0;
 
   return (
     <div className="node-pm25-legend" role="status">
@@ -340,8 +421,8 @@ export function NodePm25Legend({
         <span>
           {info?.source ||
             (isTemp
-              ? "Sensor fisik node AEROSENSE · fallback Open-Meteo"
-              : "Sensor fisik node AEROSENSE · fallback Open-Meteo CAMS")}
+              ? "Sensor fisik node AEROSENSE"
+              : "Sensor fisik node AEROSENSE")}
         </span>
       </div>
       <div className="node-pm25-bar" style={{ background: `linear-gradient(90deg, ${gradient})` }} aria-hidden="true" />
@@ -369,7 +450,13 @@ export function NodePm25Legend({
           ? info.error
           : info?.fallback
             ? "Belum ada data sensor node segar — menampilkan estimasi wilayah Open-Meteo sebagai fallback."
-            : `Data utama dari sensor node aktif (radius ${MAX_RADIUS_KM.toString().replace(".", ",")} km), fallback otomatis ke Open-Meteo jika sensor belum mengirim data.${ts ? ` Data terbaru: ${ts}.` : ""}${!isTemp && info && info.unvalidated > 0 ? " Tanda * menandakan node belum tervalidasi." : ""}`}
+            : `Overlay murni dari sensor fisik aktif (skala ${isTemp ? "suhu °C standar" : "ISPU KLHK"}, radius ${MAX_RADIUS_KM.toString().replace(".", ",")} km).${
+                faultyCount > 0
+                  ? info?.usedGruFallback
+                    ? ` ${faultyCount} node terdeteksi anomali GRU dan direkonstruksi dari estimasi GRU karena tidak ada tetangga sehat.`
+                    : ` ${faultyCount} node terdeteksi anomali GRU, ditandai di peta dan dikecualikan dari overlay agar sensor sehat sekitar menutup area.`
+                  : ""
+              }${ts ? ` Data terbaru: ${ts}.` : ""}${!isTemp && info && info.unvalidated > 0 ? " Tanda * menandakan node belum tervalidasi." : ""}`}
       </p>
     </div>
   );

@@ -8,6 +8,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   ChevronDown,
+  ChevronRight,
   CloudSun,
   Flame,
   MapPin,
@@ -29,7 +30,7 @@ import {
   sensorSummary,
   type SensorRule,
 } from "@/lib/environmentPresentation";
-import { weatherSceneForPeriod } from "@/lib/timeOfDay";
+import { normalizeWeatherLabel, weatherSceneForPeriod } from "@/lib/timeOfDay";
 import type { WeatherOutlook as WeatherOutlookData } from "@/types/weather.types";
 import {
   dateLabel,
@@ -73,8 +74,9 @@ export function SensorOverview() {
   const [params, setParams] = useSearchParams();
   const [selected, setSelected] = useState("");
   const [nodeSearchQuery, setNodeSearchQuery] = useState("");
+  const [nodesExpanded, setNodesExpanded] = useState(false);
   const nodes = dashboard.data?.nodes || [];
-  const { ref: nodeRail, edges: nodeEdges } = useScrollEdges(nodes.length);
+  const { rail: nodeRailEl, ref: nodeRail, edges: nodeEdges } = useScrollEdges(nodes.length);
   const node =
     nodes.find((n) => n.id === params.get("node_id")) ||
     nodes.find((n) => n.id === selected) ||
@@ -109,7 +111,9 @@ export function SensorOverview() {
   const facts =
     environment.data?.facts || environment.data?.providers.flatMap((p) => p.facts) || [];
 
-  const availableInsights = insights.filter((i) => i.available && i.period !== "reference")
+  const availableInsights = insights.filter(
+    (i) => i.available && i.period !== "reference" && i.category !== "air_quality",
+  );
   const worstInsight = availableInsights.reduce<(typeof availableInsights)[number] | null>(
     (worst, item) => {
       if (!worst) return item;
@@ -171,7 +175,7 @@ export function SensorOverview() {
           : "Kurangi aktivitas berat di luar ruangan dan pantau pembaruan berkala."
         : worstInsight?.available
           ? worstInsight.action
-          : "Pantau kualitas udara, cuaca, tanah, sungai, titik panas, dan gempa dari satu ringkasan.";
+          : "Pantau cuaca, kualitas udara, titik panas, dan gempa sekitar.";
 
   const kunciMetrik = ["pm25_ug_m3", "temperature_c", "humidity_pct"] as const;
 
@@ -183,13 +187,32 @@ export function SensorOverview() {
       const bLat = typeof b.latitude === "number" ? b.latitude : Number.POSITIVE_INFINITY;
       return aLat - bLat;
     });
-    if (!q) return sorted.slice(0, 10);
+    if (!q) return nodesExpanded ? sorted : sorted.slice(0, 10);
     return sorted.filter((n) =>
       [n.name, n.id]
         .filter((v): v is string => typeof v === "string")
         .some((v) => v.toLowerCase().includes(q))
     );
-  }, [nodes, nodeSearchQuery]);
+  }, [nodes, nodeSearchQuery, nodesExpanded]);
+
+  const scrollNodeRail = (delta: number) => {
+    nodeRailEl?.scrollBy({ left: delta, behavior: "smooth" });
+  };
+
+  const quickBotPrompts = [
+    {
+      label: "Apakah nanti hujan?",
+      q: `Apakah akan hujan di sekitar ${node?.name || "lokasi ini"} dalam beberapa jam ke depan?`,
+    },
+    {
+      label: "Kondisi udara",
+      q: `Bagaimana kondisi kualitas udara di ${node?.name || "lokasi ini"} saat ini?`,
+    },
+    {
+      label: "Gempa terbaru",
+      q: "Ada gempa terbaru atau yang dirasakan dari BMKG hari ini?",
+    },
+  ];
   return (
     <section
       ref={rootRef}
@@ -310,6 +333,7 @@ export function SensorOverview() {
                   <time dateTime={waktuPembacaanTerakhir || undefined}>
                     {dateLabel(waktuPembacaanTerakhir)}
                   </time>
+                  {" · Sumber: Sensor fisik AEROSENSE"}
                 </span>
               </footer>
             )}
@@ -319,7 +343,7 @@ export function SensorOverview() {
           <section data-reveal className="env-pillar-section" aria-labelledby="pillars-heading">
             <div className="env-pillar-head">
               <div>
-                <h2 id="pillars-heading">Kondisi lingkungan menyeluruh</h2>
+                <h2 id="pillars-heading">Kondisi sekitar</h2>
                 <p>{node?.name || "Lokasi pantau"}</p>
               </div>
               <Link
@@ -344,6 +368,7 @@ export function SensorOverview() {
                   cardArt = weatherSceneForPeriod({
                     icon: liveWx.icon,
                     code: liveWx.code,
+                    label: liveWx.label,
                     period,
                     isDay: liveWx.is_day,
                   });
@@ -354,7 +379,10 @@ export function SensorOverview() {
                       unit: "°C",
                     };
                   }
-                  noteText = liveWx.label;
+                  const wxSrcShort =
+                    weather.data?.field_sources?.current ||
+                    (/bmkg/i.test(weather.data?.source || "") ? "BMKG" : "Open-Meteo");
+                  noteText = `${normalizeWeatherLabel(liveWx.label)} · ${wxSrcShort}`;
                   if (["heavy-rain", "thunder"].includes(liveWx.icon)) {
                     pillarTone = "warning";
                   } else if (["drizzle", "rain"].includes(liveWx.icon)) {
@@ -364,21 +392,41 @@ export function SensorOverview() {
                   }
                 } else if (id === "weather") {
                   if (isNightMode) cardArt = "cloudy-night";
-                } else if (id === "air_quality" && isNightMode) {
-                  cardArt = "air-night";
+                } else if (id === "air_quality") {
+                  if (isNightMode) cardArt = "air-night";
+                  const pmVal =
+                    dataTerkini &&
+                    typeof pembacaan?.metrics?.pm25_ug_m3 === "number" &&
+                    Number.isFinite(pembacaan.metrics.pm25_ug_m3)
+                      ? pembacaan.metrics.pm25_ug_m3
+                      : null;
+                  if (pmVal != null) {
+                    pillarTone = ringkasanSensor.tone;
+                    highlight = {
+                      label: "PM2.5 sensor",
+                      value: pmVal.toLocaleString("id-ID", { maximumFractionDigits: 1 }),
+                      unit: "µg/m³",
+                    };
+                    noteText = `${ringkasanSensor.title} · Sensor AEROSENSE`;
+                  } else {
+                    pillarTone = "pending";
+                    highlight = undefined;
+                    noteText = "Sensor udara belum aktif · Sensor AEROSENSE";
+                  }
                 } else if (id === "fire" && isNightMode) {
                   cardArt = "fire-night";
                 }
 
                 if (id === "fire") {
                   const cleanFireNote = noteText?.trim() || "";
-                  if (
+                  const fireBase =
+                    !cleanFireNote ||
                     /^tidak ada titik panas (?:tercatat|terdekat|dalam cakupan)[.!]?$/i.test(
                       cleanFireNote,
                     )
-                  ) {
-                    noteText = "Tidak ada titik panas di area ini";
-                  }
+                      ? "Tidak ada titik panas di area ini"
+                      : cleanFireNote;
+                  noteText = `${fireBase} · NASA FIRMS`;
                 }
 
                 if (id === "earthquake" && insight?.available) {
@@ -404,16 +452,19 @@ export function SensorOverview() {
                   noteText =
                     quakeCount > 0
                       ? magMatch
-                        ? `${quakeCount.toLocaleString("id-ID")} gempa · maks M${magMatch[1]}`
-                        : `${quakeCount.toLocaleString("id-ID")} gempa di area ini`
-                      : "Tidak ada gempa di area ini";
+                        ? `${quakeCount.toLocaleString("id-ID")} gempa · maks M${magMatch[1]} · BMKG`
+                        : `${quakeCount.toLocaleString("id-ID")} gempa di area ini · BMKG`
+                      : "Tidak ada gempa di area ini · BMKG";
                 }
 
-                const fallbackTitle = insight?.available
-                  ? noteText || insight.title
-                  : environment.loading
-                    ? "Memuat…"
-                    : "Menunggu pembaruan";
+                const fallbackTitle =
+                  id === "air_quality"
+                    ? noteText || "Sensor udara belum aktif"
+                    : insight?.available
+                      ? noteText || insight.title
+                      : environment.loading
+                        ? "Memuat…"
+                        : "Menunggu pembaruan";
 
                 return (
                   <Link
@@ -460,60 +511,120 @@ export function SensorOverview() {
           </section>
 
           {nodes.length > 0 && (
-            <div className="node-strip-group">
-              <div className="node-strip-toolbar" style={{ gap: 8 }}>
-                <input
-                  type="search"
-                  className="sensor-node-search__input"
-                  value={nodeSearchQuery}
-                  onChange={(e) => setNodeSearchQuery(e.target.value)}
-                  placeholder="Cari node lain…"
-                  aria-label="Cari perangkat node"
-                />
-                {nodeSearchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setNodeSearchQuery("")}
-                    aria-label="Hapus pencarian node"
-                    style={{
-                      height: 36,
-                      padding: "0 12px",
-                      borderRadius: 999,
-                      border: "1px solid #cddff0",
-                      background: "#ffffff",
-                      color: "#0b2342",
-                      fontSize: "0.82rem",
-                      fontWeight: 700,
-                      cursor: "pointer",
-                    }}
-                  >
-                    Hapus ×
-                  </button>
-                )}
-              </div>
-              {nodes.length > 1 && (
-                <div data-reveal className="scroll-vignette" {...nodeEdges}>
-                  <div ref={nodeRail} className="node-strip" aria-label="Status perangkat">
-                    {visibleNodes.map((n: LiveNode) => (
-                      <button
-                        key={n.id}
-                        type="button"
-                        aria-pressed={n.id === node?.id}
-                        onClick={() => {
-                          setSelected(n.id);
-                          const next = new URLSearchParams(params);
-                          next.set("node_id", n.id);
-                          setParams(next);
-                        }}
-                      >
-                        <strong>{n.name}</strong>
-                        <NodeStatus node={n} />
-                      </button>
-                    ))}
+            <section data-reveal className="live-panel dashboard-devices-card" aria-labelledby="devices-heading">
+              <div className="node-carousel-shell">
+                <div className="node-carousel-bar">
+                  <div className="dashboard-devices-title">
+                    <h3 id="devices-heading">Titik sensor</h3>
+                    <span>{nodes.length} perangkat</span>
+                  </div>
+                  <div className="dashboard-devices-actions">
+                    <div className="node-strip-toolbar">
+                      <input
+                        type="search"
+                        className="sensor-node-search__input"
+                        value={nodeSearchQuery}
+                        onChange={(e) => setNodeSearchQuery(e.target.value)}
+                        placeholder="Cari node lain…"
+                        aria-label="Cari perangkat node"
+                      />
+                      {nodeSearchQuery && (
+                        <button
+                          type="button"
+                          className="node-search-clear"
+                          onClick={() => setNodeSearchQuery("")}
+                          aria-label="Hapus pencarian node"
+                        >
+                          Hapus ×
+                        </button>
+                      )}
+                    </div>
+                    {nodes.length > 1 && (
+                      <div className="node-carousel-controls">
+                        {!nodesExpanded && (
+                          <>
+                            <button
+                              type="button"
+                              className="node-carousel-btn"
+                              onClick={() => scrollNodeRail(-260)}
+                              aria-label="Geser daftar node ke kiri"
+                            >
+                              <ChevronRight size={16} style={{ transform: "rotate(180deg)" }} aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              className="node-carousel-btn"
+                              onClick={() => scrollNodeRail(260)}
+                              aria-label="Geser daftar node ke kanan"
+                            >
+                              <ChevronRight size={16} aria-hidden="true" />
+                            </button>
+                          </>
+                        )}
+                        <button
+                          type="button"
+                          className="node-carousel-expand"
+                          aria-expanded={nodesExpanded}
+                          onClick={() => setNodesExpanded((v) => !v)}
+                        >
+                          <span>{nodesExpanded ? "Ringkas" : "Perluas"}</span>
+                          <ChevronDown size={15} className="node-carousel-chevron" aria-hidden="true" />
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
+                {nodes.length > 1 && (
+                  <div
+                    className={`scroll-vignette${nodesExpanded ? " is-expanded" : ""}`}
+                    {...nodeEdges}
+                  >
+                    <div
+                      ref={nodeRail}
+                      className={`node-strip${nodesExpanded ? " is-expanded" : ""}`}
+                      aria-label="Status perangkat"
+                    >
+                      {visibleNodes.map((n: LiveNode) => (
+                        <button
+                          key={n.id}
+                          type="button"
+                          aria-pressed={n.id === node?.id}
+                          onClick={() => {
+                            setSelected(n.id);
+                            const next = new URLSearchParams(params);
+                            next.set("node_id", n.id);
+                            setParams(next);
+                          }}
+                        >
+                          <strong>{n.name}</strong>
+                          <NodeStatus node={n} />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {node?.rules && node.rules.length > 0 && (
+                <details className="dashboard-inline-rules">
+                  <summary>
+                    <span>Ambang status {node.name}</span>
+                    <ChevronDown size={16} aria-hidden="true" />
+                  </summary>
+                  <div className="dashboard-inline-rules-grid">
+                    {node.rules.map((r) => (
+                      <div key={r.metric} className="dashboard-rule-chip">
+                        <strong>{metricLabels[r.metric]?.[0] || r.metric}</strong>
+                        <span>
+                          Waspada ≥ {r.high} {r.unit}
+                          {r.danger_high != null ? ` · Bahaya ≥ ${r.danger_high} ${r.unit}` : ""}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </details>
               )}
-            </div>
+            </section>
           )}
 
           <aside data-reveal className={`aero-assist-bar assist-${overallTone}`}>
@@ -523,7 +634,18 @@ export function SensorOverview() {
               </div>
               <div className="assist-copy">
                 <h2>Butuh penjelasan cepat?</h2>
-                <p>Tanyakan kondisi udara, cuaca, lingkungan, atau langkah aman di sekitar {node?.name || "sini"}.</p>
+                <p>Tanyakan kondisi udara, cuaca, atau info gempa di sekitar {node?.name || "sini"}.</p>
+                <div className="assist-quick-prompts" role="group" aria-label="Pertanyaan cepat AERO-BOT">
+                  {quickBotPrompts.map((item) => (
+                    <Link
+                      key={item.label}
+                      className="assist-prompt-chip"
+                      to={`/aerobot?question=${encodeURIComponent(item.q)}`}
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
               </div>
             </div>
             <Link to="/aerobot" className="assist-link">
@@ -531,23 +653,6 @@ export function SensorOverview() {
               <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
           </aside>
-
-          {node?.rules && node.rules.length > 0 && (
-            <details className="insight-disclosure status-method">
-              <summary>
-                <span>Ambang status perangkat</span>
-                <ChevronDown size={17} />
-              </summary>
-              <div className="insight-detail-body">
-                {node.rules.map((r) => (
-                  <p key={r.metric}>
-                    {metricLabels[r.metric]?.[0] || r.metric}: waspada ≥ {r.high} {r.unit}
-                    {r.danger_high != null ? ` · bahaya ≥ ${r.danger_high} ${r.unit}` : ""}
-                  </p>
-                ))}
-              </div>
-            </details>
-          )}
         </>
       )}
     </section>

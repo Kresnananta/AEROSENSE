@@ -23,6 +23,7 @@ import {
 import { MonitoringScope } from "./MonitoringScope";
 import { EsgReportPanel } from "./EsgReportPanel";
 import { NodeRegistration } from "./NodeRegistration";
+import { ThresholdRulesPanel } from "./ThresholdRulesPanel";
 import { SensorHistoryPanel } from "./SensorHistoryPanel";
 import { SensorMapControls, type EventType } from "./SensorMapControls";
 
@@ -103,10 +104,9 @@ export function SensorWorkspace({
   const showToolbar = mode !== "map" && mode !== "nodes";
   const loadHistory =
     mode === "analytics" || mode === "detail" || mode === "report";
-  const loadAlerts =
-    mode === "overview" || mode === "alerts" || mode === "detail" || mode === "report";
+  const loadAlerts = mode === "overview" || mode === "alerts" || mode === "report";
   const showHistory = mode === "analytics" || mode === "detail";
-  const showAlerts = mode === "overview" || mode === "alerts" || mode === "detail";
+  const showAlerts = mode === "overview" || mode === "alerts";
   const dashboard = useLiveData<{
     nodes: LiveNode[];
     refreshed_at: string;
@@ -130,7 +130,7 @@ export function SensorWorkspace({
   const selectedNodeId = id || selected || (mode === "map" ? mapParams.get("node_id") : null);
   const node =
     nodes.find((item) => item.id === selectedNodeId) || (!id ? nodes[0] : undefined);
-  const canAcknowledgeAlerts = node?.role === "admin" || node?.role === "operator";
+  const canAcknowledgeAlerts = ["super_admin", "admin", "operator"].includes(node?.role || "");
   const preferredMetric = Object.keys(metricLabels).find(
     (key) => typeof node?.latest?.metrics[key] === "number",
   );
@@ -464,48 +464,57 @@ export function SensorWorkspace({
                       ))}
                   </div>
                   <p className="hub-footnote">
-                    Pembacaan: {dateLabel(node.latest?.observed_at)}. Debu optik tidak otomatis menjadi PM2.5 tervalidasi.
+                    Pembacaan: {dateLabel(node.latest?.observed_at)}. Debu optik tidak otomatis menjadi PM2.5 tervalidasi.{" "}
+                    <Link
+                      className="insight-text-link"
+                      to={`/alerts?node_id=${encodeURIComponent(node.id)}`}
+                    >
+                      Lihat riwayat peringatan node ini <ArrowUpRight size={14} aria-hidden="true" />
+                    </Link>
                   </p>
                 </>
               )}
               {mode === "nodes" && (
-                <div className="live-table-wrap">
-                  <table className="live-table">
-                    <caption>Perangkat yang dapat Anda akses</caption>
-                    <thead>
-                      <tr>
-                        <th>Node</th>
-                        <th>Lokasi</th>
-                        <th>Pembacaan terakhir</th>
-                        <th>Detail</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {nodes.map((sensor) => (
-                        <tr key={sensor.id}>
-                          <td>
-                            <strong>{sensor.name}</strong>
-                            <NodeStatus node={sensor} />
-                            <small>{sensor.id}</small>
-                          </td>
-                          <td>
-                            {sensor.latitude}, {sensor.longitude}
-                          </td>
-                          <td>{dateLabel(sensor.latest?.observed_at)}</td>
-                          <td>
-                            <Link
-                              to={`/nodes/${encodeURIComponent(sensor.id)}`}
-                              aria-label={`Detail ${sensor.name}`}
-                            >
-                              <span>Lihat sensor</span>
-                              <ArrowUpRight size={15} aria-hidden="true" />
-                            </Link>
-                          </td>
+                <>
+                  <div className="live-table-wrap">
+                    <table className="live-table">
+                      <caption>Perangkat yang dapat Anda akses</caption>
+                      <thead>
+                        <tr>
+                          <th>Node</th>
+                          <th>Lokasi</th>
+                          <th>Pembacaan terakhir</th>
+                          <th>Detail</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                      </thead>
+                      <tbody>
+                        {nodes.map((sensor) => (
+                          <tr key={sensor.id}>
+                            <td>
+                              <strong>{sensor.name}</strong>
+                              <NodeStatus node={sensor} />
+                              <small>{sensor.id}</small>
+                            </td>
+                            <td>
+                              {sensor.latitude}, {sensor.longitude}
+                            </td>
+                            <td>{dateLabel(sensor.latest?.observed_at)}</td>
+                            <td>
+                              <Link
+                                to={`/nodes/${encodeURIComponent(sensor.id)}`}
+                                aria-label={`Detail ${sensor.name}`}
+                              >
+                                <span>Lihat sensor</span>
+                                <ArrowUpRight size={15} aria-hidden="true" />
+                              </Link>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <ThresholdRulesPanel nodes={nodes} onChanged={dashboard.refresh} />
+                </>
               )}
               {mode === "report" && (
                 <>

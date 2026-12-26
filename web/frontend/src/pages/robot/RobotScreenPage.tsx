@@ -8,6 +8,7 @@ import { robotFaceDocument } from "@/lib/robotFaceDocument";
 import { apiRequest } from "@/services/api";
 import { clockOffset } from "../../../../../aerobot/display/screen/timeline.js";
 import { ROBOT_SLOTS, useRobotSlot } from "@/hooks/useRobotSlot";
+import { unlockRobotAudio } from "@/lib/robotSpeech";
 import { MonitoringSelect } from "@/components/shared/MonitoringSelect";
 
 const document = robotFaceDocument(
@@ -28,9 +29,27 @@ export function RobotScreenPage() {
   const [ready, setReady] = useState(false);
   const [active, setActive] = useState(false);
   const [notice, setNotice] = useState("");
+  const lastLocalSyncRef = useRef<{ action: string; at: number }>({ action: "", at: 0 });
   const sendToFrame = (type: "aerobot-receive" | "aerobot-unlock", payload?: unknown) => {
     frame.current?.contentWindow?.postMessage({ type, payload }, "*");
   };
+
+  useEffect(() => {
+    if (!active || !userId || typeof BroadcastChannel === "undefined") return;
+    const ch = new BroadcastChannel("aerosense-robot-face-v1");
+    ch.onmessage = (event: MessageEvent) => {
+      const msg = event.data;
+      if (!msg || msg.kind !== "aerosense-face" || msg.userId !== userId) return;
+      if (["speak", "sleep", "wake", "stop", "expression", "thinking"].includes(msg.action)) {
+        lastLocalSyncRef.current = { action: msg.action, at: Date.now() };
+        // Head screen is strictly visual-only (never plays duplicate audio); drive face + lip-sync envelope
+        const visualEvent = { ...msg, monitorOnly: true, local: false, audio: undefined, audioBase64: undefined };
+        sendToFrame("aerobot-receive", visualEvent);
+      }
+    };
+    return () => ch.close();
+  }, [active, userId]);
+
   useEffect(() => {
     const settings = (event: MessageEvent) => {
       if (
@@ -40,14 +59,9 @@ export function RobotScreenPage() {
       )
         setActive(false);
     };
-    const fullscreen = () => {
-      if (!window.document.fullscreenElement) setActive(false);
-    };
     window.addEventListener("message", settings);
-    window.document.addEventListener("fullscreenchange", fullscreen);
     return () => {
       window.removeEventListener("message", settings);
-      window.document.removeEventListener("fullscreenchange", fullscreen);
     };
   }, []);
   useEffect(() => {
@@ -156,11 +170,18 @@ export function RobotScreenPage() {
             buffer = buffer.slice(end + 2);
             if (packet.startsWith("data: ")) {
               const event = JSON.parse(packet.slice(6));
+              // Skip redundant cloud SSE echo if BroadcastChannel already delivered this exact action < 1.5s ago
+              if (
+                lastLocalSyncRef.current.action === event.action &&
+                Date.now() - lastLocalSyncRef.current.at < 1500
+              ) {
+                continue;
+              }
               if (Number.isFinite(event.start_at)) event.localStartAt = event.start_at - offset;
               clearTimeout(settle);
               if (event.replay && event.action === "sleep") {
                 settle = setTimeout(() => receive({ action: "sleep" }), 5000);
-              } else receive(event);
+              } else receive({ ...event, monitorOnly: true, local: false });
             }
           }
           if (buffer.length > 1600000) throw new Error("Paket layar terlalu besar.");
@@ -238,6 +259,7 @@ export function RobotScreenPage() {
             type="button"
             disabled={!ready}
             onClick={() => {
+              unlockRobotAudio();
               void window.document.documentElement.requestFullscreen?.().catch(() => {});
               sendToFrame("aerobot-unlock");
               setActive(true);

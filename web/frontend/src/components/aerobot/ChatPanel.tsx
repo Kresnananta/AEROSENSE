@@ -17,7 +17,7 @@ import {
   Square,
   Volume2,
 } from "@/components/ui/aeroIcons";
-import { conditionArtUrl } from "@/lib/conditionArt";
+import { AeroMascot } from "@/components/environment/AeroMascot";
 import { chatService } from "@/services/chat.service";
 import { useAuth } from "@/hooks/useAuth";
 import { useLiveData } from "@/hooks/useLiveData";
@@ -251,6 +251,24 @@ export function ChatPanel() {
     busy,
     handsFree.phase,
   ]);
+  useEffect(() => {
+    const userActive =
+      input.trim().length > 0 ||
+      busy ||
+      voice.recording ||
+      voice.transcribing ||
+      voice.speaking ||
+      (handsFree.active && ["recording", "thinking", "speaking"].includes(handsFree.phase));
+    if (userActive) {
+      document.body.dataset.aerobotUserActive = "true";
+    } else {
+      delete document.body.dataset.aerobotUserActive;
+    }
+    return () => {
+      delete document.body.dataset.aerobotUserActive;
+    };
+  }, [input, busy, voice.recording, voice.transcribing, voice.speaking, handsFree.active, handsFree.phase]);
+
   useEffect(() => {
     if ((busy || voice.preparingSpeech) && !handsFree.active) return startProcessingSound();
   }, [busy, voice.preparingSpeech, handsFree.active]);
@@ -633,7 +651,9 @@ export function ChatPanel() {
           {messages.length === 1 && !busy && (
             <div className="chat-welcome">
               <div className="chat-welcome-heading">
-                <img src={conditionArtUrl("partly-cloudy")} width={112} height={112} alt="" decoding="async" />
+                <div className="chat-welcome-mascot">
+                  <AeroMascot pose="welcome" />
+                </div>
                 <h2>Mau tanya apa?</h2>
               </div>
               <div className="chat-suggestions">

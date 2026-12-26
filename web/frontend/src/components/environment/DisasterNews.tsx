@@ -47,9 +47,9 @@ function termasukGempaAtauLongsor(kabar: DisasterItem) {
 type DisasterLockedFilter = "Karhutla" | "Banjir" | "gempa-longsor";
 
 const LOCKED_HEADINGS: Record<DisasterLockedFilter, string> = {
-  Karhutla: "Kabar kebakaran hutan & lahan",
-  Banjir: "Kabar banjir Indonesia",
-  "gempa-longsor": "Kabar gempa & longsor Indonesia",
+  Karhutla: "Kabar seputar kebakaran hutan & lahan Indonesia",
+  Banjir: "Kabar seputar banjir Indonesia",
+  "gempa-longsor": "Kabar seputar gempa & longsor Indonesia",
 };
 
 export function DisasterNews({
@@ -67,7 +67,7 @@ export function DisasterNews({
   const [jenisFilter, setJenisFilter] = useState("Semua");
   const [tampilkanSemua, setTampilkanSemua] = useState(false);
   const activeFilter = lockedFilter ?? jenisFilter;
-  const headingText = lockedFilter ? LOCKED_HEADINGS[lockedFilter] : "Kabar bencana Indonesia";
+  const headingText = lockedFilter ? LOCKED_HEADINGS[lockedFilter] : "Kabar seputar bencana Indonesia";
   const showBmkgLink = !lockedFilter || lockedFilter === "gempa-longsor";
   const kabarTerkait = (data?.items ?? []).filter((kabar) =>
     !termasukGempaAtauLongsor(kabar) || (kabar.kind === "news" && kabar.source === "ANTARA"),
@@ -146,7 +146,7 @@ export function DisasterNews({
             </p>
           )}
           {kabarDitampilkan.length ? (
-            <div className={`disaster-grid ${compact ? "disaster-compact" : ""}`}>
+            <div className={`disaster-grid ${compact ? "disaster-compact" : ""} ${tampilkanSemua ? "is-expanded" : "is-carousel"}`}>
               {kabarDitampilkan.map((kabar) => {
                 const Icon =
                   kabar.type === "Karhutla"
@@ -266,9 +266,25 @@ export function DisasterNews({
                     : `Belum ada kabar ${pilihanFilter.find(({ value }) => value === activeFilter)?.label.toLowerCase()} dalam 7 hari terakhir.`}
             </p>
           )}
-          {kabarTersaring.length > kabarDitampilkan.length && (
-            <button className="disaster-more" onClick={() => setTampilkanSemua(true)}>
-              Lihat kabar lainnya <ChevronDown size={16} />
+          {kabarTersaring.length > (compact ? 2 : 3) && (
+            <button
+              type="button"
+              className="disaster-more"
+              aria-expanded={tampilkanSemua}
+              onClick={() => setTampilkanSemua((v) => !v)}
+            >
+              <span>
+                {tampilkanSemua
+                  ? "Ringkas kabar"
+                  : `Lihat semua (${kabarTersaring.length} kabar)`}
+              </span>
+              <ChevronDown
+                size={16}
+                style={{
+                  transform: tampilkanSemua ? "rotate(180deg)" : undefined,
+                  transition: "transform 200ms cubic-bezier(0.23, 1, 0.32, 1)",
+                }}
+              />
             </button>
           )}
         </>

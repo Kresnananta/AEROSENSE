@@ -23,6 +23,18 @@ body {
   transition: background-color 0.65s ease;
 }
 
+body[data-mood="danger"] #screen {
+  background: #ffd8dc;
+}
+
+body[data-mood="warning"] #screen {
+  background: #fff1cc;
+}
+
+body[data-mood="happy"] #screen {
+  background: #e3f7ff;
+}
+
 body[data-display] {
   background: #000;
 }

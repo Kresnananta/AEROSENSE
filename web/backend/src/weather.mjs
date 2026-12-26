@@ -3,31 +3,32 @@ const fail = (message, status = 400) =>
   Object.assign(new Error(message), { status, publicMessage: message });
 
 const WMO = [
-  [[0], "Cerah", "clear"],
-  [[1], "Cerah berawan", "partly"],
-  [[2], "Berawan sebagian", "partly"],
-  [[3], "Berawan", "cloudy"],
-  [[45, 48], "Berkabut", "fog"],
-  [[51, 53, 55, 56, 57], "Gerimis", "drizzle"],
-  [[61, 66, 80], "Hujan ringan", "rain"],
-  [[63, 81], "Hujan sedang", "rain"],
-  [[65, 67, 82], "Hujan lebat", "heavy-rain"],
-  [[71, 73, 75, 77, 85, 86], "Salju", "cloudy"],
-  [[95], "Hujan petir", "thunder"],
-  [[96, 99], "Hujan petir disertai es", "thunder"],
+  [[0], 0, "Cerah", "clear"],
+  [[1], 1, "Cerah berawan", "partly"],
+  [[2], 2, "Berawan sebagian", "partly"],
+  [[3], 3, "Berawan", "cloudy"],
+  [[45, 48], 45, "Berkabut", "fog"],
+  [[51, 53, 55, 56, 57], 51, "Gerimis", "drizzle"],
+  [[61, 66, 80], 61, "Hujan ringan", "rain"],
+  [[63, 81], 63, "Hujan sedang", "rain"],
+  [[65, 67, 82], 65, "Hujan lebat", "heavy-rain"],
+  [[71, 73, 75, 77, 85, 86], 71, "Salju", "cloudy"],
+  [[95], 95, "Hujan petir", "thunder"],
+  [[96, 99], 96, "Hujan petir disertai es", "thunder"],
 ];
 const RAIN_WMO_CODES = new Set([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82]);
 export function weatherLabel(code) {
   const hit = WMO.find(([codes]) => codes.includes(code));
-  return hit ? { label: hit[1], icon: hit[2] } : { label: "Tidak diketahui", icon: "cloudy" };
+  if (!hit) return { code: code ?? null, label: "Tidak diketahui", icon: "cloudy" };
+  return { code: hit[1], label: hit[2], icon: hit[3] };
 }
 export function weatherLabelFor(code, rainMm) {
-  if ([51, 53, 55, 56, 57].includes(code)) return { label: "Gerimis", icon: "drizzle" };
+  if ([51, 53, 55, 56, 57].includes(code)) return { code: 51, label: "Gerimis", icon: "drizzle" };
   if (RAIN_WMO_CODES.has(code) && Number.isFinite(rainMm) && rainMm > 0) {
-    if (rainMm < 0.5) return { label: "Gerimis", icon: "drizzle" };
-    if (rainMm < 5) return { label: "Hujan ringan", icon: "rain" };
-    if (rainMm < 10) return { label: "Hujan sedang", icon: "rain" };
-    return { label: "Hujan lebat", icon: "heavy-rain" };
+    if (rainMm < 0.5) return { code: 51, label: "Gerimis", icon: "drizzle" };
+    if (rainMm < 5) return { code: 61, label: "Hujan ringan", icon: "rain" };
+    if (rainMm < 10) return { code: 63, label: "Hujan sedang", icon: "rain" };
+    return { code: 65, label: "Hujan lebat", icon: "heavy-rain" };
   }
   return weatherLabel(code);
 }
@@ -45,7 +46,9 @@ export function weatherAlerts(hourly, daily) {
     return `${hourLabel(first)}–${hourLabel(last)}${nextDay ? " besok" : ""}`;
   };
   const thunder = hourly.filter(
-    (h) => h.code >= 95 || (h.cape >= 1500 && (h.rain_chance ?? 0) >= 40),
+    (h) =>
+      h.code >= 95 ||
+      (h.cape >= 2500 && (h.rain_chance ?? 0) >= 75 && (h.rain ?? 0) >= 2),
   );
   if (thunder.length)
     alerts.push({
@@ -110,12 +113,16 @@ export function parseForecast(data, now = Date.now()) {
     return {
       time,
       temperature: round(h.temperature_2m?.[i], 1),
+      humidity: null,
+      wind: null,
+      cloud: null,
       rain_chance: round(h.precipitation_probability?.[i]),
       rain: round(h.precipitation?.[i], 1),
       code: h.weather_code?.[i] ?? null,
       cape: round(h.cape?.[i]),
       gust: round(h.wind_gusts_10m?.[i]),
       is_day: h.is_day?.[i] === 1 ? true : h.is_day?.[i] === 0 ? false : null,
+      source: "Open-Meteo",
       ...weatherLabelFor(h.weather_code?.[i], h.precipitation?.[i]),
     };
   });
@@ -130,11 +137,26 @@ export function parseForecast(data, now = Date.now()) {
     rain_chance: round(d.precipitation_probability_max?.[i]),
     gust: round(d.wind_gusts_10m_max?.[i]),
     uv: round(d.uv_index_max?.[i], 1),
+    source: "Open-Meteo",
   })).filter(({ date }) => date >= local.slice(0, 10));
   return {
     latitude: data.latitude,
     longitude: data.longitude,
     source: "Open-Meteo (model cuaca)",
+    hourly_step: "1h",
+    field_sources: {
+      current: "Open-Meteo",
+      temperature: "Open-Meteo",
+      condition: "Open-Meteo",
+      humidity: "Open-Meteo",
+      wind: "Open-Meteo",
+      cloud: "Open-Meteo",
+      rain: "Open-Meteo",
+      rain_chance: "Open-Meteo",
+      uv: "Open-Meteo",
+      hourly: "Open-Meteo",
+      daily: "Open-Meteo",
+    },
     valid_at: c.time ? c.time + ":00+07:00" : null,
     current: {
       temperature: round(c.temperature_2m, 1),
@@ -254,6 +276,7 @@ const distanceKm = (a, b) => {
 
 export function weatherFacts(outlook, hazards, area, now = Date.now()) {
   const facts = [];
+  const forecastSource = outlook?.field_sources?.hourly === "BMKG" ? "BMKG" : "Open-Meteo";
   const fact = (id, label, value, category = "weather") => ({
     id: "outlook-" + id,
     area_id: area.id || "node",
@@ -263,9 +286,9 @@ export function weatherFacts(outlook, hazards, area, now = Date.now()) {
     value,
     unit: "",
     valid_at: new Date(now).toISOString(),
-    source: "Open-Meteo",
+    source: forecastSource,
     kind: "forecast",
-    spatial_context: `Model di sekitar titik ${area.name || "node"}, terpisah dari sensor AEROSENSE.`,
+    spatial_context: `Prakiraan ${forecastSource} di sekitar titik ${area.name || "node"}, terpisah dari sensor AEROSENSE.`,
     data_origin: "external_api",
     role: "supplementary",
   });
@@ -361,27 +384,62 @@ export function weatherFacts(outlook, hazards, area, now = Date.now()) {
   return facts;
 }
 
+const BMKG_DESC_RULES = [
+  [/petir|kilat|badai/i, { code: 95, icon: "thunder", label: "Hujan petir" }],
+  [/hujan\s*(?:sangat\s*)?lebat|hujan\s*deras/i, { code: 65, icon: "heavy-rain", label: "Hujan lebat" }],
+  [/hujan\s*sedang/i, { code: 63, icon: "rain", label: "Hujan sedang" }],
+  [/gerimis/i, { code: 51, icon: "drizzle", label: "Gerimis" }],
+  [/hujan\s*(?:ringan|lokal)|hujan/i, { code: 61, icon: "rain", label: "Hujan ringan" }],
+  [/kabut|kabur|asap/i, { code: 45, icon: "fog", label: "Berkabut" }],
+  [/berawan\s*tebal/i, { code: 3, icon: "cloudy", label: "Berawan tebal" }],
+  [/cerah\s*berawan/i, { code: 1, icon: "partly", label: "Cerah berawan" }],
+  [/berawan\s*sebagian/i, { code: 2, icon: "partly", label: "Berawan sebagian" }],
+  [/berawan/i, { code: 3, icon: "cloudy", label: "Berawan" }],
+  [/cerah/i, { code: 0, icon: "clear", label: "Cerah" }],
+];
+
 const BMKG_ICON_MAP = {
-  0: { wmo: 0, icon: "clear" },
-  1: { wmo: 1, icon: "partly" },
-  2: { wmo: 2, icon: "partly" },
-  3: { wmo: 3, icon: "cloudy" },
-  4: { wmo: 3, icon: "cloudy" },
-  5: { wmo: 45, icon: "fog" },
-  10: { wmo: 45, icon: "fog" },
-  45: { wmo: 45, icon: "fog" },
-  60: { wmo: 61, icon: "rain" },
-  61: { wmo: 63, icon: "rain" },
-  63: { wmo: 65, icon: "heavy-rain" },
-  80: { wmo: 80, icon: "rain" },
-  95: { wmo: 95, icon: "thunder" },
-  97: { wmo: 95, icon: "thunder" },
+  0: { code: 0, icon: "clear", label: "Cerah" },
+  1: { code: 1, icon: "partly", label: "Cerah berawan" },
+  2: { code: 2, icon: "partly", label: "Berawan sebagian" },
+  3: { code: 3, icon: "cloudy", label: "Berawan" },
+  4: { code: 3, icon: "cloudy", label: "Berawan tebal" },
+  5: { code: 45, icon: "fog", label: "Berkabut" },
+  10: { code: 45, icon: "fog", label: "Berkabut" },
+  45: { code: 45, icon: "fog", label: "Berkabut" },
+  51: { code: 51, icon: "drizzle", label: "Gerimis" },
+  53: { code: 51, icon: "drizzle", label: "Gerimis" },
+  55: { code: 51, icon: "drizzle", label: "Gerimis" },
+  60: { code: 61, icon: "rain", label: "Hujan ringan" },
+  61: { code: 61, icon: "rain", label: "Hujan ringan" },
+  63: { code: 63, icon: "rain", label: "Hujan sedang" },
+  65: { code: 65, icon: "heavy-rain", label: "Hujan lebat" },
+  80: { code: 61, icon: "rain", label: "Hujan ringan" },
+  95: { code: 95, icon: "thunder", label: "Hujan petir" },
+  97: { code: 95, icon: "thunder", label: "Hujan petir" },
 };
+
+export function normalizeBmkgCondition(weatherCode, weatherDesc) {
+  const desc = typeof weatherDesc === "string" ? weatherDesc.trim() : "";
+  if (desc) {
+    const matched = BMKG_DESC_RULES.find(([pattern]) => pattern.test(desc));
+    if (matched) return { ...matched[1] };
+  }
+  const code = Number(weatherCode);
+  if (Number.isFinite(code) && BMKG_ICON_MAP[code]) {
+    return { ...BMKG_ICON_MAP[code] };
+  }
+  const fallback = weatherLabel(code);
+  const sentence = desc
+    ? desc[0].toUpperCase() + desc.slice(1).toLowerCase()
+    : fallback.label;
+  return { code: fallback.code ?? 3, icon: fallback.icon, label: sentence };
+}
 
 const BMKG_ADM4_POINTS = [
   { adm4: "35.78.09.1001", name: "Keputih, Sukolilo", lat: -7.2897274689, lng: 112.8194771976 },
 ];
-const BMKG_MAX_KM = 4;
+const BMKG_MAX_KM = 15;
 
 function pointDistanceKm(lat1, lon1, lat2, lon2) {
   const rad = (d) => (d * Math.PI) / 180;
@@ -408,15 +466,7 @@ function resolveBmkgAdm4(lat, lng) {
 }
 
 function mapBmkgCondition(slot) {
-  const code = Number(slot?.weather);
-  const mapped = BMKG_ICON_MAP[code] || { wmo: 3, icon: "cloudy" };
-  return {
-    code: mapped.wmo,
-    icon: mapped.icon,
-    label: typeof slot?.weather_desc === "string" && slot.weather_desc.trim()
-      ? slot.weather_desc.trim()
-      : weatherLabel(mapped.wmo).label,
-  };
+  return normalizeBmkgCondition(slot?.weather, slot?.weather_desc);
 }
 
 export function parseBmkgForecast(raw, lat, lng, now = Date.now()) {
@@ -450,16 +500,22 @@ export function parseBmkgForecast(raw, lat, lng, now = Date.now()) {
     return {
       time: t,
       temperature: round(Number(s.t), 1),
+      humidity: round(Number(s.hu)),
+      wind: round(Number(s.ws)),
+      cloud: round(Number(s.tcc)),
       rain_chance: null,
-      rain: typeof s.tp === "number" ? round(s.tp, 1) : null,
+      rain: typeof s.tp === "number" && Number.isFinite(s.tp) ? round(s.tp, 1) : null,
       cape: null,
       gust: null,
       is_day: hr >= 6 && hr < 18,
+      source: "BMKG",
       ...mapBmkgCondition(s),
     };
   });
 
-  const hourly = dayHours.slice(0, 24);
+  // BMKG menyediakan slot per 3 jam; 9 slot pertama mencakup ~24 jam ke depan,
+  // sedangkan day_hours menyimpan seluruh prakiraan 3 hari per 3 jam dari BMKG.
+  const hourly = dayHours.slice(0, 9);
   const byDate = new Map();
   for (const s of slots) {
     const date = normTime(s).slice(0, 10);
@@ -476,29 +532,45 @@ export function parseBmkgForecast(raw, lat, lng, now = Date.now()) {
       const temps = list.map((s) => Number(s.t)).filter(Number.isFinite);
       const midSlot = list[Math.floor(list.length / 2)] || list[0];
       const cond = mapBmkgCondition(midSlot);
-      const totalRain = list.reduce((acc, s) => acc + (typeof s.tp === "number" ? s.tp : 0), 0);
+      const rainSamples = list.map((s) => s.tp).filter((v) => typeof v === "number" && Number.isFinite(v));
+      const totalRain = rainSamples.length ? rainSamples.reduce((acc, v) => acc + v, 0) : null;
       return {
         date,
         ...cond,
         max: temps.length ? round(Math.max(...temps), 1) : null,
         min: temps.length ? round(Math.min(...temps), 1) : null,
-        rain: round(totalRain, 1),
+        rain: totalRain != null ? round(totalRain, 1) : null,
         rain_chance: null,
         gust: null,
         uv: null,
+        source: "BMKG",
       };
     });
 
   return {
     latitude: raw?.lokasi?.lat ?? lat,
     longitude: raw?.lokasi?.lon ?? lng,
-    source: "BMKG (prakiraan resmi)",
+    source: "BMKG (prakiraan resmi per 3 jam)",
+    hourly_step: "3h",
+    field_sources: {
+      current: "BMKG",
+      temperature: "BMKG",
+      condition: "BMKG",
+      humidity: "BMKG",
+      wind: "BMKG",
+      cloud: "BMKG",
+      rain: "BMKG",
+      rain_chance: "BMKG",
+      uv: "BMKG",
+      hourly: "BMKG",
+      daily: "BMKG",
+    },
     valid_at: curSlot?.datetime || null,
     current: {
       temperature: round(Number(curSlot?.t), 1),
       feels_like: null,
       humidity: round(Number(curSlot?.hu)),
-      rain: typeof curSlot?.tp === "number" ? round(curSlot.tp, 1) : 0,
+      rain: typeof curSlot?.tp === "number" && Number.isFinite(curSlot.tp) ? round(curSlot.tp, 1) : null,
       cloud: round(Number(curSlot?.tcc)),
       wind: round(Number(curSlot?.ws)),
       wind_direction: round(Number(curSlot?.wd_deg)),
@@ -531,21 +603,40 @@ export function mergeHybridForecast(bmkg, om, reqLat = null, reqLng = null, bmkg
     };
   }
 
+  // Prioritize BMKG official data as primary for current, 3-hourly forecast (up to 3 days),
+  // and daily forecast (days 1-3). Open-Meteo only supplements fields BMKG does not publish
+  // (rain_chance, UV, gusts, feels_like) and days 4-7 beyond BMKG's 3-day horizon.
+  const currentIsWet = ["drizzle", "rain", "heavy-rain", "thunder"].includes(bmkg.current.icon);
   const current = {
     ...om.current,
     ...bmkg.current,
     feels_like: bmkg.current.feels_like ?? om.current.feels_like,
     gust: bmkg.current.gust ?? om.current.gust,
-    rain: bmkg.current.rain ?? om.current.rain,
+    rain: bmkg.current.rain ?? (currentIsWet ? om.current.rain : 0),
   };
 
-  const hourly = om.hourly.length ? om.hourly : bmkg.hourly;
-  const day_hours = om.day_hours?.length ? om.day_hours : bmkg.day_hours;
+  const omByHour = new Map((om.day_hours || om.hourly || []).map((slot) => [slot.time.slice(0, 13), slot]));
+  const useBmkgTimeline = Array.isArray(bmkg.day_hours) && bmkg.day_hours.length > 0;
+  const day_hours = useBmkgTimeline
+    ? bmkg.day_hours.map((slot) => {
+        const ref = omByHour.get(slot.time.slice(0, 13));
+        const slotIsWet = ["drizzle", "rain", "heavy-rain", "thunder"].includes(slot.icon);
+        return {
+          ...slot,
+          rain_chance: slot.rain_chance ?? ref?.rain_chance ?? null,
+          gust: slot.gust ?? ref?.gust ?? null,
+          cape: slot.cape ?? ref?.cape ?? null,
+          rain: slot.rain ?? (slotIsWet ? (ref?.rain ?? null) : 0),
+          source: "BMKG",
+        };
+      })
+    : om.day_hours || om.hourly || [];
+  const hourly = useBmkgTimeline ? day_hours.slice(0, 9) : om.hourly;
 
   const bmkgByDate = new Map(bmkg.daily.map((d) => [d.date, d]));
   const daily = (om.daily.length ? om.daily : bmkg.daily).map((d) => {
     const b = bmkgByDate.get(d.date);
-    if (!b) return d;
+    if (!b) return { ...d, source: "Open-Meteo" };
     return {
       ...d,
       label: b.label || d.label,
@@ -554,13 +645,30 @@ export function mergeHybridForecast(bmkg, om, reqLat = null, reqLng = null, bmkg
       max: b.max ?? d.max,
       min: b.min ?? d.min,
       rain: b.rain ?? d.rain,
+      source: "BMKG",
     };
   });
+
+  const field_sources = {
+    current: "BMKG",
+    temperature: bmkg.current.temperature != null ? "BMKG" : "Open-Meteo",
+    condition: bmkg.current.label ? "BMKG" : "Open-Meteo",
+    humidity: bmkg.current.humidity != null ? "BMKG" : "Open-Meteo",
+    wind: bmkg.current.wind != null ? "BMKG" : "Open-Meteo",
+    cloud: bmkg.current.cloud != null ? "BMKG" : "Open-Meteo",
+    rain: bmkg.current.rain != null ? "BMKG" : "Open-Meteo",
+    rain_chance: "Open-Meteo",
+    uv: "Open-Meteo",
+    hourly: useBmkgTimeline ? "BMKG" : "Open-Meteo",
+    daily: "BMKG",
+  };
 
   return {
     latitude,
     longitude,
-    source: "BMKG (utama) + Open-Meteo (pelengkap)",
+    source: "BMKG (utama per 3 jam & 3 hari) + Open-Meteo (pelengkap)",
+    hourly_step: useBmkgTimeline ? "3h" : "1h",
+    field_sources,
     ...(bmkgMeta ? { bmkg_location: bmkgMeta } : {}),
     valid_at: bmkg.valid_at || om.valid_at,
     current,

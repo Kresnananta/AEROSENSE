@@ -1136,20 +1136,25 @@ select,
 .robot-voice-session {
   position: fixed;
   z-index: 70;
-  bottom: 16px;
+  top: 14px;
+  bottom: auto;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 14px;
   width: max-content;
   max-width: calc(100vw - 32px);
-  padding: 12px 18px;
-  border: 1px solid #c8dbef;
-  border-radius: 24px;
-  background: #fff;
+  padding: 9px 16px;
+  border: 1px solid rgba(200, 219, 239, 0.95);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   color: #173c62;
-  box-shadow: 0 3px 14px #10243b1a;
+  font-size: 0.86rem;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(16, 36, 59, 0.14);
 }
 .robot-voice-session button {
   color: #b3253c;

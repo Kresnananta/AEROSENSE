@@ -21,6 +21,11 @@ export function createPresence({ sleepAfterMs = 30000, staleAfterMs = 3000 } = {
       }
       return null;
     },
+    forceSleep() {
+      awake = false;
+      detected = false;
+      lastObject = null;
+    },
     state(now) {
       const online = lastPacket !== null && now - lastPacket <= staleAfterMs;
       return {

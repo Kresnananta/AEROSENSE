@@ -37,20 +37,29 @@ const FACE = { danger: "danger", warning: "warning", calm: "happy" };
 
 const num = (v, d = 0) => String(Math.round(v * 10 ** d) / 10 ** d).replace(".", ",");
 
+const SPOKEN_METRIC = {
+  pm25_ug_m3: ["PM2 koma 5", "mikrogram per meter kubik"],
+  dust_ug_m3: ["kadar debu halus", "mikrogram per meter kubik"],
+  eco2_ppm: ["karbon dioksida", "ppm"],
+  tvoc_ppb: ["uap gas organik", "ppb"],
+  temperature_c: ["suhu udara", "derajat Celsius"],
+  humidity_pct: ["kelembapan udara", "persen"],
+};
+
 export function moodFor({ latest, rules = [], pm25Validated, slot = 0, now = Date.now() }) {
   const condition = robotCondition({ latest, rules, pm25Validated, now });
   if (!condition) return null;
   const { band, metric, value, category } = condition;
-  const label = metric === "pm25_ug_m3" ? "PM2.5" : "kadar debu";
+  const [label, unit] = SPOKEN_METRIC[metric] || [metric, ""];
   const hooks = HOOKS[band];
   const parts = [
     hooks[slot % hooks.length],
-    `Sensorku membaca ${label} di angka ${num(value, 1)} mikrogram per meter kubik, masuk kategori ${category}.`,
+    `Sensorku membaca ${label} di angka ${num(value, 1)}${unit ? " " + unit : ""}, masuk kategori ${category}.`,
     MEANING[band],
     ACTION[band],
   ];
   const t = latest.metrics?.temperature_c;
-  if (Number.isFinite(t) && t >= 32)
+  if (metric !== "temperature_c" && Number.isFinite(t) && t >= 32)
     parts.push(`Suhunya juga ${num(t, 1)} derajat, jadi minum air putih yang cukup dan cari tempat teduh.`);
   return { band, face: FACE[band], severity: band === "calm" ? null : band, text: parts.join(" ") };
 }

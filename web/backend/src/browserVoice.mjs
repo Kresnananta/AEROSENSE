@@ -95,7 +95,19 @@ export async function transcribeWithFallback(
   throw last;
 }
 
-export function browserVoiceRoutes({ env, user, one, member, rate, rawBody, send, gemini }) {
+export function browserVoiceRoutes({
+  env,
+  user,
+  db,
+  one,
+  filter,
+  member,
+  canUseRobotScreen,
+  rate,
+  rawBody,
+  send,
+  gemini,
+}) {
 
   const audioCache = new Map();
   const pendingAudio = new Map();
@@ -239,6 +251,11 @@ export function browserVoiceRoutes({ env, user, one, member, rate, rawBody, send
     if (input.template_text !== undefined) {
       if (!voiceTemplates.has(input.template_text)) throw fail("Pesan suara tidak tersedia.");
       text = input.template_text;
+    } else if (typeof input.bulletin_text === "string" && input.bulletin_text.trim()) {
+      const roles = db && filter ? await db("ae_members", "user_id=eq." + filter(account.id)) : [];
+      if (!canUseRobotScreen || !roles.some((row) => canUseRobotScreen(row.role)))
+        throw fail("Suara peringatan robot hanya tersedia untuk akun robot, pengelola, atau admin.", 403);
+      text = speechText(cleanText(input.bulletin_text)).slice(0, 600);
     } else if (input.test !== true) {
       if (typeof input.job_id !== "string" || !/^[a-zA-Z0-9_-]{1,80}$/.test(input.job_id))
         throw fail("Pilih jawaban yang akan didengarkan.");

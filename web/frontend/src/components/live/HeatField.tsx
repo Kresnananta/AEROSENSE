@@ -1,10 +1,82 @@
 import { filledGrid, mc, sample, type Grid } from "@/lib/heatGrid";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ImageOverlay, Marker, Pane, useMap } from "react-leaflet";
-import { divIcon, Point, popup, type LayerEvent, type LeafletMouseEvent, type Map as LeafletMap } from "leaflet";
+import {
+  divIcon,
+  GridLayer,
+  Point,
+  popup,
+  type Coords,
+  type DoneCallback,
+  type LayerEvent,
+  type LeafletMouseEvent,
+  type Map as LeafletMap,
+} from "leaflet";
 import { apiRequest } from "@/services/api";
+import { normalizeWeatherLabel } from "@/lib/timeOfDay";
 import referencePoints from "@/lib/indonesiaReferencePoints.json";
+import type { LiveNode } from "@/types/live.types";
 import { HEAT_LAYERS, type HeatLayerKey, type Stop } from "./heatLayers";
+
+function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number) {
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const dLat = rad(lat2 - lat1);
+  const dLng = rad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function nearestFreshSensor(
+  nodes: LiveNode[] | undefined,
+  lat: number,
+  lng: number,
+  metric: "temperature_c" | "pm25_ug_m3",
+  maxKm = 2.5,
+): { node: LiveNode; value: number; observedAt?: string | null } | null {
+  if (!nodes?.length) return null;
+  let best: { node: LiveNode; value: number; observedAt?: string | null; dist: number } | null = null;
+  for (const node of nodes) {
+    if (!Number.isFinite(node.latitude) || !Number.isFinite(node.longitude)) continue;
+    const latest = node.latest;
+    if (!latest || latest.stale || latest.quality?.invalid === true) continue;
+    const val = latest.metrics?.[metric];
+    if (typeof val !== "number" || !Number.isFinite(val)) continue;
+    if (metric === "pm25_ug_m3" && val < 0) continue;
+    const dist = haversineKm(lat, lng, node.latitude, node.longitude);
+    if (dist <= maxKm && (!best || dist < best.dist)) {
+      best = {
+        node,
+        value: val,
+        observedAt: latest.observed_at || latest.received_at || null,
+        dist,
+      };
+    }
+  }
+  return best ? { node: best.node, value: best.value, observedAt: best.observedAt } : null;
+}
+
+function compassArrow(deg: number | null | undefined) {
+  if (deg == null || !Number.isFinite(deg)) return "";
+  const arrows = ["↓", "↙", "←", "↖", "↑", "↗", "→", "↘"];
+  return arrows[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+}
+
+type PointWeatherResponse = {
+  source?: string;
+  valid_at?: string | null;
+  bmkg_location?: { name?: string | null; adm4?: string | null } | null;
+  field_sources?: Record<string, "BMKG" | "Open-Meteo">;
+  current?: {
+    label?: string;
+    rain?: number | null;
+    temperature?: number | null;
+    wind?: number | null;
+    wind_direction?: number | null;
+    cloud?: number | null;
+  };
+};
 
 export type HeatInfo = { source: string; valid_at: string | null; error?: string } | null;
 
@@ -80,7 +152,17 @@ function render(map: LeafletMap, g: Grid, v: number[][], key: HeatLayerKey) {
       ty = gy - i;
     for (let x = 0; x < W; x++) {
       const { gx, rows } = columns[x];
-      const value = interp(rows[Math.max(0, i - 1)], rows[i], rows[i + 1], rows[Math.min(g.rows - 1, i + 2)], ty);
+      let value = interp(rows[Math.max(0, i - 1)], rows[i], rows[i + 1], rows[Math.min(g.rows - 1, i + 2)], ty);
+      if (key === "rain") {
+        const nr = Math.min(g.rows - 1, Math.max(0, Math.round(gy)));
+        const nc = Math.min(g.cols - 1, Math.max(0, Math.round(gx)));
+        const nearestVal = at(nr, nc);
+        if (nearestVal < 0.1) {
+          value = 0;
+        } else {
+          value = Math.min(value, nearestVal);
+        }
+      }
       const alphaRatio = coverage(g, key, value, gy, gx);
       const o = (y * W + x) * 4;
       if (alphaRatio <= 0.01) {
@@ -747,50 +829,642 @@ function quantizeBounds(b: { s: number; w: number; n: number; e: number }) {
 }
 
 
+/* RainViewer real-time Doppler weather radar tile layer (512px discrete 2/0_1 + exact white→blue→purple→dark-blue remapping) */
+type RadarState = { host: string; path: string; tileUrl: string; validAt: string } | null;
+let RADAR_CACHE: { state: RadarState; expires: number } | null = null;
+const RADAR_TILE_CANVAS = new Map<string, Promise<CanvasRenderingContext2D | null>>();
+const RADAR_REMAPPED_CANVAS = new Map<string, Promise<HTMLCanvasElement | null>>();
+
+// Exact discrete Universal Blue stops from RainViewer 2/0_1.png -> target palette:
+// putih-biru -> biru -> ungu -> biru gelap pekat (no cross-gray interpolation artifacts)
+const RV_DISCRETE_STOPS: {
+  src: [number, number, number];
+  dst: [number, number, number, number];
+  intensity: number;
+}[] = [
+  { src: [146, 136, 113], dst: [219, 234, 254, 150], intensity: 0.08 }, // trace -> putih kebiruan lembut
+  { src: [206, 192, 135], dst: [191, 219, 254, 195], intensity: 0.16 }, // gerimis tipis -> putih-biru
+  { src: [136, 221, 238], dst: [147, 197, 253, 230], intensity: 0.28 }, // gerimis / ringan -> biru langit
+  { src: [0, 163, 224],   dst: [59, 130, 246, 244],  intensity: 0.42 }, // hujan ringan -> biru cerah
+  { src: [0, 119, 170],   dst: [37, 99, 235, 250],   intensity: 0.56 }, // hujan sedang -> biru tegas
+  { src: [0, 85, 136],    dst: [99, 102, 241, 252],  intensity: 0.68 }, // sedang-lebat -> indigo
+  { src: [255, 238, 0],   dst: [124, 58, 237, 255],  intensity: 0.78 }, // hujan lebat -> ungu
+  { src: [255, 170, 0],   dst: [76, 29, 149, 255],   intensity: 0.88 }, // sangat lebat -> ungu tua
+  { src: [255, 68, 0],    dst: [30, 27, 75, 255],    intensity: 0.95 }, // deras banget -> dark indigo-blue
+  { src: [193, 0, 0],     dst: [11, 20, 55, 255],    intensity: 1.00 }, // badai ekstrem -> dark blue pekat
+  { src: [255, 102, 255], dst: [11, 20, 55, 255],    intensity: 1.00 }, // hail/extreme magenta -> dark blue pekat
+];
+
+let RV_STOP_LUT: Uint8Array | null = null;
+
+function ensureRainLuts() {
+  if (RV_STOP_LUT) return;
+  const lut = new Uint8Array(32 * 32 * 32);
+  for (let r5 = 0; r5 < 32; r5++) {
+    const r = r5 * 8 + 4;
+    for (let g5 = 0; g5 < 32; g5++) {
+      const g = g5 * 8 + 4;
+      for (let b5 = 0; b5 < 32; b5++) {
+        const b = b5 * 8 + 4;
+        let bestDist = Infinity;
+        let bestIdx = 0;
+        for (let i = 0; i < RV_DISCRETE_STOPS.length; i++) {
+          const [sr, sg, sb] = RV_DISCRETE_STOPS[i].src;
+          const d2 = (r - sr) ** 2 + (g - sg) ** 2 + (b - sb) ** 2;
+          if (d2 < bestDist) {
+            bestDist = d2;
+            bestIdx = i;
+          }
+        }
+        lut[(r5 << 10) | (g5 << 5) | b5] = bestIdx;
+      }
+    }
+  }
+  RV_STOP_LUT = lut;
+}
+
+function rainIntensityFromRgb(r: number, g: number, b: number): number {
+  ensureRainLuts();
+  const idx = RV_STOP_LUT![((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3)];
+  return RV_DISCRETE_STOPS[idx]?.intensity ?? 0;
+}
+
+function loadRadarTileCtx(url: string): Promise<CanvasRenderingContext2D | null> {
+  const existing = RADAR_TILE_CANVAS.get(url);
+  if (existing) return existing;
+  const promise = new Promise<CanvasRenderingContext2D | null>((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = img.naturalWidth || 512;
+        canvas.height = img.naturalHeight || 512;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        if (!ctx) return resolve(null);
+        ctx.drawImage(img, 0, 0);
+        resolve(ctx);
+      } catch {
+        resolve(null);
+      }
+    };
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+  if (RADAR_TILE_CANVAS.size > 48) {
+    const firstKey = RADAR_TILE_CANVAS.keys().next().value;
+    if (firstKey) RADAR_TILE_CANVAS.delete(firstKey);
+  }
+  RADAR_TILE_CANVAS.set(url, promise);
+  return promise;
+}
+
+function loadRemappedRadarCanvas(url: string): Promise<HTMLCanvasElement | null> {
+  const existing = RADAR_REMAPPED_CANVAS.get(url);
+  if (existing) return existing;
+  const promise = loadRadarTileCtx(url).then((srcCtx) => {
+    if (!srcCtx) return null;
+    ensureRainLuts();
+    const w = srcCtx.canvas.width || 512;
+    const h = srcCtx.canvas.height || 512;
+    const rawOut = document.createElement("canvas");
+    rawOut.width = w;
+    rawOut.height = h;
+    const rawCtx = rawOut.getContext("2d");
+    if (!rawCtx) return null;
+    try {
+      const imgData = srcCtx.getImageData(0, 0, w, h);
+      const d = imgData.data;
+      const stopLut = RV_STOP_LUT!;
+      for (let i = 0; i < d.length; i += 4) {
+        const a = d[i + 3];
+        if (a < 20) {
+          d[i + 3] = 0;
+          continue;
+        }
+        const stopIdx = stopLut[((d[i] >> 3) << 10) | ((d[i + 1] >> 3) << 5) | (d[i + 2] >> 3)];
+        const [dr, dg, db, da] = RV_DISCRETE_STOPS[stopIdx].dst;
+        d[i] = dr;
+        d[i + 1] = dg;
+        d[i + 2] = db;
+        d[i + 3] = da;
+      }
+      rawCtx.putImageData(imgData, 0, 0);
+      // Smooth once in our target white->blue->purple->navy space (zero hollow edges)
+      const smoothOut = document.createElement("canvas");
+      smoothOut.width = w;
+      smoothOut.height = h;
+      const smoothCtx = smoothOut.getContext("2d");
+      if (!smoothCtx) return rawOut;
+      smoothCtx.filter = "blur(1.2px)";
+      smoothCtx.drawImage(rawOut, 0, 0);
+      smoothCtx.filter = "none";
+      return smoothOut;
+    } catch {
+      return srcCtx.canvas;
+    }
+  });
+  if (RADAR_REMAPPED_CANVAS.size > 48) {
+    const firstKey = RADAR_REMAPPED_CANVAS.keys().next().value;
+    if (firstKey) RADAR_REMAPPED_CANVAS.delete(firstKey);
+  }
+  RADAR_REMAPPED_CANVAS.set(url, promise);
+  return promise;
+}
+
+async function readRadarAt(
+  radar: NonNullable<RadarState>,
+  lat: number,
+  lng: number,
+): Promise<{ raining: boolean; label: string } | null> {
+  const z = 7;
+  const n = 2 ** z;
+  const xFloat = ((lng + 180) / 360) * n;
+  const latRad = (lat * Math.PI) / 180;
+  const yFloat = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
+  const tx = Math.floor(xFloat);
+  const ty = Math.floor(yFloat);
+  const tileUrl = `${radar.host}${radar.path}/512/${z}/${tx}/${ty}/2/0_1.png`;
+  const ctx = await loadRadarTileCtx(tileUrl);
+  if (!ctx) return null;
+  const size = ctx.canvas.width || 512;
+  const px = Math.min(size - 1, Math.max(0, Math.floor((xFloat - tx) * size)));
+  const py = Math.min(size - 1, Math.max(0, Math.floor((yFloat - ty) * size)));
+  try {
+    const [r, g, b, a] = ctx.getImageData(px, py, 1, 1).data;
+    if (a < 20) return { raining: false, label: "Tidak ada hujan (radar)" };
+    const t = rainIntensityFromRgb(r, g, b);
+    if (t <= 0.1) return { raining: false, label: "Awan tipis / belum hujan (radar)" };
+    if (t < 0.30) return { raining: true, label: "Gerimis / hujan sangat ringan" };
+    if (t < 0.56) return { raining: true, label: "Hujan ringan" };
+    if (t < 0.72) return { raining: true, label: "Hujan sedang" };
+    if (t < 0.90) return { raining: true, label: "Hujan lebat" };
+    return { raining: true, label: "Hujan sangat lebat / badai" };
+  } catch {
+    return null;
+  }
+}
+
+function RainRadarLayer({
+  onInfo,
+  onScope,
+}: {
+  onInfo: (i: HeatInfo) => void;
+  onScope: (scope: HeatScope) => void;
+}) {
+  const map = useMap();
+  const [radar, setRadar] = useState<RadarState>(() =>
+    RADAR_CACHE && RADAR_CACHE.expires > Date.now() ? RADAR_CACHE.state : null,
+  );
+  const radarRef = useRef<RadarState>(radar);
+  radarRef.current = radar;
+  const infoRef = useRef(onInfo);
+  infoRef.current = onInfo;
+  const clickPopup = useMemo(() => popup({ className: "heat-inspection", minWidth: 200, maxWidth: 280 }), []);
+
+  useEffect(() => () => { clickPopup.remove(); }, [clickPopup]);
+
+  useEffect(() => {
+    const container = map.getContainer();
+    const syncBlur = () => {
+      const z = map.getZoom();
+      const px = z <= 7 ? 0 : z === 8 ? 0.6 : z === 9 ? 1.6 : z === 10 ? 3.2 : z === 11 ? 5 : 6.8;
+      container.style.setProperty("--radar-blur", `${px}px`);
+    };
+    syncBlur();
+    map.on("zoomend", syncBlur);
+    return () => {
+      map.off("zoomend", syncBlur);
+      container.style.removeProperty("--radar-blur");
+    };
+  }, [map]);
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    let controller: AbortController | null = null;
+    const cancel = () => {
+      clearTimeout(timer);
+      controller?.abort();
+      controller = null;
+    };
+    const onMapClick = ({ latlng, originalEvent }: LeafletMouseEvent) => {
+      if (
+        originalEvent.target instanceof Element &&
+        originalEvent.target.closest(".leaflet-interactive, .aerosense-map-marker, .leaflet-control, .leaflet-popup")
+      ) {
+        return;
+      }
+      cancel();
+      timer = setTimeout(async () => {
+        const pos: [number, number] = [latlng.lat, latlng.lng];
+        const loadingCard = document.createElement("div");
+        const lt = document.createElement("strong");
+        lt.textContent = "Titik pada peta";
+        const lp = document.createElement("p");
+        lp.textContent = "Membaca radar & prakiraan…";
+        loadingCard.append(lt, lp);
+        clickPopup.setLatLng(pos).setContent(loadingCard).openOn(map);
+
+        controller = new AbortController();
+        const currentRadar = radarRef.current;
+        try {
+          const [radarRead, wx] = await Promise.all([
+            currentRadar ? readRadarAt(currentRadar, latlng.lat, latlng.lng) : Promise.resolve(null),
+            apiRequest<PointWeatherResponse>(
+              `/v1/weather?lat=${latlng.lat.toFixed(4)}&lng=${latlng.lng.toFixed(4)}`,
+              { signal: controller.signal },
+              false,
+            ).catch(() => null),
+          ]);
+          if (controller.signal.aborted) return;
+          const cur = wx?.current;
+          const tempC =
+            typeof cur?.temperature === "number" && Number.isFinite(cur.temperature)
+              ? Math.round(cur.temperature)
+              : null;
+          const wxSource =
+            wx?.field_sources?.condition ||
+            wx?.field_sources?.current ||
+            (/bmkg/i.test(wx?.source || "") ? "BMKG" : "Open-Meteo");
+          const bmkgPlace = wxSource === "BMKG" && wx?.bmkg_location?.name ? ` · ${wx.bmkg_location.name}` : "";
+          const normCurLabel = cur?.label ? normalizeWeatherLabel(cur.label) : "";
+
+          const card = document.createElement("div");
+          const title = document.createElement("strong");
+          title.textContent = radarRead ? radarRead.label : normCurLabel || "Pantauan hujan";
+
+          const radarMeta = document.createElement("small");
+          radarMeta.className = "heat-popup-meta";
+          const radarTime = modelTime(currentRadar?.validAt);
+          radarMeta.textContent = ["Sumber radar: RainViewer (jaringan radar BMKG)", radarTime]
+            .filter(Boolean)
+            .join(" · ");
+
+          const val = document.createElement("p");
+          if (normCurLabel || tempC != null) {
+            val.textContent = [
+              "Prakiraan titik:",
+              [normCurLabel, tempC != null ? `${tempC}°C` : ""].filter(Boolean).join(" · "),
+            ].join(" ");
+          } else {
+            val.textContent = radarRead?.raining
+              ? "Terdeteksi pantulan awan hujan di radar Doppler."
+              : "Tidak terdeteksi pantulan hujan pada radar.";
+          }
+
+          const detail = document.createElement("small");
+          const wxTime = modelTime(wx?.valid_at);
+          detail.textContent = wx
+            ? [`Sumber prakiraan: ${wxSource}${bmkgPlace}`, wxTime].filter(Boolean).join(" · ")
+            : radarTime;
+
+          card.append(title, radarMeta, val, detail);
+          clickPopup.setLatLng(pos).setContent(card).openOn(map);
+        } catch {
+          if (controller?.signal.aborted) return;
+          const errCard = document.createElement("div");
+          const et = document.createElement("strong");
+          et.textContent = "Titik pada peta";
+          const ep = document.createElement("p");
+          ep.textContent = "Data hujan titik ini sementara belum tersedia.";
+          errCard.append(et, ep);
+          clickPopup.setLatLng(pos).setContent(errCard).openOn(map);
+        }
+      }, 220);
+    };
+    map.on("click", onMapClick);
+    map.on("dblclick movestart", cancel);
+    return () => {
+      cancel();
+      map.off("click", onMapClick);
+      map.off("dblclick movestart", cancel);
+    };
+  }, [clickPopup, map]);
+
+  useEffect(() => {
+    let active = true;
+    onScope("detail");
+
+    const loadRadar = async (force = false) => {
+      if (!force && RADAR_CACHE && RADAR_CACHE.expires > Date.now() && RADAR_CACHE.state) {
+        if (!active) return;
+        setRadar(RADAR_CACHE.state);
+        infoRef.current({
+          source: "RainViewer (komposit radar hujan, pembaruan tiap ~10 menit)",
+          valid_at: RADAR_CACHE.state.validAt,
+        });
+        return;
+      }
+      try {
+        const res = await fetch("https://api.rainviewer.com/public/weather-maps.json", {
+          cache: "no-store",
+        });
+        if (!res.ok) throw new Error("Gagal memuat radar hujan.");
+        const data = (await res.json()) as {
+          host?: string;
+          radar?: { past?: { time: number; path: string }[] };
+        };
+        const past = data?.radar?.past;
+        const latest = Array.isArray(past) && past.length ? past[past.length - 1] : null;
+        if (!data?.host || !latest?.path) throw new Error("Frame radar hujan belum tersedia.");
+        const next: RadarState = {
+          host: data.host,
+          path: latest.path,
+          tileUrl: `${data.host}${latest.path}/512/{z}/{x}/{y}/2/0_1.png`,
+          validAt: new Date(latest.time * 1000).toISOString(),
+        };
+        const changed = radarRef.current?.path !== next.path;
+        RADAR_CACHE = { state: next, expires: Date.now() + 60_000 };
+        if (changed) {
+          RADAR_TILE_CANVAS.clear();
+          RADAR_REMAPPED_CANVAS.clear();
+        }
+        if (!active) return;
+        if (changed || !radarRef.current) {
+          setRadar(next);
+        }
+        infoRef.current({
+          source: "RainViewer (komposit radar hujan, pembaruan tiap ~10 menit)",
+          valid_at: next.validAt,
+        });
+      } catch (e) {
+        if (!active) return;
+        infoRef.current({
+          source: "RainViewer (radar hujan)",
+          valid_at: null,
+          error: e instanceof Error ? e.message : "Radar hujan sementara belum tersedia.",
+        });
+      }
+    };
+
+    void loadRadar(false);
+    const interval = setInterval(() => {
+      void loadRadar(true);
+    }, 60_000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void loadRadar(true);
+    };
+    const onOnline = () => void loadRadar(true);
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("online", onOnline);
+    return () => {
+      active = false;
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("online", onOnline);
+    };
+  }, [onScope]);
+
+  useEffect(() => {
+    if (!radar) return;
+    const host = radar.host;
+    const path = radar.path;
+    const MAX_NATIVE_Z = 7;
+
+    class RecoloredRadarGrid extends GridLayer {
+      createTile(coords: Coords, done: DoneCallback): HTMLElement {
+        const tile = document.createElement("canvas");
+        const size = this.getTileSize();
+        tile.width = size.x;
+        tile.height = size.y;
+        const ctx = tile.getContext("2d");
+        if (!ctx) {
+          done(undefined, tile);
+          return tile;
+        }
+        const z = coords.z;
+        const srcZ = Math.min(z, MAX_NATIVE_Z);
+        const factor = 2 ** (z - srcZ);
+        const srcX = Math.floor(coords.x / factor);
+        const srcY = Math.floor(coords.y / factor);
+        const maxTile = 2 ** srcZ;
+        if (srcX < 0 || srcY < 0 || srcX >= maxTile || srcY >= maxTile) {
+          done(undefined, tile);
+          return tile;
+        }
+        const url = `${host}${path}/512/${srcZ}/${srcX}/${srcY}/2/0_1.png`;
+        void loadRemappedRadarCanvas(url).then((srcCanvas) => {
+          if (srcCanvas) {
+            const sw = srcCanvas.width / factor;
+            const sh = srcCanvas.height / factor;
+            const sx = (coords.x - srcX * factor) * sw;
+            const sy = (coords.y - srcY * factor) * sh;
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = "high";
+            ctx.drawImage(srcCanvas, sx, sy, sw, sh, 0, 0, size.x, size.y);
+          }
+          done(undefined, tile);
+        });
+        return tile;
+      }
+    }
+
+    const layer = new RecoloredRadarGrid({
+      pane: "heatPane",
+      className: "rain-radar-hd",
+      opacity: 0.86,
+      tileSize: 256,
+      maxZoom: 18,
+      attribution: "Radar hujan &copy; RainViewer",
+    });
+    layer.addTo(map);
+    return () => {
+      layer.remove();
+    };
+  }, [map, radar]);
+
+  return null;
+}
+
 /* aer-sensor-anchor-priority */
 void heatCacheKey;
 export function HeatField({
   layer,
+  nodes,
   onInfo,
   onScope,
 }: {
   layer: HeatLayerKey;
+  nodes?: LiveNode[];
+  onInfo: (i: HeatInfo) => void;
+  onScope: (scope: HeatScope) => void;
+}) {
+  if (layer === "rain") {
+    return <RainRadarLayer onInfo={onInfo} onScope={onScope} />;
+  }
+  return <GridHeatField layer={layer} nodes={nodes} onInfo={onInfo} onScope={onScope} />;
+}
+
+function buildOverlayStack(cache: CachedField[], active: CachedField | null): CachedField[] {
+  const byStep = new Map<number, CachedField>();
+  const candidates = active ? [active, ...cache] : [...cache];
+  for (const item of candidates) {
+    if (!item || (!isHeatEntryFresh(item) && item !== active)) continue;
+    const stepKey = Math.round(item.field.g.step * 100);
+    if (!byStep.has(stepKey)) byStep.set(stepKey, item);
+  }
+  return [...byStep.values()]
+    .sort((a, b) => b.field.g.step - a.field.g.step)
+    .slice(0, 4);
+}
+
+function finestFieldFor(stack: CachedField[], lat: number, lng: number, fallback: CachedField | null): Field | null {
+  for (let i = stack.length - 1; i >= 0; i--) {
+    const [[s, w], [n, e]] = stack[i].overlay.bounds;
+    if (lat >= s && lat <= n && lng >= w && lng <= e) return stack[i].field;
+  }
+  return fallback?.field ?? null;
+}
+
+function GridHeatField({
+  layer,
+  nodes,
+  onInfo,
+  onScope,
+}: {
+  layer: HeatLayerKey;
+  nodes?: LiveNode[];
   onInfo: (i: HeatInfo) => void;
   onScope: (scope: HeatScope) => void;
 }) {
   const map = useMap();
   const [snapshot, setSnapshot] = useState<CachedField | null>(null);
+  const [overlayStack, setOverlayStack] = useState<CachedField[]>([]);
   const [labels, setLabels] = useState<Label[]>([]);
-  const readingPopup = useMemo(() => popup({ className: "heat-inspection", minWidth: 180, maxWidth: 264 }), []);
+  const readingPopup = useMemo(() => popup({ className: "heat-inspection", minWidth: 196, maxWidth: 280 }), []);
+  const inspectAbortRef = useRef<AbortController | null>(null);
+  const nodesRef = useRef(nodes);
+  nodesRef.current = nodes;
+
+  const renderPopupCard = useCallback(
+    (position: [number, number], heading: string, valueText: string, sourceText: string, fromKeyboard = false) => {
+      const card = document.createElement("div");
+      const title = document.createElement("strong");
+      title.textContent = heading;
+      const value = document.createElement("p");
+      value.textContent = valueText;
+      const detail = document.createElement("small");
+      detail.textContent = sourceText;
+      card.append(title, value, detail);
+      readingPopup.setLatLng(position).setContent(card).openOn(map);
+      if (fromKeyboard) readingPopup.getElement()?.querySelector<HTMLElement>(".leaflet-popup-close-button")?.focus();
+    },
+    [map, readingPopup],
+  );
+
   const inspect = useCallback((position: [number, number], name = "Titik pada peta", fromKeyboard = false) => {
-    if (!snapshot) return;
-    const { field } = snapshot;
+    inspectAbortRef.current?.abort();
+    inspectAbortRef.current = null;
+
+    const [lat, lng] = position;
     const cfg = HEAT_LAYERS[layer];
-    const reading = weatherPoint(field, layer, map.latLngToContainerPoint(position), position, name);
-    const card = document.createElement("div");
-    const title = document.createElement("strong");
-    title.textContent = name;
-    card.append(title);
 
-    const value = document.createElement("p");
-    if (!reading) value.textContent = "Estimasi model belum tersedia di titik ini.";
-    else if (layer === "cloud") {
-      const [first, second] = reading.text.split(" · ");
-      value.textContent = second ? `${first} km/jam · ${second} awan` : `${first} awan`;
-    } else {
-      const unit = layer === "temperature" ? "C" : " " + cfg.unit;
-      value.textContent = cfg.label + " " + reading.text + unit;
+    // 1. Prioritize live physical AEROSENSE sensor node for PM2.5 & Suhu within 2.5 km.
+    if (layer === "pm25" || layer === "temperature") {
+      const metric = layer === "pm25" ? "pm25_ug_m3" : "temperature_c";
+      const sensorHit = nearestFreshSensor(nodesRef.current, lat, lng, metric, 2.5);
+      if (sensorHit) {
+        const formatted = sensorHit.value.toLocaleString("id-ID", { maximumFractionDigits: 1 });
+        const valueText =
+          layer === "pm25" ? `PM2.5 ${formatted} µg/m³` : `Suhu ${formatted}°C`;
+        const srcTime = modelTime(sensorHit.observedAt);
+        const sourceText = [`Sumber: Sensor fisik AEROSENSE (${sensorHit.node.name})`, srcTime]
+          .filter(Boolean)
+          .join(" · ");
+        renderPopupCard(position, sensorHit.node.name, valueText, sourceText, fromKeyboard);
+        return;
+      }
     }
-    card.append(value);
 
-    const detail = document.createElement("small");
-    const time = modelTime(field.g.valid_at);
-    detail.textContent = ["Estimasi model (Open-Meteo)", field.g.source, time].filter(Boolean).join(" · ");
-    card.append(detail);
-    readingPopup.setLatLng(position).setContent(card).openOn(map);
-    if (fromKeyboard) readingPopup.getElement()?.querySelector<HTMLElement>(".leaflet-popup-close-button")?.focus();
-  }, [layer, map, readingPopup, snapshot]);
-  useEffect(() => () => { readingPopup.remove(); }, [readingPopup]);
+    // 2. Render instant Open-Meteo grid reading (single-source labeled), then upgrade to BMKG for temperature/cloud!
+    const field = finestFieldFor(overlayStack, lat, lng, snapshot);
+    const reading = field ? weatherPoint(field, layer, map.latLngToContainerPoint(position), position, name) : null;
+    const gridTime = modelTime(field?.g.valid_at);
+
+    const gridValueText = !reading
+      ? "Data belum tersedia di titik ini."
+      : layer === "cloud"
+        ? (() => {
+            const [first, second] = reading.text.split(" · ");
+            return second ? `${first} km/jam · ${second} awan` : `${first} awan`;
+          })()
+        : `${cfg.label} ${reading.text}${layer === "temperature" ? "C" : " " + cfg.unit}`;
+
+    const gridSourceLabel =
+      layer === "pm25"
+        ? "Sumber: Open-Meteo CAMS (estimasi wilayah, di luar node)"
+        : "Sumber: Open-Meteo (model wilayah)";
+
+    renderPopupCard(
+      position,
+      name,
+      gridValueText,
+      [gridSourceLabel, gridTime].filter(Boolean).join(" · "),
+      fromKeyboard,
+    );
+
+    // 3. For Suhu and Awan & Angin, query BMKG-first point forecast and replace popup with exact BMKG reading when covered.
+    if (layer === "temperature" || layer === "cloud") {
+      const controller = new AbortController();
+      inspectAbortRef.current = controller;
+      void apiRequest<PointWeatherResponse>(
+        `/v1/weather?lat=${lat.toFixed(4)}&lng=${lng.toFixed(4)}`,
+        { signal: controller.signal },
+        false,
+      )
+        .then((wx) => {
+          if (controller.signal.aborted || !wx?.current) return;
+          const srcKey = layer === "temperature" ? "temperature" : "wind";
+          const actualSource =
+            wx.field_sources?.[srcKey] ||
+            wx.field_sources?.current ||
+            (/bmkg/i.test(wx.source || "") ? "BMKG" : "Open-Meteo");
+          if (actualSource !== "BMKG") return;
+
+          const bmkgHeading =
+            name !== "Titik pada peta"
+              ? name
+              : wx.bmkg_location?.name
+                ? `Kel. ${wx.bmkg_location.name}`
+                : "Titik pada peta";
+          const wxTime = modelTime(wx.valid_at);
+
+          if (layer === "temperature" && typeof wx.current.temperature === "number" && Number.isFinite(wx.current.temperature)) {
+            const cond = wx.current.label ? ` · ${normalizeWeatherLabel(wx.current.label)}` : "";
+            renderPopupCard(
+              position,
+              bmkgHeading,
+              `Suhu ${Math.round(wx.current.temperature)}°C${cond}`,
+              ["Sumber: BMKG (prakiraan resmi)", wxTime].filter(Boolean).join(" · "),
+              fromKeyboard,
+            );
+          } else if (layer === "cloud") {
+            const parts: string[] = [];
+            if (typeof wx.current.wind === "number" && Number.isFinite(wx.current.wind)) {
+              const dir = compassArrow(wx.current.wind_direction);
+              parts.push(`${Math.round(wx.current.wind)} km/jam${dir ? " " + dir : ""}`);
+            }
+            if (typeof wx.current.cloud === "number" && Number.isFinite(wx.current.cloud)) {
+              parts.push(`${Math.round(wx.current.cloud)}% awan`);
+            }
+            if (parts.length) {
+              renderPopupCard(
+                position,
+                bmkgHeading,
+                parts.join(" · "),
+                ["Sumber: BMKG (prakiraan resmi)", wxTime].filter(Boolean).join(" · "),
+                fromKeyboard,
+              );
+            }
+          }
+        })
+        .catch(() => {});
+    }
+  }, [layer, map, overlayStack, renderPopupCard, snapshot]);
+  useEffect(() => () => {
+    inspectAbortRef.current?.abort();
+    readingPopup.remove();
+  }, [readingPopup]);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
     const cancel = () => clearTimeout(timer);
@@ -821,6 +1495,7 @@ export function HeatField({
     let pending: { controller: AbortController; bounds: Overlay["bounds"]; zoom: number } | null = null;
     let timer: ReturnType<typeof setTimeout>;
     setSnapshot(null);
+    setOverlayStack([]);
     info.current(null);
     setLabels([]);
 
@@ -845,6 +1520,8 @@ export function HeatField({
     };
     const show = (entry: CachedField) => {
       remember(entry);
+      const nextStack = buildOverlayStack(cache, entry);
+      setOverlayStack(nextStack);
       if (active === entry && !failed) return;
       active = entry;
       failed = false;
@@ -1037,9 +1714,15 @@ export function HeatField({
     <>
       {snapshot?.field.uv && <WindParticles field={snapshot.field} />}
       {snapshot && layer === "rain" && <RainParticles field={snapshot.field} />}
-      {snapshot && (
-        <ImageOverlay url={snapshot.overlay.url} bounds={snapshot.overlay.bounds} interactive={false} pane="heatPane" />
-      )}
+      {overlayStack.map((item) => (
+        <ImageOverlay
+          key={item.cacheKey}
+          url={item.overlay.url}
+          bounds={item.overlay.bounds}
+          interactive={false}
+          pane="heatPane"
+        />
+      ))}
       <Pane name={VALUE_PANE} style={{ zIndex: 500, pointerEvents: "none" }}>
         {labels.map((l) => (
           <Marker
@@ -1064,7 +1747,9 @@ export function HeatLegend({ layer, info, scope }: { layer: HeatLayerKey; info: 
     .join(", ");
   const time = modelTime(info?.valid_at);
   const estimate = info?.source
-    ? `${info.source}${time ? " · " + time : ""}. Estimasi model di ${scope === "detail" ? "titik label" : "titik acuan wilayah"}.`
+    ? layer === "rain"
+      ? `${info.source}${time ? " · Frame " + time : ""}.`
+      : `${info.source}${time ? " · " + time : ""}. Estimasi model di ${scope === "detail" ? "titik label" : "titik acuan wilayah"}.`
     : "";
   return (
     <div className="heat-legend" role="group" aria-label={l.label + " · " + l.unit}>

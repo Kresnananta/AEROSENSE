@@ -209,6 +209,39 @@
   line-height: 1.7;
   margin-bottom: 16px;
 }
+.threshold-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.threshold-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid #c5daf0;
+  background: #f4f9ff;
+  color: #173d63;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+.threshold-reset-btn:hover:not(:disabled) {
+  background: #e6f2ff;
+  border-color: #7eb4ec;
+}
+.threshold-reset-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.threshold-reset-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
 .management-side {
   display: grid;
   gap: 20px;

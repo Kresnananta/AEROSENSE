@@ -33,6 +33,36 @@ function renderIcon(
 }
 
 export function Activity(props: IconProps) { return renderIcon(props, environmentGlyphs.quake, "M4 13l3-4 3 1 4-5 6 7L17 15l-4-2-3 3Z"); }
+export function AeroBotFace({ size = 24, className, ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className ? "aero-icon " + className : "aero-icon"}
+      aria-hidden="true"
+      focusable="false"
+      {...props}
+    >
+      {/* Subtle visor fill */}
+      <rect x="7.3" y="9.8" width="9.4" height="6.4" rx="3.1" fill="currentColor" fillOpacity=".15" stroke="none" />
+      {/* Falcon-bot head silhouette with top crest */}
+      <path d="M5.5 11.4c0-3.4 2.4-5.4 5.5-6.6.4-.15.85.18.78.64l-.16 1c.95-.55 1.85-.82 2.45-.58.42.17.52.72.24 1.38 2.45.75 4.19 2.35 4.19 4.56v1.8c0 3.7-2.9 6.3-6.5 6.3s-6.5-2.6-6.5-6.3v-2.2Z" />
+      {/* Ear-pods */}
+      <path d="M5.4 11.4H4a1.4 1.4 0 0 0-1.4 1.4v1.7A1.4 1.4 0 0 0 4 15.9h1.4M18.6 11.4H20a1.4 1.4 0 0 1 1.4 1.4v1.7a1.4 1.4 0 0 1-1.4 1.4h-1.4" />
+      {/* Expressive eyes */}
+      <rect x="9.1" y="11.4" width="1.75" height="2.7" rx="0.85" fill="currentColor" stroke="none" />
+      <rect x="13.15" y="11.4" width="1.75" height="2.7" rx="0.85" fill="currentColor" stroke="none" />
+      {/* Small falcon beak */}
+      <path d="M10.7 15.2 12 16.8l1.3-1.6" />
+    </svg>
+  );
+}
 export function ArrowRight(props: IconProps) { return renderIcon(props, "M4 12h15m-5.5-5.5L19 12l-5.5 5.5"); }
 export function ArrowUp(props: IconProps) { return renderIcon(props, "M12 20V4m-5.5 5.5L12 4l5.5 5.5"); }
 export function ArrowUpRight(props: IconProps) { return renderIcon(props, "M5.5 18.5 18.5 5.5m-8 0h8v8"); }
@@ -217,6 +247,9 @@ export function Tornado(props: IconProps) {
   );
 }
 export function TriangleAlert(props: IconProps) { return renderIcon(props, "m11 4.6-8.1 14a1.2 1.2 0 0 0 1 1.8h16.2a1.2 1.2 0 0 0 1-1.8L13 4.6a1.2 1.2 0 0 0-2 0ZM12 9.4v4.8m0 3.2v.1"); }
+export function Trash2(props: IconProps) {
+  return renderIcon(props, "M4 7h16M9.5 7V4.8c0-.5.4-.8.9-.8h3.2c.5 0 .9.3.9.8V7m-8 0 1 12.2c.1.7.7 1.3 1.4 1.3h6.2c.7 0 1.3-.6 1.4-1.3L17.5 7M10 11v5.5M14 11v5.5");
+}
 export function Umbrella(props: IconProps) {
   return renderIcon(props,
     "M3 12.2a9 9 0 0 1 18 0c-2-1.2-4-1.2-6 0-2-1.2-4-1.2-6 0-2-1.2-4-1.2-6 0Zm9-1v7a1.8 1.8 0 1 0 3.6 0M12 2.5v1", "M12 3.5a9 9 0 0 0-9 8.7c2-1.2 4-1.2 6 0 0-4.3 1.4-7 3-8.7Z",

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { MonitoringSelect } from "@/components/shared/MonitoringSelect";
 import { Link, useSearchParams } from "react-router-dom";
 import {
@@ -6,7 +6,6 @@ import {
   Wind,
   Flame,
   Activity,
-  Waves,
   RefreshCw,
   ArrowUpRight,
   ArrowRight,
@@ -19,13 +18,10 @@ import {
 import { useLiveData } from "@/hooks/useLiveData";
 import { useGsapReveal } from "@/hooks/useGsapReveal";
 import { WeatherOutlook, QuakeHazardPanel } from "@/components/weather/WeatherOutlook";
-import { FireHazardPanel } from "./FireHazardPanel";
 import { useScrollEdges } from "@/hooks/useScrollEdges";
 import { useDayPeriod } from "@/hooks/useDayPeriod";
 import { useAuth } from "@/hooks/useAuth";
 import { DataState } from "@/components/shared/DataState";
-import { DisasterNews } from "@/components/environment/DisasterNews";
-import { SensorHistoryPanel } from "@/components/live/SensorHistoryPanel";
 import {
   dateLabel,
   type EnvironmentResponse,
@@ -37,15 +33,35 @@ import { Atmosphere, ConditionScene } from "@/components/environment/ConditionSc
 import {
   conditionScene,
   environmentHighlights,
-  riverDayLabel,
   sensorSummary,
   type Scene,
 } from "@/lib/environmentPresentation";
 import type { WeatherOutlook as OutlookType } from "@/types/weather.types";
 import { weatherSceneForPeriod } from "@/lib/timeOfDay";
-
-
 import { distanceKm, distanceLabel, validPoint, type GeoPoint } from "@/lib/nearbyNodes";
+
+const FireHazardPanel = lazy(() =>
+  import("./FireHazardPanel").then((m) => ({ default: m.FireHazardPanel })),
+);
+const DisasterNews = lazy(() =>
+  import("@/components/environment/DisasterNews").then((m) => ({ default: m.DisasterNews })),
+);
+const SensorHistoryPanel = lazy(() =>
+  import("@/components/live/SensorHistoryPanel").then((m) => ({ default: m.SensorHistoryPanel })),
+);
+
+function HubPanelSkeleton() {
+  return (
+    <div className="aero-skeleton-panel" role="status" aria-label="Memuat panel lingkungan">
+      <div className="aero-skeleton aero-skeleton-title" />
+      <div className="aero-skeleton aero-skeleton-sub" />
+      <div className="aero-skeleton-grid">
+        <div className="aero-skeleton aero-skeleton-card" />
+        <div className="aero-skeleton aero-skeleton-card" />
+      </div>
+    </div>
+  );
+}
 const wxPoint = (
   mode: "node" | "device",
   userPt: GeoPoint | null,
@@ -79,7 +95,6 @@ const categories = [
   { id: "air_quality", label: "Udara", icon: Wind },
   { id: "fire", label: "Titik panas", icon: Flame },
   { id: "earthquake", label: "Gempa", icon: Activity },
-  { id: "marine", label: "Gelombang", icon: Waves },
   { id: "disasters", label: "Bencana", icon: TriangleAlert },
 ];
 const periodLabel: Record<string, string> = {
@@ -190,37 +205,15 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
     insights[0];
   const selected = compact ? important : insights.find((i) => i.category === category);
   const facts = data?.facts || data?.providers.flatMap((p) => p.facts) || [];
-  const selectedFacts = facts.filter(
-    (f) =>
-      f.category === (selected?.category || category) ||
-      ((selected?.category || category) === "soil" && f.category === "soil_profile"),
-  );
+  const selectedFacts = facts.filter((f) => f.category === (selected?.category || category));
   const highlights = selected ? environmentHighlights(selected, facts) : [];
-  const mapPoint = null as { latitude: number; longitude: number } | null;
-  const mapQuery = null as string | null;
-  const mapAir = { data: null as { valid_at?: string | null; values?: unknown } | null, loading: false, error: null };
-  const grid = mapAir.data;
-  const mapPm25: number | null =
-    !compact &&
-    selected?.category === "air_quality" &&
-    node?.latest?.reading_id &&
-    node.latest.quality?.invalid !== true &&
-    !node.latest.stale &&
-    typeof node.latest.metrics?.pm25_ug_m3 === "number" &&
-    Number.isFinite(node.latest.metrics.pm25_ug_m3)
-      ? node.latest.metrics.pm25_ug_m3
-      : null;
   const wxTarget = wxPoint(locationMode, userPoint, node);
   const wxUrl =
     !compact && category === "weather" && wxTarget
       ? `/v1/weather?lat=${wxTarget.latitude.toFixed(4)}&lng=${wxTarget.longitude.toFixed(4)}`
       : null;
-  const weatherOutlook = useLiveData<OutlookType>(wxUrl, 900000, false);
+  const weatherOutlook = useLiveData<OutlookType>(wxUrl, 600000, false);
   const liveWxCurrent = weatherOutlook.data && !weatherOutlook.data.stale ? weatherOutlook.data.current : null;
-  void mapPoint;
-  void mapQuery;
-  void grid;
-  void mapPm25;
   const isDay = liveWxCurrent?.is_day ?? null;
   const effectiveDayPeriod =
     isDay === false ? "night" : isDay === true && dayPeriod === "night" ? "day" : dayPeriod;
@@ -229,6 +222,7 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
       ? (weatherSceneForPeriod({
           icon: liveWxCurrent.icon,
           code: liveWxCurrent.code,
+          label: liveWxCurrent.label,
           period: effectiveDayPeriod,
           isDay,
         }) as Scene)
@@ -409,7 +403,11 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
         </div>
       )}
       {!compact && category === "disasters" ? (
-        <DisasterNews />
+        <div key="tab-disasters" className="env-tab-stage">
+          <Suspense fallback={<HubPanelSkeleton />}>
+            <DisasterNews />
+          </Suspense>
+        </div>
       ) : compact && !selected ? null : pageLoading && !data ? (
         <DataState loading />
       ) : (dashboard.error || error) && !data ? (
@@ -463,18 +461,15 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
               return (
                 <>
                   <div className="insight-message">
-                    <span className={`insight-status ${!fresh ? "status-pending" : ""}`}>
-                      {fresh ? "Pembacaan sensor langsung" : "Menunggu data sensor"}
-                    </span>
                     <h2>{fresh ? st.title : "Sensor udara belum aktif"}</h2>
                     <p>
                       {fresh
-                        ? `Data fisik langsung dari ${node.name}.`
-                        : `Hub udara hanya menampilkan pembacaan sensor asli ${node.name}. Fallback Open-Meteo tersedia di Peta lingkungan.`}
+                        ? node.name
+                        : "Perangkat belum mengirim data terbaru."}
                     </p>
                     <div className="insight-action">
                       <ArrowRight size={18} aria-hidden="true" />
-                      <strong>{fresh ? (st.body || "Pantau tren kualitas udara di riwayat sensor.") : "Periksa koneksi node atau buka Peta lingkungan untuk estimasi wilayah."}</strong>
+                      <strong>{fresh ? (st.body || "Pantau tren kualitas udara di bawah.") : "Lihat estimasi wilayah di Peta."}</strong>
                     </div>
                     {latest?.observed_at && (
                       <small className="insight-date">
@@ -507,9 +502,11 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
             })() : (
               <>
                 <div className="insight-message">
-                  <span className={`insight-status ${!selected.available ? "status-pending" : selected.period === "current" && !forecastSummary ? "status-estimate" : ""}`}>
-                    {forecastSummary ? "Ringkasan prakiraan" : selected.available ? periodLabel[selected.period] : "Menunggu pembaruan"}
-                  </span>
+                  {(forecastSummary || !selected.available || selected.period === "monitoring") && (
+                    <span className={`insight-status ${!selected.available ? "status-pending" : ""}`}>
+                      {forecastSummary ? "Prakiraan" : selected.available ? periodLabel[selected.period] : "Menunggu pembaruan"}
+                    </span>
+                  )}
                   <h2>
                     {weatherUnavailable
                       ? "Informasi cuaca belum tersedia"
@@ -543,21 +540,20 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
                     : selected.valid_at) && (
                     <small className="insight-date">
                       <Clock3 size={13} aria-hidden="true" />
-                      {selected.category === "flood" && selected.period === "forecast"
-                        ? "Prakiraan harian"
-                        : selected.period === "reference"
+                      {selected.period === "reference"
                         ? "Catatan sumber"
                         : selected.period === "forecast"
                           ? forecastSummary ? "Prakiraan untuk" : "Berlaku pada"
                           : "Waktu data"}{" "}
-                      {selected.category === "flood" && selected.period === "forecast"
-                        ? `${riverDayLabel(selected.valid_at!)} UTC`
-                        : forecastSummaryDay ??
-                          dateLabel(
-                            selected.category === "weather" && weatherOutlook.data?.valid_at
-                              ? weatherOutlook.data.valid_at
-                              : selected.valid_at!,
-                          )}
+                      {forecastSummaryDay ??
+                        dateLabel(
+                          selected.category === "weather" && weatherOutlook.data?.valid_at
+                            ? weatherOutlook.data.valid_at
+                            : selected.valid_at!,
+                        )}
+                      {selected.category === "weather" && weatherOutlook.data?.source
+                        ? ` · ${weatherOutlook.data.source}`
+                        : ""}
                     </small>
                   )}
                 </div>
@@ -604,8 +600,8 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
             )}
           </article>
           {!compact && selected.category === "air_quality" && node && locationMode === "node" && (
-            <>
-              <div data-reveal>
+            <div data-reveal className="env-tab-stage">
+              <Suspense fallback={<HubPanelSkeleton />}>
                 <SensorHistoryPanel
                   node={node}
                   history={airHistory}
@@ -632,25 +628,7 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
                     URL.revokeObjectURL(href);
                   }}
                 />
-              </div>
-            </>
-          )}
-          {mapPoint && (
-            <div className="insight-map-comparison">
-              <div>
-                <strong>PM2.5 per jam di peta wilayah (API)</strong>
-                <p>
-                  {mapPm25 != null && Number.isFinite(mapPm25)
-                    ? `${Math.round(Math.max(0, mapPm25))} µg/m³ · ${dateLabel(grid?.valid_at)}${Boolean((grid as { stale?: boolean } | null)?.stale) ? " · Data tersimpan" : ""}`
-                    : mapAir.loading
-                      ? "Memuat estimasi peta wilayah…"
-                      : "Estimasi peta wilayah dapat dibuka langsung di halaman Peta lingkungan."}
-                </p>
-              </div>
-              <Link className="insight-text-link" to={node && locationMode === "node" ? `/sensor-map?overlay=pm25&node_id=${encodeURIComponent(node.id)}` : "/sensor-map?overlay=pm25"}>
-                Buka peta PM2.5
-                <ArrowUpRight size={15} aria-hidden="true" />
-              </Link>
+              </Suspense>
             </div>
           )}
           {!compact && (
@@ -685,118 +663,101 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
         </>
       )}
       {!compact && category === "weather" && (
-        <WeatherOutlook
-          fallbackFacts={locationMode === "node" ? facts : undefined}
-          place={locationMode === "device" && userPoint ? "lokasi Anda" : node?.name}
-          point={locationMode === "device" && userPoint ? userPoint : node && validPoint(node) ? node : undefined}
-        />
+        <div key="tab-weather" className="env-tab-stage">
+          <WeatherOutlook
+            fallbackFacts={locationMode === "node" ? facts : undefined}
+            place={locationMode === "device" && userPoint ? "lokasi Anda" : node?.name}
+            point={locationMode === "device" && userPoint ? userPoint : node && validPoint(node) ? node : undefined}
+          />
+        </div>
       )}
       {!compact && category === "fire" && (
-        <>
-          <FireHazardPanel />
-          <DisasterNews lockedFilter="Karhutla" />
-        </>
+        <div key="tab-fire" className="env-tab-stage app-section-stack">
+          <Suspense fallback={<HubPanelSkeleton />}>
+            <FireHazardPanel />
+            <DisasterNews lockedFilter="Karhutla" />
+          </Suspense>
+        </div>
       )}
       {!compact && category === "earthquake" && (
-        <>
+        <div key="tab-earthquake" className="env-tab-stage app-section-stack">
           <QuakeHazardPanel />
-          <DisasterNews lockedFilter="gempa-longsor" />
-        </>
+          <Suspense fallback={<HubPanelSkeleton />}>
+            <DisasterNews lockedFilter="gempa-longsor" />
+          </Suspense>
+        </div>
       )}
-      {selected && (
-        <>
-          {!compact && (
-            <details id="rincian-lingkungan" className="insight-disclosure">
-              <summary>
-                <span>Rincian {activeCategory?.label.toLowerCase()}</span>
-                <ChevronDown size={18} />
-              </summary>
-              <div className="insight-detail-body">
-                {(() => {
-                  const visibleFacts = selectedFacts.filter(
-                    (f) => !/Kode kondisi cuaca \(WMO\)/i.test(f.label),
-                  );
-                  if (!visibleFacts.length) {
-                    return <p>Belum ada rincian untuk kategori ini.</p>;
-                  }
-                  const uniqueSources = Array.from(
-                    new Map(
-                      visibleFacts.map((f) => [f.source, { name: f.source, url: f.source_url }]),
-                    ).values(),
-                  );
-                  const latestTime = visibleFacts.find((f) => f.valid_at)?.valid_at;
-                  return (
-                    <>
-                      <dl className="insight-fact-list">
-                        {visibleFacts.map((f) => (
-                          <div key={f.id}>
-                            <dt>
-                              {f.label}
-                              {f.stale && <small>Data lama</small>}
-                            </dt>
-                            <dd>
-                              <strong>
-                                {typeof f.value === "number"
-                                  ? f.value.toLocaleString("id-ID", {
-                                      maximumFractionDigits: 2,
-                                    })
-                                  : f.value}
-                                {f.unit ? <small> {f.unit}</small> : null}
-                              </strong>
-                            </dd>
-                          </div>
-                        ))}
-                      </dl>
-                      <div className="insight-fact-footer">
-                        {latestTime && <span>Diperbarui {dateLabel(latestTime)}</span>}
-                        {uniqueSources.map((src) => (
-                          <a
-                            key={src.name}
-                            href={safeSourceUrl(src.url, src.name)}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            {src.name}
-                            <ArrowUpRight size={12} />
-                          </a>
-                        ))}
-                      </div>
-                    </>
-                  );
-                })()}
-              </div>
-            </details>
-          )}
-          <details className="insight-disclosure credibility-section">
-            <summary>
-              <span>
-                <ShieldCheck size={18} />
-                Sumber & catatan
-              </span>
-              <ChevronDown size={18} />
-            </summary>
-            <div className="insight-detail-body">
-              {category === "air_quality" && (
-                <p>
-                  Perhitungan AQI (ISPU) mengikuti standar{" "}
-                  <a
-                    href="https://peraturan.bpk.go.id/Details/163466/permen-lhk-no-14-tahun-2020"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Permen LHK No. 14 Tahun 2020
-                  </a>{" "}
-                  berdasarkan konsentrasi partikel halus PM2.5.
-                </p>
-              )}
+      {selected && !compact && (
+        <details id="rincian-lingkungan" className="insight-disclosure credibility-section">
+          <summary>
+            <span>
+              <ShieldCheck size={18} aria-hidden="true" />
+              Rincian &amp; sumber {activeCategory?.label.toLowerCase()}
+            </span>
+            <ChevronDown size={18} aria-hidden="true" />
+          </summary>
+          <div className="insight-detail-body">
+            {category !== "air_quality" && (() => {
+              const visibleFacts = selectedFacts.filter(
+                (f) => !/Kode kondisi cuaca \(WMO\)/i.test(f.label),
+              );
+              if (!visibleFacts.length) return null;
+              return (
+                <dl className="insight-fact-list">
+                  {visibleFacts.map((f) => (
+                    <div key={f.id}>
+                      <dt>
+                        {f.label}
+                        {f.stale && <small>Data lama</small>}
+                      </dt>
+                      <dd className="tabular-nums">
+                        <strong>
+                          {typeof f.value === "number"
+                            ? f.value.toLocaleString("id-ID", { maximumFractionDigits: 2 })
+                            : f.value}
+                          {f.unit ? <small> {f.unit}</small> : null}
+                        </strong>
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              );
+            })()}
+            {category === "weather" && (
+              <p>
+                <strong>BMKG (murni/utama):</strong> kondisi cuaca, suhu, kelembapan, dan angin kelurahan (ADM4).{" "}
+                <strong>Open-Meteo (pelengkap):</strong> prakiraan per jam, peluang hujan (%), indeks UV, hembusan angin, dan cadangan bila BMKG tidak tersedia.
+              </p>
+            )}
+            {category === "air_quality" && (
+              <p>
+                <strong>Sensor fisik AEROSENSE (murni):</strong> PM2.5, TVOC, suhu sensor, dan kelembapan langsung di titik pemasangan (terpisah dari prakiraan cuaca wilayah BMKG). Acuan kategori ISPU mengikuti{" "}
+                <a
+                  href="https://peraturan.bpk.go.id/Details/163466/permen-lhk-no-14-tahun-2020"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Permen LHK No. 14 Tahun 2020
+                </a>
+                .
+              </p>
+            )}
+            {category === "fire" && (
+              <p>
+                <strong>NASA FIRMS (murni):</strong> deteksi anomali termal satelit NOAA-21 VIIRS 24 jam (belum otomatis memastikan kebakaran).
+              </p>
+            )}
+            {category === "earthquake" && (
+              <p>
+                <strong>BMKG (murni):</strong> gempa M5,0+, gempa dirasakan (MMI), dan ShakeMap resmi Indonesia.
+              </p>
+            )}
+            {category !== "air_quality" && (
               <ul className="insight-source-list">
                 {(() => {
                   const matchesCategoryProvider = (name: string) => {
                     if (category === "earthquake") return /bmkg/i.test(name) && !/weather|cuaca/i.test(name);
                     if (category === "fire") return /firms|viirs|nasa|fire|hotspot/i.test(name);
-                    if (category === "soil") return /soil|tanah|isric/i.test(name);
-                    if (category === "flood") return /flood|glofas|banjir|river/i.test(name);
-                    if (category === "air_quality") return /air|cams|aq|pm|aerosense/i.test(name);
                     if (category === "weather") return /weather|cuaca/i.test(name) || (/bmkg/i.test(name) && !/quake|gempa/i.test(name));
                     return true;
                   };
@@ -857,39 +818,26 @@ export function EnvironmentPage({ compact = false }: { compact?: boolean }) {
                             {p.last_error ||
                               (p.facts.length ? "Terhubung ke sumber" : "Belum ada data yang sesuai")}
                           </small>
-                          <small>
-                            {p.facts.some((fact) => fact.stale)
-                              ? "Sebagian data melewati masa berlaku"
-                              : p.facts.length
-                                ? "Data masih dalam masa berlaku sumber"
-                                : "Belum ada fakta yang tersedia"}
-                          </small>
                         </div>
                         <span>
-                          Terakhir dicoba {dateLabel(p.last_attempt_at)}
-                          <small>Jadwal berikutnya {dateLabel(p.refresh_after)}</small>
+                          Diperbarui {dateLabel(p.last_attempt_at)}
                         </span>
                       </li>
                     );
                   });
                 })()}
               </ul>
-              {category === "fire" && (
-                <p>
-                  Titik panas belum memastikan kebakaran. Cakupan pemantauan area sekitar 50 km dari titik acuan.
-                </p>
-              )}
-              {category === "earthquake" && <p>Cakupan gempa 300 km dari titik node.</p>}
-              <p>
-                Lokasi acuan data: {data?.area.latitude}, {data?.area.longitude}
-                {locationMode === "device" && userPoint
-                  ? " (koordinat perangkat Anda)"
-                  : ""}
-                .
-              </p>
-            </div>
-          </details>
-        </>
+            )}
+            {category === "fire" && (
+              <p>Titik panas belum memastikan kebakaran. Cakupan pemantauan area sekitar 50 km dari titik acuan.</p>
+            )}
+            {category === "earthquake" && <p>Cakupan gempa 300 km dari titik node.</p>}
+            <p className="tabular-nums">
+              Titik acuan: {data?.area.latitude}, {data?.area.longitude}
+              {locationMode === "device" && userPoint ? " (lokasi perangkat)" : ""}.
+            </p>
+          </div>
+        </details>
       )}
     </section>
   );
