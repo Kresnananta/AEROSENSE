@@ -1,119 +1,119 @@
-# AERO-BOT Servo Firmware (ESP32 38-Pin + PCA9685 + 2× MG996R)
+# AERO-BOT Arm Firmware (ESP32 38-Pin + 2× BTS7960 + Motor DC Wiper 12V)
 
-Firmware pengendali sepasang lengan robot **AERO-BOT** berbasis PlatformIO untuk ESP32 38-pin yang terhubung ke PC melalui USB-C. Gerakan berjalan **non-blocking (50 Hz)** dengan interpolasi kecepatan halus (*smoothing*) agar tidak menghentak beban servo maupun rangka robot.
+Firmware pengendali sepasang lengan robot **AERO-BOT** berbasis PlatformIO untuk ESP32 38-pin yang terhubung ke PC/Mini PC melalui **USB-C Serial (`115200` baud)**.
 
----
-
-## 1. Wiring Default
-
-| ESP32 38-Pin | PCA9685 | Keterangan |
-| --- | --- | --- |
-| `GPIO 21` | `SDA` | Bus I2C data |
-| `GPIO 22` | `SCL` | Bus I2C clock |
-| `3V3` | `VCC` | Daya logika PCA9685 |
-| `GND` | `GND` | **Wajib** common ground dengan PSU eksternal |
-| — | `V+` | **PSU eksternal 5–6V DC (min. 3A–5A untuk 2× MG996R)** |
-
-| Kanal PCA9685 | Servo |
-| --- | --- |
-| `CH 0` | Tangan **Kiri** (`MG996R`) |
-| `CH 1` | Tangan **Kanan** (`MG996R`, default `SERVO_RIGHT_INVERT = true`) |
-
-> **Penting:** Jangan mengambil daya `V+` MG996R dari pin `5V`/`3V3` USB ESP32 karena arus lonjakan (*stall current*) MG996R dapat mencapai ~2–2,5A per servo dan membuat ESP32 brownout/reset.
+Karena motor DC wiper tidak memakai encoder maupun limit switch, posisi lengan dikelola secara **open-loop berbasis waktu asimetris** (`pos ∈ [0.0, 1.0]`, default **700 ms naik** / **450 ms turun** @ **`PWM=60`, `1000 Hz`**) sehingga lengan hanya berayun di rentang **idle tegak (`0°`) → depan (`targetDeg`) → idle (`0°`)**, tidak pernah mundur ke belakang.
 
 ---
 
-## 2. Konfigurasi Lokal & Kalibrasi
+## 1. Wiring (ESP32 38-Pin → 2× BTS7960)
 
-Salin template konfigurasi bila perlu mengubah pin, arah cermin, atau batas sudut (file `include/config.h` ter-ignore Git):
+| Komponen / Pin ESP32 | BTS7960 #1 (Kiri) | BTS7960 #2 (Kanan) | Keterangan |
+| --- | --- | --- | --- |
+| `GPIO 25` | `RPWM` | — | Arah maju/naik kiri (LEDC ch 0) |
+| `GPIO 26` | `LPWM` | — | Arah mundur/turun kiri (LEDC ch 1) |
+| `GPIO 18` | — | `RPWM` | Arah maju/naik kanan (LEDC ch 2) |
+| `GPIO 19` | — | `LPWM` | Arah mundur/turun kanan (LEDC ch 3) |
+| `3V3` | `VCC`, `R_EN`, `L_EN` | `VCC`, `R_EN`, `L_EN` | Daya logika & enable driver |
+| `GND` | `GND` | `GND` | **Wajib** common ground |
+| Adaptor `12V 5A` (`+`) | `B+` | `B+` | Kabel AWG 18 + kapasitor **4700µF 25V** |
+| Adaptor `12V 5A` (`-`) | `B-` | `B-` | Kabel AWG 18 (ground bersama) |
+| Motor DC Wiper | `M+` / `M-` (Kiri) | `M+` / `M-` (Kanan) | Jika arah terbalik, atur `inv_l` / `inv_r` |
+
+> **Keselamatan:**
+> - **Selalu posisikan kedua lengan tegak lurus ke bawah (`0°` / idle)** sebelum menyalakan ESP32.
+> - Motor wiper 12V bertorsi tinggi — uji arah `lu` & `ru` terlebih dahulu tanpa halangan.
+> - Tutup `tools/arm_tester.html` / Serial Monitor sebelum menjalankan `bridge/arm_bridge.py` atau `start_robot.bat`.
+
+---
+
+## 2. Build, Upload & Uji Logika (PlatformIO)
 
 ```bash
-cp include/config.example.h include/config.h
-```
-
-Langkah kalibrasi mekanik & posisi awal (tanpa perlu re-flash berulang):
-1. Upload firmware lalu buka Serial Monitor (`115200` baud, line ending `Newline`).
-2. Kirim `CENTER` untuk memposisikan kedua servo ke titik tengah (`90°`).
-3. Jika salah satu tangan kurang sejajar, atur offset/trim sampai kedua tangan simetris:
-   - `OFFSET L -6` (geser tangan kiri -6°)
-   - `OFFSET R 4.5` (geser tangan kanan +4,5°)
-   - atau sekaligus: `OFFSET -6 4.5`
-4. Setelah pas, kirim `SAVE` — offset akan disimpan permanen ke **NVS ESP32** (tetap aktif setelah ESP32 di-restart).
-5. Uji gerakan dengan `GREET`, `SPEAK`, dan `SLEEP`. Jika salah satu tangan bergerak terbalik, ubah `SERVO_LEFT_INVERT` atau `SERVO_RIGHT_INVERT` di `include/config.h`.
-6. Untuk menghapus kalibrasi tersimpan dan kembali ke default, kirim `RESET_CAL`.
-
----
-
-## 3. Build, Upload & Monitor (PlatformIO)
-
-```bash
-cd aerobot/servo-firmware
+cd aerobot/arm-firmware
 pio run
 pio run -t upload
 pio device monitor -b 115200
 ```
 
-Uji logika gerakan & parser di komputer (opsional):
+Override konfigurasi lokal opsional (file `include/config.h` ter-ignore Git):
 
 ```bash
-g++ -std=c++17 -Wall -Wextra -I include tools/arm_motion_test.cpp -o amt && ./amt
+cp include/config.example.h include/config.h
+```
+
+Uji logika C++ di komputer (opsional):
+
+```bash
+g++ -std=c++17 -Wall -Wextra -Werror -I include tools/arm_motion_test.cpp -o amt && ./amt
 ```
 
 ---
 
-## 4. Protokol USB Serial (`115200` baud, diakhiri `\n`)
+## 3. Kalibrasi via Web Serial (`tools/arm_tester.html`)
 
-### Perintah Teks (Uji Manual)
+1. Buka [tools/arm_tester.html](tools/arm_tester.html) di **Google Chrome** atau **Microsoft Edge**.
+2. Klik **Hubungkan USB-C (COM)** → pilih port ESP32 (`115200` baud).
+3. Luruskan masing-masing lengan ke posisi tegak idle memakai tombol **Geser Turun/Naik (`lj-`/`lj+`, `rj-`/`rj+`)**, lalu klik **Set Posisi Rata Ini = 0° (Idle)**.
+4. Uji **▲ Naik** kiri (`lu`) & kanan (`ru`) satu per satu. Bila salah satu bergerak ke belakang, centang **Balik Arah**.
+5. Atur **Kecepatan Rotasi (PWM)** (`60`), **Sudut Maksimal Depan** (`180°`), **Waktu Naik** (`700 ms`), **Waktu Turun** (`450 ms`), dan **Durasi Tahan Sapa** (`2000 ms`).
+6. Uji **GREET**, **SPEAK**, **IDLE**, **SLEEP**, lalu klik **Simpan Permanen ke ESP32** (`save` ke NVS).
+7. Klik **Putuskan Koneksi** dan tutup tab sebelum menjalankan bridge otomatis.
+
+---
+
+## 4. Protokol USB-C Serial (`115200` baud, diakhiri `\n`)
+
+### Perintah Otomasi & Status
 | Perintah | Fungsi |
 | --- | --- |
-| `SLEEP` | Turunkan kedua tangan ke `ARM_REST_DEG` lalu matikan PWM (`ARM_RELAX_ON_SLEEP=1`) |
-| `IDLE` / `STOP` | Posisi standby netral (`ARM_IDLE_DEG`) |
-| `GREET` / `WAKE` | Ayunan naik-turun depan (`ARM_GREET_CYCLES` kali), lalu otomatis kembali ke `IDLE` |
-| `SPEAK` | Gestur bicara naik-turun bergantian kiri/kanan (otomatis timeout ke `IDLE` setelah 150 dtk) |
-| `SET <L> <R>` | Set sudut langsung `0`–`180` derajat untuk uji manual |
-| `CENTER` | Posisikan kedua tangan ke tengah (`90°`) untuk kalibrasi awal |
-| `OFFSET <L> <R>` | Atur trim/offset posisi awal (`-45` s.d. `+45°`) |
-| `OFFSET L <deg>` | Atur offset tangan kiri saja (`-45` s.d. `+45°`) |
-| `OFFSET R <deg>` | Atur offset tangan kanan saja (`-45` s.d. `+45°`) |
-| `SAVE` | Simpan offset saat ini secara permanen ke NVS ESP32 |
-| `RESET_CAL` | Hapus kalibrasi NVS & kembali ke default |
-| `STATUS` | Cetak mode aktif, status I2C PCA9685, sudut saat ini, target & offset |
-| `HELP` | Tampilkan daftar perintah |
+| `GREET` / `WAKE` | Naik barengan (`upMs`) → tahan (`holdMs`, PWM=0) → turun idle (`downMs`) → `IDLE`. Kebal interupsi `IDLE`/`SPEAK` pasca-wake. |
+| `SPEAK` | Gestur bicara bergantian kiri/kanan terbatas (`2` siklus, anti-drift) → `IDLE` |
+| `IDLE` / `SLEEP` | Kembalikan kedua lengan ke `0°` lalu matikan PWM |
+| `STOP` / `s` | Berhenti darurat seketika (`PWM=0`, dapat menginterupsi `GREET`) |
+| `STATUS` / `t` | Cetak posisi, mode, PWM, waktu naik/turun, tahan sapa, dan status invert |
+| `HELP` / `?` | Tampilkan daftar perintah |
 
-### JSON Satu Baris (Kompatibel Langsung dengan `aerobot/display` & `aerobot/vision`)
-Firmware ini sudah langsung memahami format JSON dari kedua subsistem yang ada:
+### JSON Satu Baris (Kompatibel `aerobot/display` & `aerobot/vision`)
+- `{"action":"wake|waking|speak|speaking|listening|thinking|sleep|sleeping|stop"}`
+- `{"type":"person_greet|person_engaged"}`
 
-- Dari `aerobot/display` (`:4210`):
-  - `{"action":"wake"}` → `GREET`
-  - `{"action":"speak"}` / `{"action":"speaking"}` → `SPEAK`
-  - `{"action":"listening"}` / `{"action":"thinking"}` / `{"action":"stop"}` → `IDLE`
-  - `{"action":"sleep"}` → `SLEEP`
-- Dari `aerobot/vision`:
-  - `{"type":"person_greet", ...}` → `GREET`
-  - `{"type":"person_engaged", ...}` → `IDLE`
+### Perintah Manual & Kalibrasi
+| Perintah | Fungsi |
+| --- | --- |
+| `bu` / `bd` | Naik / turun kedua tangan bersamaan |
+| `lu` / `ld` / `ru` / `rd` | Naik / turun tangan kiri atau kanan satuan |
+| `demo_b` / `demo_g` | Demo barengan / bergantian satu siklus |
+| `lj+` / `lj-` / `rj+` / `rj-` | Jog geser singkat (`60 ms`) untuk meluruskan `0°` |
+| `set0_l` / `set0_r` | Set posisi saat ini = `0°` (idle) |
+| `pwm <40..220>` | Atur duty PWM (`1000 Hz`, 8-bit) |
+| `tdeg <15..180>` | Atur sudut maksimal depan |
+| `up <ms>` / `trv <ms>` | Waktu tempuh naik `idle → depan` (`200..5000 ms`) |
+| `down <ms>` | Waktu tempuh turun `depan → idle` (`200..5000 ms`) |
+| `hold <ms>` | Durasi tahan sapa di atas (`0..10000 ms`) |
+| `inv_l <0\|1>` / `inv_r <0\|1>` | Balik arah motor kiri / kanan |
+| `save` / `reset_cal` | Simpan / hapus kalibrasi permanen di NVS ESP32 |
 
 ---
 
-## 5. Sinkronisasi Otomatis dengan Status Robot (`bridge/servo_bridge.py`)
-
-Agar lengan bergerak otomatis mengikuti status robot di `aerobot/display` (`:4210`), jalankan skrip bridge di PC/Mini PC:
+## 5. Sinkronisasi Otomatis dengan Sistem AERO-BOT (`bridge/arm_bridge.py`)
 
 ```bash
-pip install -r aerobot/servo-firmware/bridge/requirements.txt
+pip install -r aerobot/arm-firmware/bridge/requirements.txt
 
-# Uji tanpa colok ESP32 terlebih dahulu:
-python aerobot/servo-firmware/bridge/servo_bridge.py --dry-run
+# Uji pembacaan event dari hub tanpa perlu colok ESP32
+python aerobot/arm-firmware/bridge/arm_bridge.py --dry-run
 
-# Jalankan normal (deteksi port otomatis atau isi COM5 / /dev/ttyUSB0):
-python aerobot/servo-firmware/bridge/servo_bridge.py --port auto
+# Jalankan normal (deteksi port otomatis atau isi COMx) + log balasan ESP32
+python aerobot/arm-firmware/bridge/arm_bridge.py --port auto --verbose
 ```
 
-- Bridge terhubung ke endpoint pasif `GET http://127.0.0.1:4210/events?display=servo` sehingga tidak mengganggu koneksi layar wajah maupun acknowledgement perintah.
-- Hub memancarkan baik event dari perintah wajah (`wake`, `speak`, `listening`, `thinking`, `stop`, `sleep`) maupun laporan voice web dari `/aerobot` (`POST /presence/state`).
-- Di launcher mini PC Windows (`aerobot/vision/scripts/start_robot.bat`), Anda cukup mengaktifkan `set "SERVO_PORT=COM5"` (atau `auto`) agar bridge ikut terbuka otomatis bersama hub dan kamera.
+- Mendengarkan channel pasif `GET http://127.0.0.1:4210/events?display=arm` (menerima event `wake`/`sleep` dari hub maupun `POST /presence/state` dari voice web `/aerobot`).
+- Otomatis menguras buffer RX, menyinkronkan ulang state setelah reconnect, dan mengirim `SLEEP` saat ditutup rapi (`Ctrl+C`).
+- Launcher Windows `aerobot/vision/scripts/start_robot.bat` otomatis membuka bridge dengan `ARM_PORT=auto` (isi `set "ARM_PORT=none"` bila ingin menonaktifkan sementara).
 
 Jalankan unit test bridge:
 
 ```bash
-python -m unittest discover -s aerobot/servo-firmware/bridge -v
+python -m unittest discover -s aerobot/arm-firmware/bridge -v
 ```

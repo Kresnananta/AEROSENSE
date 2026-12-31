@@ -8,7 +8,7 @@ node_modules
 gateway
 firmware
 aerobot/vision
-aerobot/servo-firmware
+aerobot/arm-firmware
 aerobot/display/.chrome-profile*
 artifacts
 reference-ui

@@ -16,7 +16,7 @@ Dokumen ini menjelaskan cara mengakses, mengonfigurasi, menjalankan, menguji, da
 | **Firmware Arsip** | `firmware/legacy/` | Arduino IDE (referensi lama) | `sensor-node/`, `mist-sprinkler/` |
 | **Robot Display & Hub** | `aerobot/display/` | Node.js 22, SVG 60fps, SSE | `start.mjs` (`127.0.0.1:4210`) |
 | **Robot Vision** | `aerobot/vision/` | Python, YOLOv8n ONNX | `python -m aerobot_vision` |
-| **Robot Servo** | `aerobot/servo-firmware/` | Scaffold (belum diimplementasikan) | `src/` |
+| **Robot Arm (Motor DC)** | `aerobot/arm-firmware/` | PlatformIO (ESP32 + 2× BTS7960) & Python USB bridge | `src/main.cpp`, `bridge/arm_bridge.py` |
 | **Gateway GRU (Raspi)** | `gateway/raspi-gru/` | Python 3.12+, NumPy, PySerial | `run.py`, `uploader.py`, `monitor.py` |
 | **Gateway LoRa Sederhana** | `gateway/lora-receiver/` | Python 3.12+ | `lora_receiver.py` |
 | **Automasi n8n** | `gateway/flows/` | n8n workflow JSON & JS validator | `*.workflow.json`, `*.js` |
@@ -162,11 +162,16 @@ Layar wajah SVG 60fps sekaligus hub kehadiran lokal di `http://127.0.0.1:4210`.
    python -m aerobot_vision --config config.yaml
    ```
 4. **Launcher mini PC Windows (all-in-one)**: jalankan `aerobot/vision/scripts/start_robot.bat`.
-   - Menjalankan hub `aerobot/display/start.mjs`, program kamera `aerobot_vision`, dan Chrome kiosk ke `https://aerosense.me/aerobot`.
+   - Menjalankan hub `aerobot/display/start.mjs`, program kamera `aerobot_vision`, bridge lengan `aerobot/arm-firmware/bridge/arm_bridge.py` (`ARM_PORT=auto`), dan Chrome kiosk ke `https://aerosense.me/aerobot`.
    - Saat setup pertama kali (login akun robot & izin mikrofon), jalankan dengan `set SETUP=1` terlebih dahulu.
 
-### 5.3 Servo Firmware (`aerobot/servo-firmware/`)
-Saat ini masih berupa scaffold (`README.md`, `.gitignore`, `src/.gitkeep`) untuk pengembangan firmware servo lengan robot di tahap berikutnya.
+### 5.3 Arm Firmware — Motor DC Wiper (`aerobot/arm-firmware/`)
+Firmware ESP32 38-pin + 2× BTS7960 untuk menggerakkan sepasang motor DC wiper 12V berbasis waktu asimetris (`700 ms` naik / `450 ms` turun @ `PWM=60`, USB-C Serial `115200` baud).
+
+- **Flash firmware**: `cd aerobot/arm-firmware && pio run -t upload` (override opsional di `include/config.h` dari `include/config.example.h`).
+- **Kalibrasi & uji manual**: buka `aerobot/arm-firmware/tools/arm_tester.html` di Google Chrome/Edge (Web Serial USB-C) untuk `jog`, `Set 0°`, tuning `upMs`/`downMs`/`pwm`/`hold`, dan `Simpan Permanen ke ESP32`.
+- **Bridge otomatis**: `python aerobot/arm-firmware/bridge/arm_bridge.py --port auto` (mendengarkan `GET http://127.0.0.1:4210/events?display=arm`, ikut dijalankan otomatis oleh `start_robot.bat`).
+- **Unit test bridge**: `python -m unittest discover -s aerobot/arm-firmware/bridge -v`.
 
 ---
 
@@ -253,7 +258,7 @@ bash web/backend/scripts/setup-mqtt.sh <actuator_id>
 
 ### File & Folder yang Otomatis Di-ignore Git (Jangan Pernah Di-commit)
 - `.env`, `.env.*`, `**/.env`, `**/.env.*` (kecuali `*.example`)
-- `firmware/**/config.h` dan `aerobot/servo-firmware/**/config.h`
+- `firmware/**/config.h` dan `aerobot/arm-firmware/**/config.h`
 - `**/.pio/` (cache build PlatformIO)
 - `gateway/raspi-gru/data/`, `gateway/raspi-gru/logs/`, `gateway/raspi-gru/state/`
 - `**/key.txt`
@@ -269,8 +274,9 @@ pnpm lint
 pnpm build
 pnpm test:backend
 pnpm test:robot
-python -m py_compile gateway/lora-receiver/lora_receiver.py gateway/raspi-gru/*.py aerobot/vision/aerobot_vision/*.py
+python -m py_compile gateway/lora-receiver/lora_receiver.py gateway/raspi-gru/*.py aerobot/vision/aerobot_vision/*.py aerobot/arm-firmware/bridge/arm_bridge.py
 python -m unittest discover -s gateway/lora-receiver/tests -v
+python -m unittest discover -s aerobot/arm-firmware/bridge -v
 ```
 
 ### Standar Pesan Commit (Conventional Commits)

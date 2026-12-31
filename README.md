@@ -14,7 +14,7 @@ Platform pemantauan kualitas udara & lingkungan *end-to-end* berbasis sensor IoT
 │   ├── watersense/       # Aktuator pompa WATERSENSE (MQTT-WSS + ESP-NOW offline)
 │   └── legacy/           # Firmware generasi lama (sensor-node Arduino & mist-sprinkler)
 ├── aerobot/              # [3] Fisik Robot AERO-BOT
-│   ├── servo-firmware/   # Firmware servo lengan robot
+│   ├── arm-firmware/     # Firmware motor DC wiper lengan robot (ESP32 + 2x BTS7960) & USB bridge
 │   ├── vision/           # Edge AI YOLOv8n ONNX deteksi & tracking pengunjung
 │   └── display/          # Kiosk layar wajah SVG 60fps, lip-sync & hub lokal (:4210)
 ├── gateway/              # [4] Gateway & Automasi
@@ -44,7 +44,7 @@ pnpm build
 npm --prefix web/backend test
 npm --prefix aerobot/display run check
 python -m unittest discover -s gateway/lora-receiver/tests -v
-python -m unittest discover -s gateway/lora-receiver/tests -v
+python -m unittest discover -s aerobot/arm-firmware/bridge -v
 ```
 
 ## Dokumentasi Lengkap
