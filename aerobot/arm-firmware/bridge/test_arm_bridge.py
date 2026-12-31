@@ -1,9 +1,9 @@
 import unittest
 
-from servo_bridge import map_event_to_command, parse_sse_data_line
+from arm_bridge import map_event_to_command, parse_sse_data_line
 
 
-class TestServoBridge(unittest.TestCase):
+class TestArmBridge(unittest.TestCase):
     def test_map_display_actions(self):
         self.assertEqual(map_event_to_command({"action": "wake"}), "GREET")
         self.assertEqual(map_event_to_command({"action": "waking"}), "GREET")
@@ -22,7 +22,7 @@ class TestServoBridge(unittest.TestCase):
         self.assertIsNone(map_event_to_command({"type": "unknown"}))
 
     def test_parse_sse_data_line(self):
-        self.assertEqual(parse_sse_data_line('data: {"action":"speak"}\n'), {"action": "speak"})
+        self.assertEqual(parse_sse_data_line('data: {"action":"speaking"}\n'), {"action": "speaking"})
         self.assertIsNone(parse_sse_data_line(": keepalive\n"))
         self.assertIsNone(parse_sse_data_line("data: not-json\n"))
         self.assertIsNone(parse_sse_data_line("event: ping\n"))

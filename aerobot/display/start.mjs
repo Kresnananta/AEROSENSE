@@ -27,7 +27,7 @@ const port = Number(process.env.AEROBOT_DISPLAY_PORT || 4210),
   origin = `http://${host}:${port}`,
   clients = new Set(),
   bodyClients = new Set(),
-  servoClients = new Set();
+  armClients = new Set();
 if (!Number.isInteger(port) || port < 1024 || port > 65535)
   throw new Error("Invalid local display port");
 const api = (process.env.AEROSENSE_API_URL || "https://aerosense.me/api").replace(/\/$/, "");
@@ -117,11 +117,11 @@ async function sendPresence() {
 }
 const completed = new Set();
 const queuedAcks = new Map();
-function sendServo(client, action) {
+function sendArm(client, action) {
   client.write(`data: ${JSON.stringify({ action })}\n\n`);
 }
-function broadcastServo(action) {
-  for (const client of servoClients) sendServo(client, action);
+function broadcastArm(action) {
+  for (const client of armClients) sendArm(client, action);
 }
 function emit(event) {
   if (["speak", "thinking"].includes(event.action)) voiceBusyUntil = Date.now() + 150000;
@@ -129,7 +129,7 @@ function emit(event) {
     event = { ...event, emotion: expressionFor(event.text, event.severity, event.emotion) };
   state = event;
   for (const client of clients) client.write(`data: ${JSON.stringify(event)}\n\n`);
-  broadcastServo(event.action);
+  broadcastArm(event.action);
   if (event.action === "wake" || event.action === "sleep") {
     syncChest(event.action === "wake");
     if (cameraMode) for (const client of clients) sendDisplay(client);
@@ -163,11 +163,12 @@ async function acknowledge(id, result) {
 }
 const server = http.createServer(async (req, res) => {
   try {
-    const chestStream =
-      req.url.split("?")[0] === "/presence/events" && req.headers.origin === chestOrigin;
+    const pathname = req.url.split("?")[0];
+    const chestPath = pathname === "/presence/events" || pathname === "/presence/state";
+    const chestRequest = chestPath && req.headers.origin === chestOrigin;
     if (
       req.headers.host !== `${host}:${port}` ||
-      (req.headers.origin && req.headers.origin !== origin && !chestStream)
+      (req.headers.origin && req.headers.origin !== origin && !chestRequest)
     ) {
       res.writeHead(403);
       return res.end();
@@ -176,7 +177,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === "/presence/events") {
       // Chrome checks a public page's request to this machine first (CORS / Local Network
       // Access preflight); without this answer the chest page is never connected.
-      if (req.method === "OPTIONS" && chestStream) {
+      if (req.method === "OPTIONS" && chestRequest) {
         res.writeHead(204, {
           "Access-Control-Allow-Origin": chestOrigin,
           "Access-Control-Allow-Methods": "GET",
@@ -196,7 +197,7 @@ const server = http.createServer(async (req, res) => {
         "Content-Type": "text/event-stream",
         "Cache-Control": "no-store",
         Connection: "keep-alive",
-        ...(chestStream
+        ...(chestRequest
           ? {
               "Access-Control-Allow-Origin": chestOrigin,
               "Access-Control-Allow-Private-Network": "true",
@@ -215,12 +216,38 @@ const server = http.createServer(async (req, res) => {
       });
       return;
     }
-    if (url.pathname === "/activity" && req.method === "POST") {
+    if (url.pathname === "/presence/state" || url.pathname === "/activity") {
+      const isPresenceState = url.pathname === "/presence/state";
+      if (isPresenceState && req.method === "OPTIONS" && chestRequest) {
+        res.writeHead(204, {
+          "Access-Control-Allow-Origin": chestOrigin,
+          "Access-Control-Allow-Methods": "POST",
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Access-Control-Allow-Private-Network": "true",
+          "Access-Control-Allow-Local-Network": "true",
+          "Access-Control-Max-Age": "600",
+          Vary: "Origin",
+        });
+        return res.end();
+      }
+      if (req.method !== "POST") {
+        res.writeHead(405);
+        return res.end();
+      }
+      const corsHeaders =
+        isPresenceState && chestRequest
+          ? {
+              "Access-Control-Allow-Origin": chestOrigin,
+              "Access-Control-Allow-Private-Network": "true",
+              "Access-Control-Allow-Local-Network": "true",
+              Vary: "Origin",
+            }
+          : {};
       let raw = "";
       for await (const chunk of req) {
         raw += chunk;
         if (raw.length > 1000) {
-          res.writeHead(413);
+          res.writeHead(413, corsHeaders);
           return res.end();
         }
       }
@@ -228,16 +255,17 @@ const server = http.createServer(async (req, res) => {
       try {
         body = JSON.parse(raw);
       } catch {
-        res.writeHead(400);
+        res.writeHead(400, corsHeaders);
         return res.end();
       }
       if (!["sleeping", "waking", "listening", "thinking", "speaking"].includes(body.mode)) {
-        res.writeHead(400);
+        res.writeHead(400, corsHeaders);
         return res.end();
       }
       voiceBusyUntil = ["thinking", "speaking"].includes(body.mode) ? Date.now() + 150000 : 0;
-      broadcastServo(body.mode);
-      res.writeHead(204);
+      broadcastArm(body.mode);
+      console.log(`[voice] ${body.mode}`);
+      res.writeHead(204, corsHeaders);
       return res.end();
     }
     if (cameraMode && url.pathname === "/presence" && req.method === "POST") {
@@ -277,12 +305,12 @@ const server = http.createServer(async (req, res) => {
       });
       const displayKind = url.searchParams.get("display");
       const isBody = displayKind === "body";
-      const isServo = displayKind === "servo";
-      const audience = isBody ? bodyClients : isServo ? servoClients : clients;
+      const isArm = displayKind === "arm" || displayKind === "servo";
+      const audience = isBody ? bodyClients : isArm ? armClients : clients;
       audience.add(res);
-      if (isBody || (cameraMode && !isServo)) sendDisplay(res);
-      if (isServo) {
-        sendServo(res, state.action === "speak" ? "listening" : state.action);
+      if (isBody || (cameraMode && !isArm)) sendDisplay(res);
+      if (isArm) {
+        sendArm(res, state.action === "speak" ? "listening" : state.action);
       } else if (!isBody) {
         res.write(
           `data: ${JSON.stringify(state.action === "speak" ? { action: "listening" } : state)}\n\n`,
@@ -292,7 +320,7 @@ const server = http.createServer(async (req, res) => {
       req.on("close", () => {
         clearInterval(pulse);
         audience.delete(res);
-        if (!isBody && !isServo && !clients.size && pending) {
+        if (!isBody && !isArm && !clients.size && pending) {
           state = { action: "listening" };
           void acknowledge(pending.id, "failed").catch((error) =>
             console.error("[ack retry queued]", error.message),
