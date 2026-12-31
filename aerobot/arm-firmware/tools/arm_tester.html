@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AEROBOT Kontrol Tangan Motor DC Wiper (BTS7960)</title>
+<style>
+  :root{--bg:#0b1220;--card:#151f32;--card2:#0f172a;--bd:#2a3a57;--tx:#f1f5f9;--mu:#94a3b8;--ac:#38bdf8;--ok:#22c55e;--wn:#f59e0b;--er:#ef4444}
+  *{box-sizing:border-box}
+  body{margin:0;padding:16px;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,sans-serif;font-size:14px}
+  .wrap{max-width:940px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+  header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--bd)}
+  h1{margin:0;font-size:20px}
+  .sub{font-size:12px;color:var(--mu);margin-top:3px}
+  .badge{font-size:12px;font-weight:700;padding:5px 12px;border-radius:99px;background:var(--card);border:1px solid var(--bd);color:var(--mu)}
+  .badge.on{color:var(--ok);border-color:var(--ok)}
+  .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:15px;display:flex;flex-direction:column;gap:11px}
+  .card h2{margin:0;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+  .desc{font-size:12px;color:var(--mu);margin:-4px 0 2px;line-height:1.45}
+  .grid{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:720px){.grid{grid-template-columns:1fr 1fr}}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .row>button{flex:1;min-width:92px}
+  button{border:1px solid var(--bd);background:var(--card2);color:var(--tx);padding:10px 12px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;transition:.12s}
+  button:hover{border-color:var(--ac)}
+  button:active{transform:scale(.97)}
+  .btn-ac{background:var(--ac);color:#062033;border-color:var(--ac)}
+  .btn-ok{background:var(--ok);color:#052e16;border-color:var(--ok)}
+  .btn-wn{background:var(--wn);color:#451a03;border-color:var(--wn)}
+  .btn-er{background:var(--er);color:#fff;border-color:var(--er)}
+  .stepbox{background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+  .steptitle{font-size:12px;font-weight:700;color:var(--ac)}
+  .gauge-wrap{display:flex;align-items:center;gap:14px}
+  .gauge-wrap svg{width:96px;height:112px;flex-shrink:0}
+  .ang{font-family:monospace;font-size:20px;color:var(--ac);font-weight:700}
+  label.fld{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--tx)}
+  label.fld .val{color:var(--ac);font-weight:700;float:right;font-family:monospace}
+  .sgrid{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:720px){.sgrid{grid-template-columns:repeat(3,1fr)}}
+  input[type=range]{width:100%;accent-color:var(--ac)}
+  input[type=number]{background:var(--card2);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:7px 9px;font-size:13px;width:100%}
+  .chk{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
+  .log{background:var(--card2);border:1px solid var(--bd);border-radius:9px;padding:9px 11px;font-family:monospace;font-size:12px;color:var(--mu);height:110px;overflow-y:auto;white-space:pre-wrap}
+  .mode-pill{font-family:monospace;font-size:12px;padding:3px 9px;border-radius:6px;background:var(--card2);border:1px solid var(--bd);color:var(--ac)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>AEROBOT Kontrol Tangan (BTS7960 · USB-C)</h1>
+      <div class="sub">Gerak dikunci <b>0° – 180° (hanya idle tegak &rarr; depan)</b> · berbasis waktu asimetris (tanpa limit switch)</div>
+    </div>
+    <span class="badge" id="statusBadge">OFFLINE</span>
+  </header>
+
+  <div class="card">
+    <h2>1. Hubungkan ke ESP32 (USB-C)</h2>
+    <div class="desc">Buka file ini di <b>Google Chrome / Microsoft Edge</b>, lalu pilih port <b>COM USB</b> ESP32 (115200 baud). Pastikan <b>Serial Monitor VS Code</b> dan <b>arm_bridge.py</b> sudah ditutup terlebih dahulu.</div>
+    <div class="row">
+      <button class="btn-ac" id="btnConnect" onclick="connectSerial()">Hubungkan USB-C (COM)</button>
+      <button class="btn-er" id="btnDisc" onclick="disconnectSerial()" style="display:none">Putuskan Koneksi</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>
+      <span>2. Uji Otomasi &amp; Gerakan Kedua Tangan</span>
+      <span class="mode-pill" id="modeBadge">MODE: -</span>
+    </h2>
+    <div class="desc">Tombol baris atas menguji perintah yang sama persis dengan <b>arm_bridge.py</b>.</div>
+    <div class="row">
+      <button class="btn-ok" onclick="sendCmd('GREET')">GREET (Sapa)</button>
+      <button class="btn-ac" onclick="sendCmd('SPEAK')">SPEAK (Bicara)</button>
+      <button onclick="sendCmd('IDLE')">IDLE (Turun)</button>
+      <button onclick="sendCmd('SLEEP')">SLEEP (Istirahat)</button>
+      <button class="btn-er" onclick="sendCmd('s')">&#9632; STOP</button>
+    </div>
+    <div class="row">
+      <button onclick="sendCmd('bu')">&#9650; Naik Barengan</button>
+      <button onclick="sendCmd('bd')">&#9660; Turun Barengan</button>
+      <button class="btn-wn" onclick="sendCmd('demo_b')">Demo Barengan</button>
+      <button class="btn-wn" onclick="sendCmd('demo_g')">Demo Bergantian</button>
+    </div>
+  </div>
+
+  <div class="grid" id="armsGrid"></div>
+
+  <div class="card">
+    <h2>3. Kalibrasi PWM &amp; Waktu Tempuh Asimetris</h2>
+    <div class="sgrid">
+      <label class="fld">
+        <span>Kecepatan Rotasi (PWM) <span class="val" id="v_pwm">60</span></span>
+        <input id="pwm" type="range" min="40" max="220" step="5" value="60"
+          oninput="document.getElementById('v_pwm').textContent=this.value"
+          onchange="sendCmd('pwm '+this.value)" />
+        <span class="desc">Hasil uji video: 60 (halus &amp; aman 12V 5A)</span>
+      </label>
+
+      <label class="fld">
+        <span>Sudut Maksimal Depan <span class="val" id="v_tdeg">180°</span></span>
+        <input id="tdeg" type="range" min="15" max="180" step="5" value="180"
+          oninput="document.getElementById('v_tdeg').textContent=this.value+'°'"
+          onchange="sendCmd('tdeg '+this.value)" />
+        <span class="desc">0° = tegak bawah · 90° = depan · 180° = atas</span>
+      </label>
+
+      <label class="fld">
+        <span>Durasi Tahan Sapa (ms)</span>
+        <input id="hold" type="number" min="0" max="10000" step="100" value="2000"
+          onchange="sendCmd('hold '+this.value)" />
+        <span class="desc">Lama lengan diam di atas saat GREET</span>
+      </label>
+
+      <label class="fld">
+        <span>Waktu Naik Idle &rarr; Depan (ms)</span>
+        <input id="up" type="number" min="200" max="5000" step="25" value="700"
+          onchange="sendCmd('up '+this.value)" />
+        <span class="desc">Hasil uji video: 700 ms</span>
+      </label>
+
+      <label class="fld">
+        <span>Waktu Turun Depan &rarr; Idle (ms)</span>
+        <input id="down" type="number" min="200" max="5000" step="25" value="450"
+          onchange="sendCmd('down '+this.value)" />
+        <span class="desc">Hasil uji video: 450 ms</span>
+      </label>
+    </div>
+
+    <div class="row" style="justify-content:space-between;align-items:center;padding-top:4px">
+      <div style="display:flex;gap:16px;flex-wrap:wrap">
+        <label class="chk"><input id="inv_l" type="checkbox" onchange="sendCmd('inv_l '+(this.checked?1:0))" /> Balik Arah KIRI</label>
+        <label class="chk"><input id="inv_r" type="checkbox" onchange="sendCmd('inv_r '+(this.checked?1:0))" /> Balik Arah KANAN</label>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button onclick="resetAll()">Reset Default</button>
+        <button class="btn-ok" style="padding:10px 20px" onclick="saveAll()">Simpan Permanen ke ESP32</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Catatan Status <button onclick="document.getElementById('log').textContent=''" style="padding:4px 10px;font-size:12px">Bersihkan</button></h2>
+    <div class="log" id="log">Siap. Klik "Hubungkan USB-C (COM)" di atas.</div>
+  </div>
+</div>
+
+<script>
+const sides = [
+  { key: 'l', title: 'Tangan KIRI',  pins: 'BTS7960 #1 · G25 (RPWM) / G26 (LPWM)' },
+  { key: 'r', title: 'Tangan KANAN', pins: 'BTS7960 #2 · G18 (RPWM) / G19 (LPWM)' }
+];
+
+let port = null, writer = null, reader = null, keepReading = false, pollTimer = null;
+
+function log(m) {
+  const el = document.getElementById('log');
+  el.textContent += '\n' + m;
+  el.scrollTop = el.scrollHeight;
+}
+
+function buildUI() {
+  document.getElementById('armsGrid').innerHTML = sides.map(s => `
+    <div class="card">
+      <h2>
+        <span>${s.title}</span>
+        <span class="ang" id="ang_${s.key}">0°</span>
+      </h2>
+      <div class="gauge-wrap">
+        <svg viewBox="0 0 96 112" aria-hidden="true">
+          <rect x="6" y="24" width="30" height="72" rx="5" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+          <path d="M 38 92 A 36 36 0 0 0 38 20" fill="none" stroke="#22c55e" stroke-opacity="0.35" stroke-width="4" stroke-dasharray="4 3"/>
+          <text x="21" y="64" text-anchor="middle" font-size="10" fill="#64748b">Bodi</text>
+          <g id="viz_${s.key}" transform="rotate(0 38 56)">
+            <rect x="33" y="54" width="10" height="36" rx="4" fill="#38bdf8" fill-opacity="0.45" stroke="#38bdf8" stroke-width="2"/>
+          </g>
+          <circle cx="38" cy="56" r="5" fill="#f1f5f9"/>
+          <text x="44" y="106" font-size="10" fill="#94a3b8">0°</text>
+          <text x="79" y="60" font-size="10" fill="#94a3b8">90°</text>
+          <text x="44" y="14" font-size="10" fill="#94a3b8">180°</text>
+        </svg>
+        <div style="flex:1">
+          <div class="desc" style="margin:0 0 6px">${s.pins}</div>
+          <div class="desc" style="margin:0">Ayun di area <b>hijau (depan)</b>.<br/>Berbasis waktu: estimasi posisi dari <b>upMs / downMs</b>.</div>
+        </div>
+      </div>
+      <div class="stepbox">
+        <div class="steptitle">A. Luruskan Lengan ke Posisi Idle (0°)</div>
+        <div class="row">
+          <button onclick="sendCmd('${s.key}j-')">&#9664; Geser Turun</button>
+          <button onclick="sendCmd('${s.key}j+')">Geser Naik &#9654;</button>
+        </div>
+        <button class="btn-wn" onclick="sendCmd('set0_${s.key}')">Set Posisi Rata Ini = 0° (Idle)</button>
+      </div>
+      <div class="stepbox">
+        <div class="steptitle">B. Uji Gerak Satuan</div>
+        <div class="row">
+          <button class="btn-ac" onclick="sendCmd('${s.key}u')">&#9650; Naik</button>
+          <button class="btn-ac" onclick="sendCmd('${s.key}d')">&#9660; Turun (0°)</button>
+          <button class="btn-er" onclick="sendCmd('s')">Stop</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function updateArmUI(key, posDeg) {
+  posDeg = Math.max(0, Math.min(180, posDeg));
+  document.getElementById('ang_' + key).textContent = Math.round(posDeg) + '°';
+  document.getElementById('viz_' + key).setAttribute('transform', `rotate(${-posDeg} 38 56)`);
+}
+
+async function connectSerial() {
+  if (!('serial' in navigator)) {
+    log('Gunakan Google Chrome atau Microsoft Edge untuk Web Serial.');
+    return;
+  }
+  try {
+    port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    document.getElementById('statusBadge').textContent = 'ONLINE';
+    document.getElementById('statusBadge').className = 'badge on';
+    document.getElementById('btnConnect').style.display = 'none';
+    document.getElementById('btnDisc').style.display = 'inline-block';
+    log('Terhubung ke ESP32 via USB-C.');
+
+    const enc = new TextEncoderStream();
+    enc.readable.pipeTo(port.writable);
+    writer = enc.writable.getWriter();
+
+    keepReading = true;
+    readLoop();
+    setTimeout(() => sendCmd('t'), 400);
+    pollTimer = setInterval(() => { if (writer) writer.write('t\n'); }, 1000);
+  } catch (e) {
+    log('Gagal terhubung: ' + e.message);
+  }
+}
+
+async function readLoop() {
+  const dec = new TextDecoderStream();
+  port.readable.pipeTo(dec.writable);
+  reader = dec.readable.getReader();
+  let buf = '';
+  try {
+    while (keepReading) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += value;
+      const lines = buf.split('\n');
+      buf = lines.pop();
+      lines.forEach(parseLine);
+    }
+  } catch (e) {
+    log('Koneksi terputus.');
+  }
+}
+
+function setIfIdle(id, val, labelId, suffix = '') {
+  const el = document.getElementById(id);
+  if (el && document.activeElement !== el) {
+    el.value = val;
+    if (labelId) document.getElementById(labelId).textContent = val + suffix;
+  }
+}
+
+function parseLine(raw) {
+  const line = raw.trim();
+  if (!line) return;
+  if (!line.startsWith('KIRI:') && !line.startsWith('KANAN:')) { log('< ' + line); return; }
+  const key = line.startsWith('KIRI:') ? 'l' : 'r';
+  const posM = line.match(/pos=(\d+)\/180deg/);
+  if (posM) updateArmUI(key, Number(posM[1]));
+  if (key === 'l') {
+    const modeM = line.match(/mode=([A-Z_]+)/);
+    const pwmM = line.match(/pwm=(\d+)/);
+    const tdM = line.match(/tdeg=(\d+)/);
+    const upM = line.match(/up=(\d+)/);
+    const dnM = line.match(/down=(\d+)/);
+    const hlM = line.match(/hold=(\d+)/);
+    if (modeM) document.getElementById('modeBadge').textContent = 'MODE: ' + modeM[1];
+    if (pwmM) setIfIdle('pwm', pwmM[1], 'v_pwm');
+    if (tdM) setIfIdle('tdeg', tdM[1], 'v_tdeg', '°');
+    if (upM) setIfIdle('up', upM[1]);
+    if (dnM) setIfIdle('down', dnM[1]);
+    if (hlM) setIfIdle('hold', hlM[1]);
+  }
+  const invM = line.match(/inv=(\d)/);
+  if (invM) document.getElementById('inv_' + key).checked = (invM[1] === '1');
+}
+
+async function sendCmd(c) {
+  if (!writer) { log('Belum terhubung. Klik tombol Hubungkan dulu.'); return; }
+  await writer.write(c + '\n');
+  if (c !== 't') log('> ' + c);
+}
+
+async function saveAll() {
+  if (!writer) { log('Belum terhubung!'); return; }
+  const cmds = [
+    'pwm ' + document.getElementById('pwm').value,
+    'tdeg ' + document.getElementById('tdeg').value,
+    'up ' + document.getElementById('up').value,
+    'down ' + document.getElementById('down').value,
+    'hold ' + document.getElementById('hold').value,
+    'inv_l ' + (document.getElementById('inv_l').checked ? 1 : 0),
+    'inv_r ' + (document.getElementById('inv_r').checked ? 1 : 0),
+    'save'
+  ];
+  for (const c of cmds) {
+    await writer.write(c + '\n');
+    await new Promise(r => setTimeout(r, 80));
+  }
+  log('Semua pengaturan disimpan permanen ke ESP32.');
+}
+
+async function resetAll() {
+  if (!writer) { log('Belum terhubung!'); return; }
+  await writer.write('reset_cal\n');
+  setTimeout(() => sendCmd('t'), 150);
+  log('Kalibrasi di-reset ke nilai default.');
+}
+
+async function disconnectSerial() {
+  keepReading = false;
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  try { if (reader) await reader.cancel(); } catch (e) {}
+  try { if (writer) await writer.close(); } catch (e) {}
+  try { if (port) await port.close(); } catch (e) {}
+  port = null; writer = null; reader = null;
+  document.getElementById('statusBadge').textContent = 'OFFLINE';
+  document.getElementById('statusBadge').className = 'badge';
+  document.getElementById('btnConnect').style.display = 'inline-block';
+  document.getElementById('btnDisc').style.display = 'none';
+  document.getElementById('modeBadge').textContent = 'MODE: -';
+  log('Koneksi diputus.');
+}
+
+buildUI();
+</script>
+</body>
+</html>
