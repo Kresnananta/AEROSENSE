@@ -37,6 +37,9 @@
 #ifndef ARM_DOWN_MS
 #define ARM_DOWN_MS 450UL
 #endif
+#ifndef ARM_LEFT_UP_PCT
+#define ARM_LEFT_UP_PCT 112
+#endif
 #ifndef ARM_TARGET_DEG
 #define ARM_TARGET_DEG 180
 #endif
@@ -49,17 +52,11 @@
 #ifndef ARM_GREET_HOLD_MS
 #define ARM_GREET_HOLD_MS 2000UL
 #endif
-#ifndef ARM_SPEAK_CYCLES
-#define ARM_SPEAK_CYCLES 2
+#ifndef ARM_SPEAK_LIFT_PCT
+#define ARM_SPEAK_LIFT_PCT 80
 #endif
-#ifndef ARM_SPEAK_LIFT_RATIO
-#define ARM_SPEAK_LIFT_RATIO 0.75f
-#endif
-#ifndef ARM_SPEAK_HOLD_MS
-#define ARM_SPEAK_HOLD_MS 450UL
-#endif
-#ifndef ARM_SPEAK_GAP_MS
-#define ARM_SPEAK_GAP_MS 250UL
+#ifndef ARM_SPEAK_MAX_HOLD_MS
+#define ARM_SPEAK_MAX_HOLD_MS 15000UL
 #endif
 #ifndef ARM_DEADTIME_MS
 #define ARM_DEADTIME_MS 30UL
@@ -82,11 +79,10 @@ static aerobotArm::Config makeDefaultConfig() {
   c.targetDeg = ARM_TARGET_DEG;
   c.upMs = ARM_UP_MS;
   c.downMs = ARM_DOWN_MS;
+  c.leftUpPct = ARM_LEFT_UP_PCT;
   c.greetHoldMs = ARM_GREET_HOLD_MS;
-  c.speakCycles = ARM_SPEAK_CYCLES;
-  c.speakLiftRatio = ARM_SPEAK_LIFT_RATIO;
-  c.speakHoldMs = ARM_SPEAK_HOLD_MS;
-  c.speakGapMs = ARM_SPEAK_GAP_MS;
+  c.speakLiftPct = ARM_SPEAK_LIFT_PCT;
+  c.speakMaxHoldMs = ARM_SPEAK_MAX_HOLD_MS;
   c.deadtimeMs = ARM_DEADTIME_MS;
   c.jogMs = ARM_JOG_MS;
   c.leftInvert = ARM_LEFT_INVERT;
@@ -133,6 +129,8 @@ static void loadCalibration() {
   if (prefs.isKey("tdeg")) armCfg.targetDeg = prefs.getUShort("tdeg", armCfg.targetDeg);
   if (prefs.isKey("upMs")) armCfg.upMs = prefs.getUInt("upMs", armCfg.upMs);
   if (prefs.isKey("downMs")) armCfg.downMs = prefs.getUInt("downMs", armCfg.downMs);
+  if (prefs.isKey("lBoost")) armCfg.leftUpPct = prefs.getUChar("lBoost", armCfg.leftUpPct);
+  if (prefs.isKey("spkPct")) armCfg.speakLiftPct = prefs.getUChar("spkPct", armCfg.speakLiftPct);
   if (prefs.isKey("holdMs")) armCfg.greetHoldMs = prefs.getUInt("holdMs", armCfg.greetHoldMs);
   if (prefs.isKey("invL")) armCfg.leftInvert = prefs.getBool("invL", armCfg.leftInvert);
   if (prefs.isKey("invR")) armCfg.rightInvert = prefs.getBool("invR", armCfg.rightInvert);
@@ -147,6 +145,8 @@ static bool saveCalibration() {
   prefs.putUShort("tdeg", armCfg.targetDeg);
   prefs.putUInt("upMs", armCfg.upMs);
   prefs.putUInt("downMs", armCfg.downMs);
+  prefs.putUChar("lBoost", armCfg.leftUpPct);
+  prefs.putUChar("spkPct", armCfg.speakLiftPct);
   prefs.putUInt("holdMs", armCfg.greetHoldMs);
   prefs.putBool("invL", armCfg.leftInvert);
   prefs.putBool("invR", armCfg.rightInvert);
@@ -165,8 +165,9 @@ static bool resetCalibration() {
 
 static void printHelp() {
   Serial.println(F("Perintah AERO-BOT Arm (BTS7960 + Motor DC Wiper):"));
-  Serial.println(F("  GREET / WAKE  - Naik depan -> tahan sapa -> turun idle"));
-  Serial.println(F("  SPEAK         - Gestur bicara bergantian (terbatas, anti-drift) -> idle"));
+  Serial.println(F("  GREET [1|2|3] - 3 variasi sapaan manusiawi (tanpa angka = rotasi otomatis)"));
+  Serial.println(F("  WAKE          - Alias GREET otomatis"));
+  Serial.println(F("  SPEAK         - 1 pose gestur tenang (tahan senyap PWM=0 saat bicara)"));
   Serial.println(F("  IDLE / SLEEP  - Kembalikan kedua lengan ke posisi tegak (0 deg)"));
   Serial.println(F("  STOP / s      - Berhenti darurat seketika (PWM=0)"));
   Serial.println(F("  bu / bd       - Naik / turun kedua tangan"));
@@ -175,7 +176,7 @@ static void printHelp() {
   Serial.println(F("  demo_b/demo_g - Demo barengan / bergantian"));
   Serial.println(F("  lj+/lj-/rj+/rj-  - Jog geser sedikit untuk meluruskan 0 deg"));
   Serial.println(F("  set0_l/set0_r - Set posisi saat ini = 0 deg (idle)"));
-  Serial.println(F("  pwm <40..220> | tdeg <15..180> | up <ms> | down <ms> | hold <ms>"));
+  Serial.println(F("  pwm <40..220> | tdeg <15..180> | up <ms> | down <ms> | l_boost <80..140> | speak_pct <20..100> | hold <ms>"));
   Serial.println(F("  inv_l <0|1>   | inv_r <0|1>    | save    | reset_cal | status (t)"));
   Serial.println(F("  JSON opsional: {\"action\":\"wake|speak|listening|thinking|sleep|stop\"}"));
   Serial.println(F("                 {\"type\":\"person_greet|person_engaged\"}"));
@@ -183,13 +184,15 @@ static void printHelp() {
 
 static void printStatus() {
   const auto& c = arm.config();
-  Serial.printf("KIRI: pos=%d/180deg mode=%s pwm=%u tdeg=%u up=%lu down=%lu hold=%lu inv=%d\n",
+  Serial.printf("KIRI: pos=%d/180deg mode=%s pwm=%u tdeg=%u up=%lu down=%lu lboost=%u spkpct=%u hold=%lu inv=%d\n",
                 static_cast<int>(lroundf(arm.leftDeg())),
                 aerobotArm::modeName(arm.mode()),
                 c.pwmDuty,
                 c.targetDeg,
                 static_cast<unsigned long>(c.upMs),
                 static_cast<unsigned long>(c.downMs),
+                c.leftUpPct,
+                c.speakLiftPct,
                 static_cast<unsigned long>(c.greetHoldMs),
                 c.leftInvert ? 1 : 0);
   Serial.printf("KANAN: pos=%d/180deg mode=%s inv=%d\n",
@@ -206,12 +209,14 @@ static void updateConfigField() {
 static void handleLine(const char* line, uint32_t nowMs) {
   const auto cmd = aerobotArm::parseCommand(line);
   switch (cmd.kind) {
-    case aerobotArm::Command::Kind::Greet:
-      arm.requestGreet(nowMs);
-      Serial.println(F("OK mode=GREET"));
+    case aerobotArm::Command::Kind::Greet: {
+      uint8_t variant = static_cast<uint8_t>(lroundf(aerobotArm::clampf(cmd.value, 0.0f, 3.0f)));
+      arm.requestGreet(nowMs, variant);
+      Serial.printf("OK mode=GREET v=%u\n", arm.activeVariant());
       break;
+    }
     case aerobotArm::Command::Kind::Speak:
-      if (arm.requestSpeak(nowMs)) Serial.println(F("OK mode=SPEAK"));
+      if (arm.requestSpeak(nowMs)) Serial.printf("OK mode=SPEAK p=%u\n", arm.activeVariant());
       else Serial.println(F("SKIP SPEAK (GREET aktif)"));
       break;
     case aerobotArm::Command::Kind::Idle:
@@ -302,6 +307,16 @@ static void handleLine(const char* line, uint32_t nowMs) {
       armCfg.downMs = static_cast<uint32_t>(lroundf(aerobotArm::clampf(cmd.value, 200.0f, 5000.0f)));
       updateConfigField();
       Serial.printf("OK down=%lu\n", static_cast<unsigned long>(armCfg.downMs));
+      break;
+    case aerobotArm::Command::Kind::SetLeftBoost:
+      armCfg.leftUpPct = static_cast<uint8_t>(lroundf(aerobotArm::clampf(cmd.value, 80.0f, 140.0f)));
+      updateConfigField();
+      Serial.printf("OK l_boost=%u%%\n", armCfg.leftUpPct);
+      break;
+    case aerobotArm::Command::Kind::SetSpeakPct:
+      armCfg.speakLiftPct = static_cast<uint8_t>(lroundf(aerobotArm::clampf(cmd.value, 20.0f, 100.0f)));
+      updateConfigField();
+      Serial.printf("OK speak_pct=%u%%\n", armCfg.speakLiftPct);
       break;
     case aerobotArm::Command::Kind::SetHoldMs:
       armCfg.greetHoldMs = static_cast<uint32_t>(lroundf(aerobotArm::clampf(cmd.value, 0.0f, 10000.0f)));

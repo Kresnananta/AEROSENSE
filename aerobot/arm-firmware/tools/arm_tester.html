@@ -70,11 +70,16 @@
     </h2>
     <div class="desc">Tombol baris atas menguji perintah yang sama persis dengan <b>arm_bridge.py</b>.</div>
     <div class="row">
-      <button class="btn-ok" onclick="sendCmd('GREET')">GREET (Sapa)</button>
-      <button class="btn-ac" onclick="sendCmd('SPEAK')">SPEAK (Bicara)</button>
+      <button class="btn-ok" onclick="sendCmd('GREET')">GREET (Rotasi Otomatis)</button>
+      <button class="btn-ac" onclick="sendCmd('SPEAK')">SPEAK (Pose Senyap)</button>
       <button onclick="sendCmd('IDLE')">IDLE (Turun)</button>
       <button onclick="sendCmd('SLEEP')">SLEEP (Istirahat)</button>
       <button class="btn-er" onclick="sendCmd('s')">&#9632; STOP</button>
+    </div>
+    <div class="row">
+      <button class="btn-ok" onclick="sendCmd('GREET 1')">Greet 1: Lambaian</button>
+      <button class="btn-ok" onclick="sendCmd('GREET 2')">Greet 2: Sambutan</button>
+      <button class="btn-ok" onclick="sendCmd('GREET 3')">Greet 3: Ganda Ceria</button>
     </div>
     <div class="row">
       <button onclick="sendCmd('bu')">&#9650; Naik Barengan</button>
@@ -124,6 +129,22 @@
         <input id="down" type="number" min="200" max="5000" step="25" value="450"
           onchange="sendCmd('down '+this.value)" />
         <span class="desc">Hasil uji video: 450 ms</span>
+      </label>
+
+      <label class="fld">
+        <span>Kompensasi Naik Kiri <span class="val" id="v_lboost">112%</span></span>
+        <input id="l_boost" type="range" min="80" max="140" step="2" value="112"
+          oninput="document.getElementById('v_lboost').textContent=this.value+'%'"
+          onchange="sendCmd('l_boost '+this.value)" />
+        <span class="desc">100% = sama dengan kanan · &gt;100% = kiri naik lebih tinggi</span>
+      </label>
+
+      <label class="fld">
+        <span>Tinggi Angkat SPEAK <span class="val" id="v_spkpct">80%</span></span>
+        <input id="speak_pct" type="range" min="20" max="100" step="5" value="80"
+          oninput="document.getElementById('v_spkpct').textContent=this.value+'%'"
+          onchange="sendCmd('speak_pct '+this.value)" />
+        <span class="desc">Persentase tinggi pose saat berbicara (dari sudut maksimal)</span>
       </label>
     </div>
 
@@ -277,12 +298,16 @@ function parseLine(raw) {
     const tdM = line.match(/tdeg=(\d+)/);
     const upM = line.match(/up=(\d+)/);
     const dnM = line.match(/down=(\d+)/);
+    const lbM = line.match(/lboost=(\d+)/);
+    const spM = line.match(/spkpct=(\d+)/);
     const hlM = line.match(/hold=(\d+)/);
     if (modeM) document.getElementById('modeBadge').textContent = 'MODE: ' + modeM[1];
     if (pwmM) setIfIdle('pwm', pwmM[1], 'v_pwm');
     if (tdM) setIfIdle('tdeg', tdM[1], 'v_tdeg', '°');
     if (upM) setIfIdle('up', upM[1]);
     if (dnM) setIfIdle('down', dnM[1]);
+    if (lbM) setIfIdle('l_boost', lbM[1], 'v_lboost', '%');
+    if (spM) setIfIdle('speak_pct', spM[1], 'v_spkpct', '%');
     if (hlM) setIfIdle('hold', hlM[1]);
   }
   const invM = line.match(/inv=(\d)/);
@@ -302,6 +327,8 @@ async function saveAll() {
     'tdeg ' + document.getElementById('tdeg').value,
     'up ' + document.getElementById('up').value,
     'down ' + document.getElementById('down').value,
+    'l_boost ' + document.getElementById('l_boost').value,
+    'speak_pct ' + document.getElementById('speak_pct').value,
     'hold ' + document.getElementById('hold').value,
     'inv_l ' + (document.getElementById('inv_l').checked ? 1 : 0),
     'inv_r ' + (document.getElementById('inv_r').checked ? 1 : 0),

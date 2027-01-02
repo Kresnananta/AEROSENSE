@@ -27,11 +27,10 @@ struct Config {
   uint16_t targetDeg = 180;
   uint32_t upMs = 700;
   uint32_t downMs = 450;
+  uint8_t leftUpPct = 112;   // kompensasi durasi naik lengan kiri (80..140%)
   uint32_t greetHoldMs = 2000;
-  uint8_t speakCycles = 2;
-  float speakLiftRatio = 0.75f;
-  uint32_t speakHoldMs = 450;
-  uint32_t speakGapMs = 250;
+  uint8_t speakLiftPct = 80; // tinggi angkat pose SPEAK (20..100% dari targetDeg)
+  uint32_t speakMaxHoldMs = 15000;
   uint32_t deadtimeMs = 30;
   uint32_t jogMs = 60;
   bool leftInvert = false;
@@ -76,6 +75,8 @@ struct Command {
     SetTargetDeg,
     SetUpMs,
     SetDownMs,
+    SetLeftBoost,
+    SetSpeakPct,
     SetHoldMs,
     SetInvertLeft,
     SetInvertRight,
@@ -109,11 +110,10 @@ inline Config sanitizeConfig(Config c) {
   c.targetDeg = static_cast<uint16_t>(clampU32(c.targetDeg, 15, 180));
   c.upMs = clampU32(c.upMs, 200, 5000);
   c.downMs = clampU32(c.downMs, 200, 5000);
+  c.leftUpPct = static_cast<uint8_t>(clampU32(c.leftUpPct, 80, 140));
   c.greetHoldMs = clampU32(c.greetHoldMs, 0, 10000);
-  c.speakCycles = static_cast<uint8_t>(clampU32(c.speakCycles, 1, 6));
-  c.speakLiftRatio = clampf(c.speakLiftRatio, 0.2f, 1.0f);
-  c.speakHoldMs = clampU32(c.speakHoldMs, 100, 3000);
-  c.speakGapMs = clampU32(c.speakGapMs, 50, 2000);
+  c.speakLiftPct = static_cast<uint8_t>(clampU32(c.speakLiftPct, 20, 100));
+  c.speakMaxHoldMs = clampU32(c.speakMaxHoldMs, 2000, 60000);
   c.deadtimeMs = clampU32(c.deadtimeMs, 10, 200);
   c.jogMs = clampU32(c.jogMs, 20, 400);
   return c;
@@ -240,6 +240,7 @@ inline Command parseCommand(const char* rawLine) {
   if (equalsIgnoreCase(buf, "SLEEP")) cmd.kind = Command::Kind::Sleep;
   else if (equalsIgnoreCase(buf, "IDLE")) cmd.kind = Command::Kind::Idle;
   else if (equalsIgnoreCase(buf, "GREET") || equalsIgnoreCase(buf, "WAKE")) cmd.kind = Command::Kind::Greet;
+  else if (parseNumberAfterPrefix(buf, "greet", cmd.value)) cmd.kind = Command::Kind::Greet;
   else if (equalsIgnoreCase(buf, "SPEAK")) cmd.kind = Command::Kind::Speak;
   else if (equalsIgnoreCase(buf, "STOP") || equalsIgnoreCase(buf, "s")) cmd.kind = Command::Kind::Stop;
   else if (equalsIgnoreCase(buf, "STATUS") || equalsIgnoreCase(buf, "t")) cmd.kind = Command::Kind::Status;
@@ -269,6 +270,8 @@ inline Command parseCommand(const char* rawLine) {
   else if (parseNumberAfterPrefix(buf, "up", cmd.value)) cmd.kind = Command::Kind::SetUpMs;
   else if (parseNumberAfterPrefix(buf, "trv", cmd.value)) cmd.kind = Command::Kind::SetUpMs;
   else if (parseNumberAfterPrefix(buf, "down", cmd.value)) cmd.kind = Command::Kind::SetDownMs;
+  else if (parseNumberAfterPrefix(buf, "l_boost", cmd.value)) cmd.kind = Command::Kind::SetLeftBoost;
+  else if (parseNumberAfterPrefix(buf, "speak_pct", cmd.value)) cmd.kind = Command::Kind::SetSpeakPct;
   else if (parseNumberAfterPrefix(buf, "hold", cmd.value)) cmd.kind = Command::Kind::SetHoldMs;
   else if (parseNumberAfterPrefix(buf, "inv_l", cmd.value)) cmd.kind = Command::Kind::SetInvertLeft;
   else if (parseNumberAfterPrefix(buf, "inv_r", cmd.value)) cmd.kind = Command::Kind::SetInvertRight;
@@ -285,34 +288,85 @@ class ArmController {
 
   float maxRatio() const { return clampf(static_cast<float>(cfg_.targetDeg) / 180.0f, 0.08f, 1.0f); }
 
-  // Mengembalikan false bila diabaikan karena GREET sedang aktif (proteksi pasca-wake).
-  bool requestGreet(uint32_t nowMs) {
+  // 3 variasi GREET manusiawi yang berotasi otomatis (variant=0) atau dipilih manual (1..3).
+  bool requestGreet(uint32_t nowMs, uint8_t variant = 0) {
     cancelJogs();
+    uint8_t chosen = variant;
+    if (chosen < 1 || chosen > 3) {
+      chosen = nextGreetVariant_;
+      nextGreetVariant_ = static_cast<uint8_t>((nextGreetVariant_ % 3) + 1);
+    }
+    activeVariant_ = chosen;
     mode_ = ArmMode::Greet;
-    stage_ = Stage::GreetRaise;
-    stageStartMs_ = nowMs;
-    left_.target = maxRatio();
-    right_.target = maxRatio();
+
+    const uint32_t smileHold = clampU32(cfg_.greetHoldMs / 2, 300, 5000);
+    clearSequence();
+
+    if (chosen == 1) {
+      // Variasi 1: Lambaian tangan kanan di atas + tangan kiri menyambut lebih tinggi
+      pushFrame(0.72f, 1.00f, 140);
+      pushFrame(0.72f, 0.65f, 110);
+      pushFrame(0.72f, 1.00f, 110);
+      pushFrame(0.72f, 0.65f, 110);
+      pushFrame(0.72f, 1.00f, smileHold);
+      pushFrame(0.00f, 0.00f, 0);
+    } else if (chosen == 2) {
+      // Variasi 2: Sambutan asimetris bergantian (kiri dulu -> kanan -> angguk ramah -> turun bergantian)
+      pushFrame(0.95f, 0.00f, 140);
+      pushFrame(0.95f, 1.00f, 180);
+      pushFrame(0.95f, 0.70f, 140);
+      pushFrame(0.95f, 1.00f, smileHold);
+      pushFrame(0.00f, 1.00f, 100);
+      pushFrame(0.00f, 0.00f, 0);
+    } else {
+      // Variasi 3: Lambaian ganda ceria (naik -> tukar kiri/kanan -> seimbang -> turun)
+      pushFrame(0.85f, 0.85f, 140);
+      pushFrame(1.00f, 0.55f, 150);
+      pushFrame(0.55f, 1.00f, 150);
+      pushFrame(0.85f, 0.85f, smileHold);
+      pushFrame(0.00f, 0.00f, 0);
+    }
+
+    startSequence(nowMs);
     return true;
   }
 
+  // SPEAK senyap: 1 gestur angkat singkat lalu tahan diam (PWM=0) selama bicara agar suara motor tidak mengganggu.
+  // Mengembalikan false bila diabaikan karena GREET sedang aktif (proteksi pasca-wake).
   bool requestSpeak(uint32_t nowMs) {
     if (mode_ == ArmMode::Greet) return false;
     cancelJogs();
+
+    const uint8_t chosen = nextSpeakPose_;
+    nextSpeakPose_ = static_cast<uint8_t>((nextSpeakPose_ % 3) + 1);
+    activeVariant_ = chosen;
     mode_ = ArmMode::Speak;
-    speakCycle_ = 0;
-    stage_ = Stage::SpeakLeftRaise;
-    stageStartMs_ = nowMs;
-    left_.target = clampf(maxRatio() * cfg_.speakLiftRatio, 0.1f, maxRatio());
-    right_.target = 0.0f;
+
+    const float lift = static_cast<float>(cfg_.speakLiftPct) / 100.0f;
+    float poseL = 0.0f;
+    float poseR = 0.0f;
+    if (chosen == 1) {
+      poseR = lift;                     // Pose 1: tangan kanan menjelaskan
+    } else if (chosen == 2) {
+      poseL = lift;                     // Pose 2: tangan kiri menjelaskan
+    } else {
+      poseL = lift * 0.85f;             // Pose 3: kedua tangan terbuka ramah
+      poseR = lift * 0.90f;
+    }
+
+    clearSequence();
+    pushFrame(poseL, poseR, cfg_.speakMaxHoldMs);
+    pushFrame(0.00f, 0.00f, 0);
+    startSequence(nowMs);
     return true;
   }
 
   bool requestIdle() {
     if (mode_ == ArmMode::Greet) return false;
     cancelJogs();
+    clearSequence();
+    activeVariant_ = 0;
     mode_ = ArmMode::Idle;
-    stage_ = Stage::None;
     left_.target = 0.0f;
     right_.target = 0.0f;
     return true;
@@ -320,16 +374,18 @@ class ArmController {
 
   void requestSleep() {
     cancelJogs();
+    clearSequence();
+    activeVariant_ = 0;
     mode_ = ArmMode::Sleep;
-    stage_ = Stage::None;
     left_.target = 0.0f;
     right_.target = 0.0f;
   }
 
   void emergencyStop() {
     cancelJogs();
+    clearSequence();
+    activeVariant_ = 0;
     mode_ = ArmMode::Manual;
-    stage_ = Stage::None;
     left_.target = left_.pos;
     right_.target = right_.pos;
     left_.outputDir = MotorDir::Stop;
@@ -338,48 +394,56 @@ class ArmController {
 
   void setManualTargets(float leftTarget, float rightTarget) {
     cancelJogs();
+    clearSequence();
+    activeVariant_ = 0;
     mode_ = ArmMode::Manual;
-    stage_ = Stage::None;
     left_.target = clampf(leftTarget, 0.0f, maxRatio());
     right_.target = clampf(rightTarget, 0.0f, maxRatio());
   }
 
   void setLeftTarget(float leftTarget) {
     left_.jogging = false;
+    clearSequence();
+    activeVariant_ = 0;
     mode_ = ArmMode::Manual;
-    stage_ = Stage::None;
     left_.target = clampf(leftTarget, 0.0f, maxRatio());
   }
 
   void setRightTarget(float rightTarget) {
     right_.jogging = false;
+    clearSequence();
+    activeVariant_ = 0;
     mode_ = ArmMode::Manual;
-    stage_ = Stage::None;
     right_.target = clampf(rightTarget, 0.0f, maxRatio());
   }
 
   void requestDemoBoth(uint32_t nowMs) {
     cancelJogs();
+    activeVariant_ = 0;
     mode_ = ArmMode::DemoBoth;
-    stage_ = Stage::DemoBothRaise;
-    stageStartMs_ = nowMs;
-    left_.target = maxRatio();
-    right_.target = maxRatio();
+    clearSequence();
+    pushFrame(1.00f, 1.00f, 800);
+    pushFrame(0.00f, 0.00f, 0);
+    startSequence(nowMs);
   }
 
   void requestDemoAlt(uint32_t nowMs) {
     cancelJogs();
+    activeVariant_ = 0;
     mode_ = ArmMode::DemoAlt;
-    stage_ = Stage::DemoAltLeftRaise;
-    stageStartMs_ = nowMs;
-    left_.target = maxRatio();
-    right_.target = 0.0f;
+    clearSequence();
+    pushFrame(1.00f, 0.00f, 400);
+    pushFrame(0.00f, 0.00f, 100);
+    pushFrame(0.00f, 1.00f, 400);
+    pushFrame(0.00f, 0.00f, 0);
+    startSequence(nowMs);
   }
 
   void jogLeft(MotorDir dir, uint32_t nowMs) {
     if (dir == MotorDir::Stop) return;
+    clearSequence();
+    activeVariant_ = 0;
     mode_ = ArmMode::Manual;
-    stage_ = Stage::None;
     left_.jogging = true;
     left_.jogDir = dir;
     left_.jogUntilMs = nowMs + cfg_.jogMs;
@@ -387,8 +451,9 @@ class ArmController {
 
   void jogRight(MotorDir dir, uint32_t nowMs) {
     if (dir == MotorDir::Stop) return;
+    clearSequence();
+    activeVariant_ = 0;
     mode_ = ArmMode::Manual;
-    stage_ = Stage::None;
     right_.jogging = true;
     right_.jogDir = dir;
     right_.jogUntilMs = nowMs + cfg_.jogMs;
@@ -409,13 +474,14 @@ class ArmController {
   }
 
   void update(uint32_t nowMs, uint32_t dtMs) {
-    updateChoreography(nowMs);
-    updateArm(left_, nowMs, dtMs);
-    updateArm(right_, nowMs, dtMs);
-    updateChoreography(nowMs);
+    updateSequence(nowMs);
+    updateArm(left_, true, nowMs, dtMs);
+    updateArm(right_, false, nowMs, dtMs);
+    updateSequence(nowMs);
   }
 
   ArmMode mode() const { return mode_; }
+  uint8_t activeVariant() const { return activeVariant_; }
   MotorDir leftDir() const { return left_.outputDir; }
   MotorDir rightDir() const { return right_.outputDir; }
   float leftPos() const { return left_.pos; }
@@ -426,38 +492,48 @@ class ArmController {
   float rightTarget() const { return right_.target; }
   bool isBusy() const {
     return left_.outputDir != MotorDir::Stop || right_.outputDir != MotorDir::Stop ||
+           frameCount_ > 0 ||
            mode_ == ArmMode::Greet || mode_ == ArmMode::Speak ||
            mode_ == ArmMode::DemoBoth || mode_ == ArmMode::DemoAlt;
   }
 
  private:
   static constexpr float kEpsilon = 0.005f;
-  static constexpr uint32_t kDemoBothHoldMs = 800;
-  static constexpr uint32_t kDemoAltHoldMs = 400;
+  static constexpr uint8_t kMaxFrames = 8;
 
-  enum class Stage : uint8_t {
-    None,
-    GreetRaise,
-    GreetHold,
-    GreetReturn,
-    SpeakLeftRaise,
-    SpeakLeftHold,
-    SpeakLeftReturn,
-    SpeakGap1,
-    SpeakRightRaise,
-    SpeakRightHold,
-    SpeakRightReturn,
-    SpeakGap2,
-    DemoBothRaise,
-    DemoBothHold,
-    DemoBothReturn,
-    DemoAltLeftRaise,
-    DemoAltLeftHold,
-    DemoAltLeftReturn,
-    DemoAltRightRaise,
-    DemoAltRightHold,
-    DemoAltRightReturn,
+  struct Keyframe {
+    float leftRatio = 0.0f;
+    float rightRatio = 0.0f;
+    uint32_t holdMs = 0;
   };
+
+  void clearSequence() {
+    frameCount_ = 0;
+    frameIdx_ = 0;
+    frameHolding_ = false;
+  }
+
+  void pushFrame(float leftRatio, float rightRatio, uint32_t holdMs) {
+    if (frameCount_ >= kMaxFrames) return;
+    Keyframe& kf = frames_[frameCount_++];
+    kf.leftRatio = clampf(leftRatio, 0.0f, 1.0f);
+    kf.rightRatio = clampf(rightRatio, 0.0f, 1.0f);
+    kf.holdMs = holdMs;
+  }
+
+  void applyFrameTargets(uint8_t idx) {
+    const float mr = maxRatio();
+    left_.target = clampf(frames_[idx].leftRatio * mr, 0.0f, mr);
+    right_.target = clampf(frames_[idx].rightRatio * mr, 0.0f, mr);
+  }
+
+  void startSequence(uint32_t nowMs) {
+    if (frameCount_ == 0) return;
+    frameIdx_ = 0;
+    frameHolding_ = false;
+    holdStartMs_ = nowMs;
+    applyFrameTargets(0);
+  }
 
   void cancelJogs() {
     left_.jogging = false;
@@ -468,158 +544,32 @@ class ArmController {
     return fabsf(a.pos - a.target) <= kEpsilon;
   }
 
-  void updateChoreography(uint32_t nowMs) {
-    const uint32_t elapsed = nowMs - stageStartMs_;
-    const float speakTarget = clampf(maxRatio() * cfg_.speakLiftRatio, 0.1f, maxRatio());
+  void updateSequence(uint32_t nowMs) {
+    if (frameCount_ == 0) return;
+    if (!atTarget(left_) || !atTarget(right_)) return;
 
-    switch (stage_) {
-      case Stage::None:
-        break;
+    const Keyframe& kf = frames_[frameIdx_];
+    if (kf.holdMs > 0) {
+      if (!frameHolding_) {
+        frameHolding_ = true;
+        holdStartMs_ = nowMs;
+        return;
+      }
+      if ((nowMs - holdStartMs_) < kf.holdMs) return;
+    }
 
-      case Stage::GreetRaise:
-        if (atTarget(left_) && atTarget(right_)) {
-          stage_ = Stage::GreetHold;
-          stageStartMs_ = nowMs;
-        }
-        break;
-      case Stage::GreetHold:
-        if (elapsed >= cfg_.greetHoldMs) {
-          stage_ = Stage::GreetReturn;
-          stageStartMs_ = nowMs;
-          left_.target = 0.0f;
-          right_.target = 0.0f;
-        }
-        break;
-      case Stage::GreetReturn:
-        if (atTarget(left_) && atTarget(right_)) {
-          mode_ = ArmMode::Idle;
-          stage_ = Stage::None;
-        }
-        break;
-
-      case Stage::SpeakLeftRaise:
-        if (atTarget(left_)) {
-          stage_ = Stage::SpeakLeftHold;
-          stageStartMs_ = nowMs;
-        }
-        break;
-      case Stage::SpeakLeftHold:
-        if (elapsed >= cfg_.speakHoldMs) {
-          stage_ = Stage::SpeakLeftReturn;
-          stageStartMs_ = nowMs;
-          left_.target = 0.0f;
-        }
-        break;
-      case Stage::SpeakLeftReturn:
-        if (atTarget(left_)) {
-          stage_ = Stage::SpeakGap1;
-          stageStartMs_ = nowMs;
-        }
-        break;
-      case Stage::SpeakGap1:
-        if (elapsed >= cfg_.speakGapMs) {
-          stage_ = Stage::SpeakRightRaise;
-          stageStartMs_ = nowMs;
-          right_.target = speakTarget;
-        }
-        break;
-      case Stage::SpeakRightRaise:
-        if (atTarget(right_)) {
-          stage_ = Stage::SpeakRightHold;
-          stageStartMs_ = nowMs;
-        }
-        break;
-      case Stage::SpeakRightHold:
-        if (elapsed >= cfg_.speakHoldMs) {
-          stage_ = Stage::SpeakRightReturn;
-          stageStartMs_ = nowMs;
-          right_.target = 0.0f;
-        }
-        break;
-      case Stage::SpeakRightReturn:
-        if (atTarget(right_)) {
-          ++speakCycle_;
-          if (speakCycle_ >= cfg_.speakCycles) {
-            mode_ = ArmMode::Idle;
-            stage_ = Stage::None;
-          } else {
-            stage_ = Stage::SpeakGap2;
-            stageStartMs_ = nowMs;
-          }
-        }
-        break;
-      case Stage::SpeakGap2:
-        if (elapsed >= cfg_.speakGapMs) {
-          stage_ = Stage::SpeakLeftRaise;
-          stageStartMs_ = nowMs;
-          left_.target = speakTarget;
-        }
-        break;
-
-      case Stage::DemoBothRaise:
-        if (atTarget(left_) && atTarget(right_)) {
-          stage_ = Stage::DemoBothHold;
-          stageStartMs_ = nowMs;
-        }
-        break;
-      case Stage::DemoBothHold:
-        if (elapsed >= kDemoBothHoldMs) {
-          stage_ = Stage::DemoBothReturn;
-          stageStartMs_ = nowMs;
-          left_.target = 0.0f;
-          right_.target = 0.0f;
-        }
-        break;
-      case Stage::DemoBothReturn:
-        if (atTarget(left_) && atTarget(right_)) {
-          mode_ = ArmMode::Idle;
-          stage_ = Stage::None;
-        }
-        break;
-
-      case Stage::DemoAltLeftRaise:
-        if (atTarget(left_)) {
-          stage_ = Stage::DemoAltLeftHold;
-          stageStartMs_ = nowMs;
-        }
-        break;
-      case Stage::DemoAltLeftHold:
-        if (elapsed >= kDemoAltHoldMs) {
-          stage_ = Stage::DemoAltLeftReturn;
-          stageStartMs_ = nowMs;
-          left_.target = 0.0f;
-        }
-        break;
-      case Stage::DemoAltLeftReturn:
-        if (atTarget(left_)) {
-          stage_ = Stage::DemoAltRightRaise;
-          stageStartMs_ = nowMs;
-          right_.target = maxRatio();
-        }
-        break;
-      case Stage::DemoAltRightRaise:
-        if (atTarget(right_)) {
-          stage_ = Stage::DemoAltRightHold;
-          stageStartMs_ = nowMs;
-        }
-        break;
-      case Stage::DemoAltRightHold:
-        if (elapsed >= kDemoAltHoldMs) {
-          stage_ = Stage::DemoAltRightReturn;
-          stageStartMs_ = nowMs;
-          right_.target = 0.0f;
-        }
-        break;
-      case Stage::DemoAltRightReturn:
-        if (atTarget(right_)) {
-          mode_ = ArmMode::Idle;
-          stage_ = Stage::None;
-        }
-        break;
+    frameHolding_ = false;
+    if (static_cast<uint8_t>(frameIdx_ + 1) < frameCount_) {
+      ++frameIdx_;
+      applyFrameTargets(frameIdx_);
+    } else {
+      clearSequence();
+      activeVariant_ = 0;
+      mode_ = ArmMode::Idle;
     }
   }
 
-  void updateArm(ArmState& a, uint32_t nowMs, uint32_t dtMs) {
+  void updateArm(ArmState& a, bool isLeft, uint32_t nowMs, uint32_t dtMs) {
     MotorDir desired = MotorDir::Stop;
     bool isJog = false;
 
@@ -661,7 +611,10 @@ class ArmController {
     if (isJog) return;  // Jog tidak mengubah/clamp posisi logis; gunakan set0_l / set0_r setelah lurus
 
     if (desired == MotorDir::Up) {
-      float step = static_cast<float>(dtMs) / static_cast<float>(cfg_.upMs);
+      float upDuration = isLeft
+                             ? (static_cast<float>(cfg_.upMs) * static_cast<float>(cfg_.leftUpPct)) / 100.0f
+                             : static_cast<float>(cfg_.upMs);
+      float step = static_cast<float>(dtMs) / upDuration;
       a.pos = clampf(a.pos + step, 0.0f, 1.0f);
       if (a.pos >= a.target) a.pos = a.target;
     } else {
@@ -678,9 +631,14 @@ class ArmController {
 
   Config cfg_;
   ArmMode mode_ = ArmMode::Idle;
-  Stage stage_ = Stage::None;
-  uint32_t stageStartMs_ = 0;
-  uint8_t speakCycle_ = 0;
+  uint8_t nextGreetVariant_ = 1;
+  uint8_t nextSpeakPose_ = 1;
+  uint8_t activeVariant_ = 0;
+  Keyframe frames_[kMaxFrames]{};
+  uint8_t frameCount_ = 0;
+  uint8_t frameIdx_ = 0;
+  bool frameHolding_ = false;
+  uint32_t holdStartMs_ = 0;
   ArmState left_;
   ArmState right_;
 };

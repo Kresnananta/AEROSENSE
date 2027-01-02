@@ -23,16 +23,17 @@
 // #define ARM_UP_MS             700UL  // waktu tempuh idle -> depan (ms)
 // #define ARM_DOWN_MS           450UL  // waktu tempuh depan -> idle (ms)
 // #define ARM_TARGET_DEG        180    // sudut logis maksimal depan (15..180)
+// #define ARM_LEFT_UP_PCT       112    // kompensasi durasi naik lengan kiri (80..140%) agar setinggi kanan
 
 // ===== Arah Motor (ubah ke true jika tombol Naik menggerakkan lengan ke belakang) =====
 // #define ARM_LEFT_INVERT       false
 // #define ARM_RIGHT_INVERT      false
 
 // ===== Koreografi & Pengaman =====
-// #define ARM_GREET_HOLD_MS     2000UL // durasi tahan sapa di atas sebelum turun (PWM=0)
-// #define ARM_SPEAK_CYCLES      2      // maksimal siklus gestur kiri-kanan per SPEAK (anti-drift)
-// #define ARM_SPEAK_LIFT_RATIO  0.75f  // tinggi angkat gestur SPEAK (0.2..1.0 dari targetDeg)
-// #define ARM_SPEAK_HOLD_MS     450UL  // tahan singkat di atas saat SPEAK
-// #define ARM_SPEAK_GAP_MS      250UL  // jeda antar tangan saat SPEAK
-// #define ARM_DEADTIME_MS       30UL   // jeda PWM=0 wajib saat balik arah (aman BTS7960)
-// #define ARM_JOG_MS            60UL   // durasi geser sedikit (lj+/lj-/rj+/rj-)
+// GREET otomatis merotasi 3 variasi manusiawi (1: Lambaian kanan, 2: Sambutan bergantian, 3: Ganda ceria).
+// #define ARM_GREET_HOLD_MS     2000UL  // durasi tahan senyum dasar saat GREET (dibagi 2, clamp 300..5000ms)
+// SPEAK memakai 1 gestur angkat singkat lalu diam senyap (PWM=0 via worm gear) agar suara motor tidak mengganggu.
+// #define ARM_SPEAK_LIFT_PCT    80      // tinggi angkat pose SPEAK (20..100% dari targetDeg)
+// #define ARM_SPEAK_MAX_HOLD_MS 15000UL // pengaman auto-turun jika IDLE tidak datang (2000..60000ms)
+// #define ARM_DEADTIME_MS       30UL    // jeda PWM=0 wajib saat balik arah (aman BTS7960)
+// #define ARM_JOG_MS            60UL    // durasi geser sedikit (lj+/lj-/rj+/rj-)

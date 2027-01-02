@@ -57,7 +57,7 @@ g++ -std=c++17 -Wall -Wextra -Werror -I include tools/arm_motion_test.cpp -o amt
 3. Luruskan masing-masing lengan ke posisi tegak idle memakai tombol **Geser Turun/Naik (`lj-`/`lj+`, `rj-`/`rj+`)**, lalu klik **Set Posisi Rata Ini = 0° (Idle)**.
 4. Uji **▲ Naik** kiri (`lu`) & kanan (`ru`) satu per satu. Bila salah satu bergerak ke belakang, centang **Balik Arah**.
 5. Atur **Kecepatan Rotasi (PWM)** (`60`), **Sudut Maksimal Depan** (`180°`), **Waktu Naik** (`700 ms`), **Waktu Turun** (`450 ms`), dan **Durasi Tahan Sapa** (`2000 ms`).
-6. Uji **GREET**, **SPEAK**, **IDLE**, **SLEEP**, lalu klik **Simpan Permanen ke ESP32** (`save` ke NVS).
+6. Uji **GREET** (rotasi otomatis) atau **Greet 1 / 2 / 3**, **SPEAK (Pose Senyap)**, **IDLE**, **SLEEP**, lalu klik **Simpan Permanen ke ESP32** (`save` ke NVS).
 7. Klik **Putuskan Koneksi** dan tutup tab sebelum menjalankan bridge otomatis.
 
 ---
@@ -67,8 +67,8 @@ g++ -std=c++17 -Wall -Wextra -Werror -I include tools/arm_motion_test.cpp -o amt
 ### Perintah Otomasi & Status
 | Perintah | Fungsi |
 | --- | --- |
-| `GREET` / `WAKE` | Naik barengan (`upMs`) → tahan (`holdMs`, PWM=0) → turun idle (`downMs`) → `IDLE`. Kebal interupsi `IDLE`/`SPEAK` pasca-wake. |
-| `SPEAK` | Gestur bicara bergantian kiri/kanan terbatas (`2` siklus, anti-drift) → `IDLE` |
+| `GREET [1\|2\|3]` / `WAKE` | 3 variasi sapaan manusiawi (1: Lambaian kanan + kiri menyambut, 2: Sambutan asimetris bergantian, 3: Lambaian ganda ceria). Tanpa angka = rotasi otomatis. Kebal interupsi `IDLE`/`SPEAK` pasca-wake. |
+| `SPEAK` | 1 gestur angkat singkat (rotasi 3 pose tenang) lalu **tahan diam senyap (`PWM=0`)** selama bicara hingga `IDLE` atau timeout `15 dtk` — suara motor tidak mengganggu robot. |
 | `IDLE` / `SLEEP` | Kembalikan kedua lengan ke `0°` lalu matikan PWM |
 | `STOP` / `s` | Berhenti darurat seketika (`PWM=0`, dapat menginterupsi `GREET`) |
 | `STATUS` / `t` | Cetak posisi, mode, PWM, waktu naik/turun, tahan sapa, dan status invert |
@@ -90,6 +90,8 @@ g++ -std=c++17 -Wall -Wextra -Werror -I include tools/arm_motion_test.cpp -o amt
 | `tdeg <15..180>` | Atur sudut maksimal depan |
 | `up <ms>` / `trv <ms>` | Waktu tempuh naik `idle → depan` (`200..5000 ms`) |
 | `down <ms>` | Waktu tempuh turun `depan → idle` (`200..5000 ms`) |
+| `l_boost <80..140>` | Kompensasi persentase durasi naik lengan kiri (default `112%`) agar setinggi kanan |
+| `speak_pct <20..100>` | Tinggi angkat pose `SPEAK` (default `80%` dari sudut maksimal depan) |
 | `hold <ms>` | Durasi tahan sapa di atas (`0..10000 ms`) |
 | `inv_l <0\|1>` / `inv_r <0\|1>` | Balik arah motor kiri / kanan |
 | `save` / `reset_cal` | Simpan / hapus kalibrasi permanen di NVS ESP32 |
